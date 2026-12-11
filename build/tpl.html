@@ -29,7 +29,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-b);-w
 .lang button{font:600 13px var(--f-b);color:var(--ink2);background:none;border:0;padding:9px 14px;min-height:40px;cursor:pointer}
 .lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
 button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-12px 0 -8px;padding:2px 0}.jump::-webkit-scrollbar{display:none}.jump a{flex:0 0 auto;font-size:13.5px;line-height:1;padding:9px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink2);text-decoration:none;white-space:nowrap}.jump a:hover{color:var(--ink);border-color:var(--ink3)}.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}section{scroll-margin-top:14px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.jump{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-12px 0 -8px;padding:2px 0}.jump::-webkit-scrollbar{display:none}.jump a{flex:0 0 auto;font-size:13.5px;line-height:1;padding:9px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink2);text-decoration:none;white-space:nowrap}.jump a:hover{color:var(--ink);border-color:var(--ink3)}.jump a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}section{scroll-margin-top:14px}.totop{position:fixed;z-index:5;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:13.5px;line-height:1;padding:10px 13px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink2);text-decoration:none;box-shadow:0 3px 12px rgba(10,20,30,.16)}.totop:hover{color:var(--ink)}.totop:focus-visible{outline:2px solid var(--accent);outline-offset:1px}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .ridge{display:block;width:100%;height:34px;color:var(--rule)}
 .stale{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:500}
 h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
@@ -119,7 +119,7 @@ a{color:var(--accent)}
 @media (prefers-reduced-motion:no-preference){.disc,.c{transition:background-color .2s}}
 </style>
 <div class="wrap">
-  <header class="top">
+  <header class="top" id="top">
     <h1><span id="tTitle">Chiang Rai Today</span><span class="where" id="tWhere"></span></h1>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="btnTh" aria-pressed="false">ไทย</button>
@@ -144,6 +144,7 @@ a{color:var(--accent)}
   <details><summary id="hScale"></summary><ul class="scale" id="scale"></ul><ul id="scaleNote"></ul></details>
   <details><summary id="hAbout"></summary><ul id="about"></ul></details>
   <p class="foot" id="foot"></p>
+  <a class="totop" id="toTop" href="#top" hidden></a>
 </div>
 <script>
 const D=__DATA__;
@@ -176,7 +177,7 @@ en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather i
  hWl:"River levels",sWl:n=>`How far the water is below the riverbank, at ${n} gauges.`,wlAll:"All gauges are well below the bank.",wlHighL:(r,p)=>`${r} is high at ${p}.`,wlOverL:(r,p)=>`${r} is over its bank at ${p}.`,
  wlSt:["Well below the bank","High","Over the bank"],wlM:"m",wlBelow:"below the bank",wlAbove:"over the bank",wlSteady:"steady",wlUp:c=>`rising ${c} cm an hour`,wlDown:c=>`falling ${c} cm an hour`,wlAt:"read at",
  wlCap:'Source: <a href="https://www.thaiwater.net" target="_blank" rel="noopener">ThaiWater</a>, Hydro-Informatics Institute. This is a reading, not a forecast, and rivers can rise fast. In heavy rain, check ThaiWater and official warnings.',
- jAria:"Jump to a section",jump:{airSec:"Air today",fireSec:"Fires",wlSec:"Rivers",rvSec:"Kok River",weekSec:"Week ahead",uvSec:"UV"},
+ jAria:"Jump to a section",toTop:"↑ Top",jump:{airSec:"Air today",fireSec:"Fires",wlSec:"Rivers",rvSec:"Kok River",weekSec:"Week ahead",uvSec:"UV"},
  cHead:"The Kok through Chiang Rai city",cTap:"Tap a bridge. Main road bridges only. Nobody publishes bridge closures, so check before you cross in a flood.",cDown:k=>`${k} km downstream of the gauge.`,cUp:k=>`${k} km upstream of the gauge.`,cNo:"No gauge here.",cHere:"The Kok gauge is here",cHereS:"gauge",cKok:"Kok River",cFlow:"flows east",cAria:"Map of the Kok River and its main road bridges in Chiang Rai city",
  cCap:' Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.',
  hRiver:"Kok River water",rLead:"Arsenic has tested above Thailand's limit in the Kok River.",rAdv:["Do not drink untreated river water or cook with it.","Avoid river shellfish. Follow Fisheries Department notices on fish.","Skin irritation after river contact: call the disease control hotline, 1422."],rMore:"Latest test and sources",
@@ -220,7 +221,7 @@ th:{title:"เชียงรายวันนี้",where:"อำเภอเ
  hWl:"ระดับน้ำในแม่น้ำ",sWl:n=>`ระดับน้ำต่ำกว่าตลิ่งเท่าใด ที่จุดตรวจวัด ${n} แห่ง`,wlAll:"ทุกจุดตรวจวัด ระดับน้ำต่ำกว่าตลิ่งมาก",wlHighL:(r,p)=>`${r}ที่${p}: น้ำมาก`,wlOverL:(r,p)=>`${r}ที่${p}: น้ำล้นตลิ่ง`,
  wlSt:["ต่ำกว่าตลิ่งมาก","น้ำมาก","น้ำล้นตลิ่ง"],wlM:"ม.",wlBelow:"ต่ำกว่าตลิ่ง",wlAbove:"สูงกว่าตลิ่ง",wlSteady:"ทรงตัว",wlUp:c=>`เพิ่มขึ้น ${c} ซม./ชม.`,wlDown:c=>`ลดลง ${c} ซม./ชม.`,wlAt:"วัดเมื่อ",
  wlCap:'ที่มา: <a href="https://www.thaiwater.net" target="_blank" rel="noopener">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ ค่านี้เป็นค่าที่วัดได้ ไม่ใช่ค่าพยากรณ์ ระดับน้ำอาจเพิ่มขึ้นเร็ว หากฝนตกหนักโปรดติดตาม ThaiWater และประกาศเตือนภัยทางการ',
- jAria:"ไปยังหัวข้อ",jump:{airSec:"ฝุ่นวันนี้",fireSec:"จุดความร้อน",wlSec:"ระดับน้ำ",rvSec:"น้ำแม่น้ำกก",weekSec:"7 วันข้างหน้า",uvSec:"ยูวี"},
+ jAria:"ไปยังหัวข้อ",toTop:"↑ บนสุด",jump:{airSec:"ฝุ่นวันนี้",fireSec:"จุดความร้อน",wlSec:"ระดับน้ำ",rvSec:"น้ำแม่น้ำกก",weekSec:"7 วันข้างหน้า",uvSec:"ยูวี"},
  cHead:"แม่น้ำกกช่วงผ่านตัวเมืองเชียงราย",cTap:"แตะที่สะพานเพื่อดูรายละเอียด แสดงเฉพาะสะพานถนนสายหลัก ไม่มีหน่วยงานใดเผยแพร่ข้อมูลการปิดสะพาน ช่วงน้ำท่วมโปรดตรวจสอบก่อนข้าม",cDown:k=>`อยู่ท้ายน้ำจากจุดวัด ${k} กม.`,cUp:k=>`อยู่เหนือน้ำจากจุดวัด ${k} กม.`,cNo:"สะพานนี้ไม่มีจุดวัดระดับน้ำ",cHere:"จุดวัดระดับน้ำแม่น้ำกกอยู่ที่นี่",cHereS:"จุดวัด",cKok:"แม่น้ำกก",cFlow:"ไหลไปทางตะวันออก",cAria:"แผนที่แม่น้ำกกและสะพานถนนสายหลักในตัวเมืองเชียงราย",
  cCap:' แผนที่: © ผู้ร่วมจัดทำ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
  hRiver:"น้ำในแม่น้ำกก",rLead:"ตรวจพบสารหนูในแม่น้ำกกเกินค่ามาตรฐานของประเทศไทย",rAdv:["ไม่ควรดื่มหรือใช้น้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัดในการประกอบอาหาร","หลีกเลี่ยงหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา","หากมีอาการระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทรสายด่วนกรมควบคุมโรค 1422"],rMore:"ผลตรวจล่าสุดและแหล่งข้อมูล",
@@ -413,7 +414,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
   $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.about.map(x=>`<li>${x}</li>`).join("");
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
-  {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden&&!(k==="rvSec"&&!$("wlSec").hidden));j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);j.innerHTML=ks.map(k=>`<a href="#${k}">${T.jump[k]}</a>`).join("")}
+  {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden&&!(k==="rvSec"&&!$("wlSec").hidden));j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;j.innerHTML=ks.map(k=>`<a href="#${k}">${T.jump[k]}</a>`).join("")}
 }
 function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}render()}
 $("btnTh").addEventListener("click",()=>setLang("th"));$("btnEn").addEventListener("click",()=>setLang("en"));
@@ -422,5 +423,6 @@ $("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.butt
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round($("strip").clientWidth);if(AIR&&w&&Math.abs(w-AIR.W)>4)drawAir()}).observe($("strip"));
 render();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
+{const tt=()=>{$("toTop").hidden=scrollY<700};addEventListener("scroll",tt,{passive:true});tt()}
 window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos()});
 </script>
