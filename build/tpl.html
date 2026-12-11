@@ -1,27 +1,27 @@
 <title>Chiang Rai Today</title>
 <meta name="claude:search" content="Chiang Rai Today is a bilingual Thai and English daily outlook for Chiang Rai city: air quality (PM2.5 on the Thai official colour scale), weather, rain chance, sunrise and UV on one page. Readers see a plain verdict on whether it is a good day to be outside, an hour-by-hour air strip for three days, a map of satellite-detected fires and wind across northern Thailand, Myanmar and Laos, and a seven-day forecast. Also known as a Chiang Rai weather and air quality dashboard, เชียงรายวันนี้.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
 /* Layout: one calm column. A plain-language verdict first, then the hours, then the week. Indigo ink (mo hom cloth) on morning-mist paper; the only loud colour is the Thai official air-quality scale. */
 :root{
-  --bg:#EDF2F1;--surface:#FFFFFF;--ink:#16263A;--ink2:#4A5B6C;--ink3:#74828F;--rule:#D5DEDD;--soft:#E4EBEA;
+  --bg:#F3F6F5;--surface:#FFFFFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#C9D4D3;--soft:#E1E8E7;
   --accent:#234E7D;--accent-bg:#DDE8F2;--warn:#8A5A00;--warn-bg:#F7EBCF;
   --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--on-band:#10202E;--fire:#D43D1F;--uvx:#8A5BD1;
-  --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;--f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;--f-m:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --bg:#0F1720;--surface:#17222E;--ink:#E6EDF2;--ink2:#A7B6C3;--ink3:#75848F;--rule:#273543;--soft:#1D2A37;
+  --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
   --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--uvx:#A98BEA;}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --bg:#0F1720;--surface:#17222E;--ink:#E6EDF2;--ink2:#A7B6C3;--ink3:#75848F;--rule:#273543;--soft:#1D2A37;
+  --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
   --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--uvx:#A98BEA;}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-b);-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
-.num{font-family:var(--f-m);font-variant-numeric:tabular-nums}
+.num{font-variant-numeric:tabular-nums}.disc .v,.fcount .v,.wlrow .sv,.strow .sv,.sc2 .v,.sun .v,.tb .bv,.ub .n{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .top h1{font:600 26px/1.2 var(--f-d);margin:0;flex:1}
 .top .where{display:block;font:400 13px/1.4 var(--f-b);color:var(--ink3)}
@@ -33,16 +33,16 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var
 .ridge{display:block;width:100%;height:34px;color:var(--rule)}
 .stale{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:500}
 h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
-.sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.sub{color:var(--ink2);font-size:14px;line-height:1.5;margin:0 0 12px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
-.eyebrow{font:500 13px var(--f-b);color:var(--accent);letter-spacing:.02em}
-.verdict{font:600 clamp(26px,5.2vw,40px)/1.22 var(--f-d);margin:4px 0 12px;text-wrap:balance}
-.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:15px}
+.eyebrow{font:600 13px var(--f-b);color:var(--accent);letter-spacing:.02em}
+.verdict{font:600 clamp(23px,5.2vw,40px)/1.22 var(--f-d);letter-spacing:-.01em;margin:4px 0 12px;text-wrap:balance}
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;color:var(--ink);font-size:15px}
 .facts li{display:flex;gap:8px;align-items:baseline}.facts li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--ink3);transform:translateY(-2px)}
 .disc{width:148px;height:148px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on-band);text-align:center;line-height:1.2}
-.disc .v{font:500 44px/1 var(--f-m)}.disc .u{font-size:12px;font-weight:500}.disc .l{font-size:13px;font-weight:600;margin-top:4px;padding:0 12px}
-.nowline{text-align:center;font-size:13px;color:var(--ink2);margin-top:8px}
-@media (max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:flex;align-items:center;gap:14px}.disc{width:112px;height:112px;flex:0 0 auto}.disc .v{font-size:34px}.nowline{text-align:left;margin:0}}
+.disc .v{font:600 46px/1 var(--f-m)}.disc .u{font-size:12px;font-weight:500}.disc .l{font-size:13px;font-weight:600;margin-top:4px;padding:0 12px}
+.nowline{text-align:center;font-size:13.5px;color:var(--ink2);margin-top:8px}.nowline span.nl2{display:inline}
+@media (max-width:560px){.wrap{gap:22px;padding-block:14px 56px}.top h1{font-size:23px}.top .where{font-size:12.5px}.ridge{height:16px;margin:-10px 0}.totop{font-size:0;width:42px;height:42px;padding:0;display:grid;place-items:center}.totop::before{content:"↑";font-size:19px;line-height:1}.hero{grid-template-columns:minmax(0,1fr);gap:14px}.side{display:flex;align-items:center;gap:14px}.disc{width:112px;height:112px;flex:0 0 auto}.disc .v{font-size:34px}.nowline{text-align:left;margin:0;font-size:14px;line-height:1.5}.nowline .nl1{display:block;font-weight:600;color:var(--ink)}.nowline .sep1{display:none}}
 .parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
 .part{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
 .part .pn{font-size:13px;color:var(--ink3)}
@@ -73,13 +73,13 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .map .wind{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px){.map text{font-size:24px}.map text.main{font-size:28px}.map text.ctry{font-size:19px}}
 .fcount{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin-top:12px}
-.fcount .v{font:500 22px/1.2 var(--f-m)}.fcount .k{font-size:12px;color:var(--ink2)}
+.fcount .v{font:600 23px/1.2 var(--f-m)}.fcount .k{font-size:12px;color:var(--ink2)}
 .windline{margin-top:10px;font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.windline b{color:var(--ink);font-weight:600}
-.cap{font-size:12px;color:var(--ink3);margin:10px 0 0}
+.cap{font-size:12.5px;line-height:1.5;color:var(--ink3);margin:10px 0 0}
 .strow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,26%) 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}.strow:last-of-type{border-bottom:0}
 .strow .sn{font-weight:600;font-size:15px;line-height:1.3}.strow .sn small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
 .wlrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(56px,22%) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}.wlrow:last-of-type{border-bottom:0}
-.wlrow .sn{font-weight:600;font-size:15px;line-height:1.3}.wlrow .sn small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}.wlrow .sv{font:500 17px var(--f-m);text-align:right;white-space:nowrap}.wlrow .sv small{display:block;font:400 11px var(--f-b);color:var(--ink3)}
+.wlrow .sn{font-weight:600;font-size:15px;line-height:1.3}.wlrow .sn small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}.wlrow .sv{font:600 18px var(--f-m);text-align:right;white-space:nowrap}.wlrow .sv small{display:block;font:400 11px var(--f-b);color:var(--ink3)}
 #ychart{touch-action:pan-y}#ychart svg{display:block;width:100%;height:auto}.yr .gap{fill:var(--rule);opacity:.45}.yr .fi{fill:var(--fire);opacity:.85}.yr .ax{stroke:var(--rule);stroke-width:1}.yr .std{stroke:var(--ink3);stroke-width:1;stroke-dasharray:4 4}.yr text{paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}.yr text.sm{fill:var(--ink3);font-weight:400;stroke-width:0}.ynotes{margin:10px 0 0;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink2)}.ynotes li{margin:3px 0}.yr .cur{stroke:var(--ink);stroke-width:1.5}#yread{font-size:13.5px;line-height:1.45;color:var(--ink2);margin-top:8px;min-height:1.5em;font-variant-numeric:tabular-nums}#yread b{color:var(--ink);font-weight:600}
 .kgr{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.kgr button{all:unset;cursor:pointer;font-size:13px;line-height:1;padding:8px 11px;border:1px solid var(--rule);border-radius:999px;color:var(--ink2);white-space:nowrap}.kgr button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--surface);font-weight:600}.kgr button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}#kmap{overflow-x:auto;margin:0 -6px}.kin{position:relative;padding:0 6px}@media (max-width:560px){.kin{min-width:540px}}#kmap svg{display:block;width:100%;height:auto}.km .pm{fill:var(--ink3)}.kgl{margin:10px 0 0}.kgl i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-sizing:border-box}.kgl .nl{border:2px solid var(--ink3)}#kgNote{margin:8px 0 12px}.km .kok{fill:none;stroke:var(--b0);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.55}.km .tail{fill:none;stroke:var(--b0);stroke-width:5;stroke-dasharray:3 9;stroke-linecap:round;opacity:.55}.km .p{stroke:var(--surface);stroke-width:2}.km .p.o1{fill:var(--b3)}.km .p.o2{fill:var(--b4)}.km .p.ok{fill:var(--b0)}.km .p.nl{fill:var(--surface);stroke:var(--ink3);stroke-width:2.5}.km text.sm{fill:var(--ink3);font-weight:400}
 .kgsub{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--ink3)}.kgwrap{overflow-x:auto}.kg{border-collapse:collapse;width:100%;font-size:13px}.kg th{font-weight:400;text-align:left;color:var(--ink2);padding:3px 6px 3px 0;line-height:1.25}.kg thead th{font-size:11px;color:var(--ink3);text-align:center;padding:0 0 4px;white-space:nowrap;vertical-align:bottom}.kg th small{display:block;color:var(--ink3);font-size:11px}.kg tr.city th{color:var(--ink);font-weight:600}.kg td{padding:2px;text-align:center;width:34px}.kg button{all:unset;cursor:pointer;display:grid;place-items:center;width:30px;height:26px;border-radius:5px}.kg button:focus-visible{outline:2px solid var(--accent)}.kg button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}.kg .o1{background:var(--b3)}.kg .o2{background:var(--b4)}.kg .ok i{width:9px;height:9px;border-radius:50%;background:var(--b0)}.kg .nl i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink3);box-sizing:border-box}.kg .o1,.kg .o2{font:600 11px var(--f-b);color:var(--on-band)}#kgRead{font-size:13px;line-height:1.45;color:var(--ink3);margin:8px 0 0}.panel.rv .ynotes{margin-bottom:12px}
@@ -89,8 +89,8 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 #wlMore{margin-top:14px}#wlMore .wlrow:first-child{border-top:0}
 #cread{font-size:13px;line-height:1.45;color:var(--ink3);margin-top:8px}
 .wlrow .ws{grid-column:1/-1;font-size:12.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.wlrow .track i{left:0}.wb{display:block;min-width:0}.wb .track{display:block}.wb small{display:block;margin-top:5px;font:400 11px var(--f-b);color:var(--ink3);white-space:nowrap}
-.strow .sv{font:500 18px var(--f-m);text-align:right}.strow .track i{background:none}
-.sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}.sc2 .k{font-size:13px;color:var(--ink2)}.sc2 .v{font:500 34px/1.15 var(--f-m)}.sc2 .v small{font-size:16px}.sc2 .track{display:block;margin-top:6px}.sc2 .track i{left:0;background:var(--accent)}.sc2 .alt .track i{background:var(--ink3)}.sc2 .alt .v{color:var(--ink2)}
+.strow .sv{font:600 19px var(--f-m);text-align:right}.strow .track i{background:none}
+.sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}.sc2 .k{font-size:13px;color:var(--ink2)}.sc2 .v{font:600 34px/1.15 var(--f-m)}.sc2 .v small{font-size:16px}.sc2 .track{display:block;margin-top:6px}.sc2 .track i{left:0;background:var(--accent)}.sc2 .alt .track i{background:var(--ink3)}.sc2 .alt .v{color:var(--ink2)}
 .scg{margin:14px 0 0;font-weight:600;font-size:15px}.scw{margin:6px 0 8px;font-size:14px;color:var(--ink2)}details.in{background:none;border:0;border-top:1px solid var(--soft);border-radius:0;padding:0}details.in summary{padding:10px 0;min-height:40px;font-size:14px}details.in ul{margin-bottom:10px}
 .scn{margin:12px 0 0;padding:0 0 0 18px;font-size:14px;color:var(--ink2)}.scn li{margin:4px 0}
 .uvb{display:flex;align-items:flex-end;gap:4px;height:140px}.ub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.ub .n{font:500 12px var(--f-m);color:var(--ink2)}.ub .b{width:100%;border-radius:3px 3px 0 0;min-height:2px}.ub .h{font:400 10px var(--f-m);color:var(--ink3)}.ub.now .h{color:var(--ink);font-weight:600}
@@ -113,7 +113,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .tb .bd{font-size:11px;color:var(--ink3);line-height:1.2;text-align:center}
 .tb.today .bd{color:var(--ink);font-weight:600}
 .sun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
-.sun>div{background:var(--surface);padding:12px 14px}.part .pn .num{display:block}.sun .k{font-size:13px;color:var(--ink3)}.sun .v{font:500 20px/1.3 var(--f-m)}.sun .s{font-size:12px;color:var(--ink2)}
+.sun>div{background:var(--surface);padding:12px 14px}.part .pn .num{display:block}.sun .k{font-size:13px;color:var(--ink3)}.sun .v{font:600 20px/1.3 var(--f-m)}.sun .s{font-size:12px;color:var(--ink2)}
 details{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:0 16px}
 summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:44px}
 details ul{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--ink2)}details li{margin:5px 0}
@@ -154,7 +154,7 @@ a{color:var(--accent)}
 <script>
 const D=__DATA__;
 const L={
-en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather in one place",today:"Today",tomorrow:"Tomorrow",
+en:{title:"Chiang Rai Today",where:"Air, rivers, fires and weather in one place",today:"Today",tomorrow:"Tomorrow",
  band:["Very good","Good","Moderate","Starting to affect health","Affects health"],
  verdict:["Clean air. A good day to be outside.","Good air. Fine to be outside all day.","Moderate air. Fine for most people; go easy on hard outdoor exercise if you are sensitive.","Unhealthy air. Wear a mask outside and keep outdoor exercise short.","Very unhealthy air. Stay indoors if you can."],
  worse:(p,b)=>`${p}: air is ${b.toLowerCase()}`,wk:"short",
@@ -207,7 +207,7 @@ en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather i
   'Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> weather models and the Copernicus Atmosphere Monitoring Service (CAMS).'],
  updated:"Forecast made",refresh:"Refreshed every hour",staleA:h=>`This forecast was made ${h} hours ago and may be out of date. Check the official sources at the bottom of the page.`,staleF:h=>`The weather and air forecast is ${h} hours old. Station readings and fires are current.`,staleB:"This page has not been updated for several days. The figures shown are old. Please use the official sources at the bottom of the page.",
  sky:{sun:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",rain:"Rain",storm:"Thunderstorm"},loc:"en-GB",nodata:"No data for this hour"},
-th:{title:"เชียงรายวันนี้",where:"อำเภอเมืองเชียงราย · ฝุ่น ฝน และอากาศ ดูได้ในหน้าเดียว",today:"วันนี้",tomorrow:"พรุ่งนี้",
+th:{title:"เชียงรายวันนี้",where:"ฝุ่น แม่น้ำ ไฟป่า และอากาศ ดูได้ในหน้าเดียว",today:"วันนี้",tomorrow:"พรุ่งนี้",
  band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
  verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","อากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","อากาศปานกลาง คนทั่วไปใช้ชีวิตได้ตามปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนักกลางแจ้ง","ฝุ่นเริ่มมีผลต่อสุขภาพ ควรสวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกายกลางแจ้ง","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
  worse:(p,b)=>`ช่วง${p}: ฝุ่นอยู่ในระดับ${b}`,wk:"narrow",
@@ -337,7 +337,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   const oAge=OBS?(Date.now()-Date.parse(OBS+":00+07:00"))/36e5:99,oFresh=!!OBS&&(OBS in AQ)&&oAge<3&&oAge>-1;
   const dv=oFresh?AQ[OBS]:AQ[nk],nl=lvl(dv),nw=WX[nk];
   $("hero").innerHTML=`<div><div class="eyebrow">${fl?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div><p class="verdict">${T.verdict[L0]}</p><ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>
-   <div class="side"><div class="disc" style="background:var(--b${nl})"><span class="u">PM2.5</span><span class="v">${Math.round(dv)}</span><span class="l">${T.band[nl]}</span></div><div class="nowline">${oFresh?(OBS.slice(0,10)===today?T.measAt:T.measY)+" "+OBS.slice(11)+(lang==="th"?" น.":""):has?T.now+" · "+T.modelTag:nk.slice(11,16)}${nw?` · <span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div></div>`;
+   <div class="side"><div class="disc" style="background:var(--b${nl})"><span class="u">PM2.5</span><span class="v">${Math.round(dv)}</span><span class="l">${T.band[nl]}</span></div><div class="nowline"><span class="nl1">${oFresh?(OBS.slice(0,10)===today?T.measAt:T.measY)+" "+OBS.slice(11)+(lang==="th"?" น.":""):has?T.now+" · "+T.modelTag:nk.slice(11,16)}</span>${nw?`<span class="sep1"> · </span><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div></div>`;
   const ph=[[6,9],[11,14],[17,19]];
   $("parts").innerHTML=ph.map((r,i)=>{const p=part(focus,r[0],r[1]);if(!p)return `<div class="part"><span class="pn">${T.parts[i]}</span><span class="pd">–</span></div>`;const l=lvl(p.pm);
     return `<div class="part"><span class="pn">${T.parts[i]} <span class="num">${T.partH[i]}</span></span><span class="pw">${sw(l)}${T.band[l]}</span><span class="pd">PM2.5 <span class="num">${Math.round(p.pm)}</span> · <span class="num">${Math.round(p.t)}°</span> · ${T.rainS} <span class="num">${p.p}%</span></span></div>`}).join("");
@@ -391,7 +391,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     if(C){const ph=matchMedia("(max-width:560px)").matches,fs=ph?24:15,br=ph?17:12,g=wl.find(s=>C.g[s.id]),gp=g&&C.g[g.id],th=lang==="th";
      let m=`<path class="rd" d="${C.road}"/><path class="rv2" d="${C.riv}"/><path class="kok" d="${C.kok}"/>`;
      const B=C.br.map((b,i)=>{const q=b[5],dx=q[2]-q[0],dy=q[3]-q[1],n=Math.hypot(dx,dy)||1;let ux=dx/n,uy=dy/n;if(uy>0){ux=-ux;uy=-uy}
-       const up=!C.pl.some(p=>Math.abs(p[0]-b[0])<70&&p[1]<b[1]&&b[1]-p[1]<70),k=(up?1:-1)*(br+20);
+       const up=!C.pl.some(p=>Math.abs(p[0]-b[0])<70&&p[1]<b[1]&&b[1]-p[1]<70),k=(up?1:-1)*(br+(Math.abs(b[4])<0.05?34:20));
        return {x:b[0],y:b[1],ux,uy,bx:b[0]+ux*k,by:b[1]+uy*k,nm:th?b[3]:b[2],km:b[4],here:Math.abs(b[4])<0.05}});
      m+=B.map(b=>`<line class="bt" x1="${(b.x-b.ux*15).toFixed(0)}" y1="${(b.y-b.uy*15).toFixed(0)}" x2="${(b.x+b.ux*15).toFixed(0)}" y2="${(b.y+b.uy*15).toFixed(0)}"/>`).join("");
      if(gp)m+=`<circle class="gd" cx="${gp[0]}" cy="${gp[1]}" r="${ph?13:10}" fill="${col[lv(g)]}"/>`;

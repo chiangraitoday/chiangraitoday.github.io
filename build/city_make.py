@@ -23,7 +23,7 @@ BRIDGES = {                                                       # names shown,
 PLACES = [   # lon, lat, English, Thai, label (0 right, 1 above, or [dx, dy, anchor] in text heights), 1 = leave out on a phone
     (99.83096, 19.90715, 'Clock Tower', 'หอนาฬิกา', 0, 0),
     (99.84187, 19.92340, 'Blue Temple', 'วัดร่องเสือเต้น', 1, 0),
-    (99.79475, 19.91680, 'Chiang Rai Beach', 'หาดเชียงราย', [-2.2, 1.5, 'start'], 0),
+    (99.79475, 19.91680, 'Chiang Rai Beach', 'หาดเชียงราย', [0.3, 1.7, 'start'], 0),
     (99.84015, 19.91042, 'King Mangrai Monument', 'อนุสาวรีย์พ่อขุนเม็งราย', 0, 1),
 ]
 
