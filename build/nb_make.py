@@ -42,7 +42,8 @@ def label(r):                                             # the point deepest in
             x += 2
         y += 2
     return round(best[1], 1), round(best[2], 1), round(best[0], 1)             # x, y, and how much room there is around it
-def make(fs):
+ST = {"57t": (99.823467, 19.909217), "73t": (99.883842, 20.427325), "o68": (100.4025, 20.2575)}      # official Air4Thai stations: lon, lat
+def make(fs, sts):
     al = [p for rs in fs.values() for r in rs for p in r]
     x0, x1, y0, y1 = min(p[0] for p in al), max(p[0] for p in al), min(p[1] for p in al), max(p[1] for p in al)
     s = (W - 2 * PAD) / ((x1 - x0) * K); H = round((y1 - y0) * s + 2 * PAD)
@@ -55,7 +56,7 @@ def make(fs):
             h = len(r) // 2; q = dp(r[:h + 1], .8)[:-1] + dp(r[h:], .8)
             out.append('M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in q[:-1]) + 'Z')
         d[i] = ''.join(out); c[i] = list(label(dp(big[:len(big) // 2 + 1], .8)[:-1] + dp(big[len(big) // 2:], .8)))
-    return {"w": W, "h": H, "d": d, "c": c}
-out = {"am": make(am), "tb": make(tb)}
+    return {"w": W, "h": H, "d": d, "c": c, "st": {k: [round(v, 1) for v in px(ST[k])] for k in sts}}
+out = {"am": make(am, ["57t", "73t", "o68"]), "tb": make(tb, ["57t"])}
 json.dump(out, open('nbmap.json', 'w'), separators=(',', ':'))
 print('nbmap', [(k, v['h'], sum(len(x) for x in v['d'].values())) for k, v in out.items()])
