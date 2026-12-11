@@ -82,7 +82,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .chead{font-size:13px;font-weight:600;color:var(--ink2);margin:14px 0 8px}#cmap{position:relative}.cmap .rd{fill:none;stroke:var(--rule);stroke-width:2.5}.cmap .rv2{fill:none;stroke:var(--b0);stroke-width:3;opacity:.45;stroke-linecap:round}.cmap .kok{fill:none;stroke:var(--b0);stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
 .cmap .bt{stroke:var(--ink);stroke-width:5;stroke-linecap:round}.cmap .bn circle{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.cmap .bn text{fill:var(--ink);font-weight:600;text-anchor:middle}.cmap .gd{stroke:var(--surface);stroke-width:3}.cmap .pm{fill:var(--ink2)}.cmap text.kl{fill:var(--accent);font-style:italic}
 .cleg{display:flex;flex-direction:column;gap:2px;margin:8px 0 4px}.cleg button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--ink2);padding:4px 0;border-radius:4px}.cleg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.cleg button[aria-pressed=true]{color:var(--ink);font-weight:600}.cleg .n{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);font:600 12px/17px var(--f-b);text-align:center;color:var(--ink)}.cleg small{color:var(--ink3);font-weight:400;white-space:nowrap}
-#cread{font-size:13px;line-height:1.45;color:var(--ink3);margin-top:8px;min-height:3.9em}#cread b{display:block;color:var(--ink);font-weight:600}#cread.on{color:var(--ink2)}
+#cread{font-size:13px;line-height:1.45;color:var(--ink3);margin-top:8px}
 .wlrow .ws{grid-column:1/-1;font-size:12.5px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}.wlrow .track i{left:0}
 .strow .sv{font:500 18px var(--f-m);text-align:right}.strow .track i{background:none}
 .sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}.sc2 .k{font-size:13px;color:var(--ink2)}.sc2 .v{font:500 34px/1.15 var(--f-m)}.sc2 .v small{font-size:16px}.sc2 .track{display:block;margin-top:6px}.sc2 .track i{left:0;background:var(--accent)}.sc2 .alt .track i{background:var(--ink3)}.sc2 .alt .v{color:var(--ink2)}
@@ -132,7 +132,7 @@ a{color:var(--accent)}
   <section id="stSec" hidden><h2 id="hSt"></h2><p class="sub" id="sSt"></p><div class="panel"><div id="stList"></div><p class="cap" id="stCap"></p></div></section>
   <section><h2 id="hStrip"></h2><p class="sub" id="sStrip"></p><div class="panel"><div id="strip"></div><div class="readout" id="readout" aria-live="polite"></div><div id="best"></div><div class="legend" id="legend"></div><p class="cap" id="capStrip"></p></div></section>
   <section><h2 id="hFire"></h2><p class="sub" id="sFire"></p><div class="panel"><div id="fmap"></div><div class="readout" id="fread" aria-live="polite"></div><div class="windline" id="windline"></div><div class="fcount" id="fcount"></div><p class="cap" id="fcap"></p></div></section>
-  <section id="wlSec" hidden><h2 id="hWl"></h2><p class="sub" id="sWl"></p><div class="panel"><p class="rlead" id="wlLead"></p><div id="wlList"></div><div id="cSec" hidden><p class="chead" id="cHead"></p><div id="cmap"></div><div id="cread" aria-live="polite"></div><div class="cleg" id="cleg"></div></div><p class="cap" id="wlCap"></p></div></section>
+  <section id="wlSec" hidden><h2 id="hWl"></h2><p class="sub" id="sWl"></p><div class="panel"><p class="rlead" id="wlLead"></p><div id="wlList"></div><div id="cSec" hidden><p class="chead" id="cHead"></p><div id="cmap"></div><div id="cread"></div><div class="cleg" id="cleg"></div></div><p class="cap" id="wlCap"></p></div></section>
   <section id="rvSec" hidden><h2 id="hRiver"></h2><div class="panel rv"><p class="rlead" id="rLead"></p><ul class="radv" id="rAdv"></ul><details class="in"><summary id="rMore"></summary><ul id="rInfo"></ul></details><svg class="rvw" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C50 6 100 32 150 18S250 6 300 20 370 32 400 16V44H0Z" fill="var(--b0)" opacity=".22"/><path d="M0 28C60 16 110 38 170 26S270 14 320 28 380 36 400 24V44H0Z" fill="var(--accent)" opacity=".2"/><path d="M0 36C70 28 120 42 190 34S290 28 340 37 390 40 400 34V44H0Z" fill="var(--accent)" opacity=".28"/></svg></div></section>
   <section><h2 id="hWeek"></h2><p class="sub" id="sWeek"></p><div class="panel week" id="week"></div><p class="cap" id="capWeek"></p></section>
   <section><h2 id="hTrend"></h2><p class="sub" id="sTrend"></p><div class="panel"><div class="trend" id="trend"></div><p class="cap" id="capTrend"></p></div></section>
@@ -251,7 +251,7 @@ const G={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.
 const glyph=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]}</svg>`;
 function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)pm.push(AQ[k]);if(k in WX){tp.push(WX[k].t);pp.push(WX[k].p||0);cs.push(WX[k].c)}}
   return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
-let lang="en",sel=null,fsel=null,fpos=null,csel=null;
+let lang="en",sel=null,fsel=null,fpos=null,csel=null,cpos=null;
 try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
 const toF=c=>Math.round(c*9/5+32),dual=c=>lang==="en"?`${Math.round(c)}°C (${toF(c)}°F)`:`${Math.round(c)}°C`;
@@ -362,16 +362,20 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
      m+=B.map(b=>`<line class="bt" x1="${(b.x-b.ux*15).toFixed(0)}" y1="${(b.y-b.uy*15).toFixed(0)}" x2="${(b.x+b.ux*15).toFixed(0)}" y2="${(b.y+b.uy*15).toFixed(0)}"/>`).join("");
      if(gp)m+=`<circle class="gd" cx="${gp[0]}" cy="${gp[1]}" r="${ph?13:10}" fill="${col[lv(g)]}"/>`;
      m+=B.map((b,i)=>`<g class="bn"><circle cx="${b.bx.toFixed(0)}" cy="${b.by.toFixed(0)}" r="${br}"/><text x="${b.bx.toFixed(0)}" y="${(b.by+fs*.35).toFixed(0)}" style="font-size:${fs}px">${i+1}</text></g>`).join("");
-     m+=C.pl.map(p=>`<rect class="pm" x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" transform="rotate(45 ${p[0]} ${p[1]})"/><text ${p[4]?`text-anchor="middle" x="${p[0]}" y="${p[1]-fs*.75}"`:`x="${p[0]+12}" y="${p[1]+fs*.35}"`}>${th?p[3]:p[2]}</text>`).join("");
+     m+=C.pl.filter(p=>!(ph&&p[5])).map(p=>`<rect class="pm" x="${p[0]-5}" y="${p[1]-5}" width="10" height="10" transform="rotate(45 ${p[0]} ${p[1]})"/><text ${p[4].length?`text-anchor="${p[4][2]}" x="${Math.round(p[0]+p[4][0]*fs)}" y="${Math.round(p[1]+p[4][1]*fs)}"`:p[4]==1?`text-anchor="middle" x="${p[0]}" y="${p[1]-fs*.75}"`:`x="${p[0]+12}" y="${p[1]+fs*.35}"`}>${th?p[3]:p[2]}</text>`).join("");
      if(C.lab)m+=`<text class="kl" x="${C.lab[0]}" y="${C.lab[1]}">${T.cKok} → ${T.cFlow}</text>`;
      $("cHead").textContent=T.cHead;
-     $("cmap").innerHTML=`<svg class="map cmap" viewBox="0 0 ${C.w} ${C.h}" role="img" aria-label="${T.cAria}">${m}</svg>`;
-     const sv=$("cmap").firstChild,rd=$("cread"),lg=$("cleg");
+     $("cmap").innerHTML=`<svg class="map cmap" viewBox="0 0 ${C.w} ${C.h}" role="img" aria-label="${T.cAria}">${m}</svg><div class="ftip" id="ctip" role="status" hidden></div>`;
+     const sv=$("cmap").firstChild,tip=$("ctip"),lg=$("cleg");$("cread").textContent=T.cTap;
      const desc=b=>`<b>${b.nm}</b>`+(b.here?T.cHere+(g?`: ${Math.abs(g.below).toFixed(1)} ${T.wlM} ${g.below>=0?T.wlBelow:T.wlAbove}${tr(g)?", "+tr(g):""}${th?" ":". "}${T.wlAt.charAt(0).toUpperCase()+T.wlAt.slice(1)} ${hm(g)}${th?" น.":"."}`:"."):(b.km>0?T.cDown(b.km.toFixed(1)):T.cUp((-b.km).toFixed(1)))+" "+T.cNo);
      lg.innerHTML=B.map((b,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><span class="n">${i+1}</span><span>${b.nm}${b.here?` <small>· ${T.cHereS}</small>`:""}</span></button>`).join("");
      const show=i=>{csel=i;const o=sv.querySelector(".fsel");if(o)o.remove();lg.querySelectorAll("button").forEach((e,j)=>e.setAttribute("aria-pressed",j===i));
-       rd.className=i==null?"":"on";if(i==null){rd.textContent=T.cTap;return}const b=B[i];rd.innerHTML=desc(b);
-       const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("class","fsel");c.setAttribute("cx",b.x);c.setAttribute("cy",b.y);c.setAttribute("r",ph?26:20);sv.appendChild(c);};
+       if(i==null){tip.hidden=true;return}const b=B[i];
+       const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("class","fsel");c.setAttribute("cx",b.x);c.setAttribute("cy",b.y);c.setAttribute("r",ph?26:20);sv.appendChild(c);
+       tip.innerHTML=desc(b);tip.hidden=false;
+       const W=sv.clientWidth,x=b.x/C.w*W,y=b.y/C.h*sv.clientHeight,tw=tip.offsetWidth,tt=tip.offsetHeight,k=W/C.w,gap=(ph?26:20)*k+6,far=(b.by>b.y?b.by-b.y+br:0)*k+6;
+       tip.style.left=Math.max(4,Math.min(W-tw-4,x-tw/2))+"px";tip.style.top=(y-tt-gap>=2?y-tt-gap:y+Math.max(gap,far))+"px"};
+     cpos=()=>show(csel);
      const pick=e=>{const r=sv.getBoundingClientRect(),k=C.w/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let bi=null,bd=1e9;
        B.forEach((b,i)=>{const d=Math.min((b.x-x)**2+(b.y-y)**2,(b.bx-x)**2+(b.by-y)**2);if(d<bd){bd=d;bi=i}});if(bd<=(36*k)**2){if(bi!==csel)show(bi)}else if(e.type==="click"||csel!=null)show(null)};
      sv.addEventListener("click",pick);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")pick(e)});sv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")show(null)});
@@ -413,5 +417,5 @@ $("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.butt
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round($("strip").clientWidth);if(AIR&&w&&Math.abs(w-AIR.W)>4)drawAir()}).observe($("strip"));
 render();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
-window.addEventListener("resize",()=>{if(fpos)fpos()});
+window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos()});
 </script>

@@ -20,8 +20,12 @@ BRIDGES = {                                                       # names shown,
     'Phahon Yothin Road': ('Highway 1 bridge (Phahonyothin Road)', 'สะพานถนนพหลโยธิน (ทล.1)'),
     'Chaloemphrakiat Bridge': ('Chaloem Phra Kiat Bridge', 'สะพานเฉลิมพระเกียรติ'),
 }
-PLACES = [                                                        # last value 1: label above the mark
-    (99.83096, 19.90715, 'Clock Tower', 'หอนาฬิกา', 0), (99.84187, 19.92340, 'Blue Temple', 'วัดร่องเสือเต้น', 1)]
+PLACES = [   # lon, lat, English, Thai, label (0 right, 1 above, or [dx, dy, anchor] in text heights), 1 = leave out on a phone
+    (99.83096, 19.90715, 'Clock Tower', 'หอนาฬิกา', 0, 0),
+    (99.84187, 19.92340, 'Blue Temple', 'วัดร่องเสือเต้น', 1, 0),
+    (99.79475, 19.91680, 'Chiang Rai Beach', 'หาดเชียงราย', [-2.2, 1.5, 'start'], 0),
+    (99.84015, 19.91042, 'King Mangrai Monument', 'อนุสาวรีย์พ่อขุนเม็งราย', 0, 1),
+]
 
 F = json.load(open(sys.argv[1], encoding='utf-8'))['features']
 view = box(LON0 - .002, LAT0 - .002, LON1 + .002, LAT1 + .002)
@@ -62,6 +66,6 @@ for f in F:
 br.sort(key=lambda b: b[0])
 gx, gy = px(*GAUGE)
 out = {'w': W, 'h': H, 'kok': path(kok, .7), 'riv': path(others, 1.2), 'road': path(roads, 1.2), 'br': br,
-       'lab': [110, H - 28], 'g': {'479230': [round(gx), round(gy)]}, 'pl': [[round(v) for v in px(a, b)] + [en, th, up] for a, b, en, th, up in PLACES]}
+       'lab': [110, H - 28], 'g': {'479230': [round(gx), round(gy)]}, 'pl': [[round(v) for v in px(a, b)] + [en, th, side, wide] for a, b, en, th, side, wide in PLACES]}
 json.dump(out, open('city.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(H, len(json.dumps(out, ensure_ascii=False)), [(b[2], b[4]) for b in br])
