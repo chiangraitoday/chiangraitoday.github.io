@@ -1,0 +1,44 @@
+"""Dawn weather and smoke for five hill spots (Open-Meteo). Writes hills.json.
+To spare Open-Meteo, it asks at most every three hours: in between it reuses what the last published page (live.html) carried.
+If the call fails it reuses the page's copy when that still covers the right morning, otherwise the card is left out."""
+import json, os, time, urllib.request, datetime
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+SPOTS = [("Phu Chi Fa", "ภูชี้ฟ้า", 19.8506, 100.4482), ("Doi Pha Tang", "ดอยผาตั้ง", 19.9309, 100.5196), ("Doi Mae Salong", "ดอยแม่สลอง", 20.1664, 99.6172),
+         ("Doi Tung", "ดอยตุง", 20.2883, 99.8098), ("Khun Korn Waterfall", "น้ำตกขุนกรณ์", 19.8825, 99.6164)]
+now = datetime.datetime.now(datetime.timezone.utc); bk = now + datetime.timedelta(hours=7)
+day = (bk.date() + datetime.timedelta(days=0 if bk.hour < 6 else 1)).isoformat()          # the next dawn
+old = None
+try:
+    s = open('live.html', encoding='utf-8').read(); old = json.JSONDecoder().raw_decode(s[s.index('const D=') + 8:])[0].get('hills')
+except Exception: pass
+age = (now - datetime.datetime.fromisoformat(old['at'])).total_seconds() / 3600 if old else 99
+def keep(why):
+    json.dump(old, open('hills.json', 'w'), ensure_ascii=False); print('hills kept from the last page:', why)
+def get(u):
+    for i in range(3):
+        try:
+            j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "chiangraitoday.org community page"}), timeout=40))
+            if isinstance(j, list): return j
+        except Exception: pass
+        time.sleep(3)
+    raise ValueError('no answer')
+if old and old.get('day') == day and age < 3: keep(f'{age:.1f} h old')
+else:
+    try:
+        la = ",".join(str(x[2]) for x in SPOTS); lo = ",".join(str(x[3]) for x in SPOTS)
+        w = get(f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m&daily=temperature_2m_max,sunrise&forecast_days=3&timezone=Asia%2FBangkok")
+        a = get(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={la}&longitude={lo}&hourly=pm2_5&forecast_days=3&timezone=Asia%2FBangkok")
+        out = []
+        for (en, th, lat, lon), x, y in zip(SPOTS, w, a):
+            h = x['hourly']; pick = lambda key, a0, a1: [v for t, v in zip(h['time'], h[key]) if t[:10] == day and a0 <= int(t[11:13]) <= a1 and v is not None]
+            pm = [v for t, v in zip(y['hourly']['time'], y['hourly']['pm2_5']) if t[:10] == day and 5 <= int(t[11:13]) <= 9 and v is not None]
+            i = x['daily']['time'].index(day); t = pick('temperature_2m', 5, 7)
+            out.append({"en": en, "th": th, "lat": lat, "lon": lon, "elev": round(x['elevation'] / 10) * 10, "t": round(min(t), 1), "hi": round(x['daily']['temperature_2m_max'][i], 1),
+                        "pp": max(pick('precipitation_probability', 5, 9)), "cc": round(sum(pick('cloud_cover', 5, 7)) / 3), "ws": round(max(pick('wind_speed_10m', 5, 7))),
+                        "rise": x['daily']['sunrise'][i][11:16], "pm": round(sum(pm) / len(pm), 1) if pm else None})
+        json.dump({"at": now.isoformat(timespec='seconds'), "day": day, "spots": out}, open('hills.json', 'w'), ensure_ascii=False); print('hills fetched for', day)
+    except Exception as e:
+        if old and old.get('day') == day: keep('fetch did not work')
+        else:
+            if os.path.exists('hills.json'): os.remove('hills.json')
+            print('hills skipped:', type(e).__name__)

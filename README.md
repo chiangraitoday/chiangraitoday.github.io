@@ -19,6 +19,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - Fires: NASA FIRMS (VIIRS).
 - River levels: ThaiWater, Hydro-Informatics Institute.
 - Kok River arsenic by place and date: `build/river_pts.json` (figures and test point positions). `build/kokmap.json` holds the river shape, made by `build/kok_make.py` from an OpenStreetMap export. Typed in by hand from Pollution Control Department reports and news reports of its releases. Each round carries its source link. Never updated by a script.
+- Hill spots at dawn: `build/hills_fetch.py` (Open-Meteo, asked at most every three hours). The flood peak on the river card is set in `build/wl_fetch.py`, read from ThaiWater's own history.
 - One-year view: `build/year.json` is the starting record (PM2.5 from Air4Thai and Pollution Control Department reports, fires from NASA FIRMS). After that the record travels inside the page and grows by one day per build.
 - City river map: © OpenStreetMap contributors (ODbL). `build/city.json` holds the shapes. `build/city_make.py` rebuilds it from an OpenStreetMap export.
 - Kok River: Pollution Control Department test rounds. Updated by hand.

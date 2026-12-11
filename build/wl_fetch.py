@@ -10,6 +10,8 @@ WANT = {479230:  (["Kok River", "Chiang Rai city, Mae Fah Luang Bridge"], ["แ�
         545:     (["Mae Chan River", "Mae Chan"], ["น้ำแม่จัน", "แม่จัน"]),
         542:     (["Ing River", "Thoeng"], ["แม่น้ำอิง", "เทิง"]),
         547:     (["Kok River", "Chiang Saen, near the Mekong"], ["แม่น้ำกก", "เชียงแสน ใกล้แม่น้ำโขง"])}
+# For scale: the highest level ThaiWater recorded at the city gauge in the September 2024 flood (its own history, read 11 Dec 2026).
+PEAK = {479230: {"msl": 395.61, "date": "2024-09-12"}}
 def num(v):
     try: return float(v)
     except (TypeError, ValueError): return None
@@ -29,6 +31,7 @@ try:
         en, th = WANT[sid]
         out[sid] = {"id": sid, "en": en, "th": th, "at": at, "msl": round(msl, 2), "bank": round(bank, 2),
                     "below": round(bank - msl, 2), "pct": round((msl - ground) / (bank - ground) * 100, 1)}
+        if sid in PEAK: out[sid]["peak"] = {"over": round(PEAK[sid]["msl"] - bank, 1), "gap": round(PEAK[sid]["msl"] - msl, 1), "date": PEAK[sid]["date"]}
     st = [out[k] for k in WANT if k in out]
     if not st: raise ValueError("no fresh gauge")
     json.dump({"st": st}, open("wl.json", "w"), ensure_ascii=False)
