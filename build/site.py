@@ -9,6 +9,10 @@ desc = "Air quality, weather, fires and river water for Chiang Rai, in Thai and 
 icon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234E7D'/%3E%3Cpath d='M3 24l7-9 4 5 6-10 9 14z' fill='%23EDF2F1'/%3E%3C/svg%3E"
 code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # visit counter, off when empty
 gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
+fb = str(cfg.get('feedback') or '')
+fb = f'<meta name="crt-feedback" content="{fb}">' if re.fullmatch(r'https://[A-Za-z0-9./?=&_%-]+', fb) else ''          # feedback form link, off when empty
+img = cfg['url'] + 'share.png' if os.path.exists('../assets/share.png') else ''
+og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
 doc = f'''<!doctype html>
 <html lang="th">
 <head>
@@ -21,6 +25,8 @@ doc = f'''<!doctype html>
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{cfg['url']}">
+{og}
+{fb}
 <link rel="icon" href="{icon}">
 {gc}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,4 +42,5 @@ os.makedirs('../_site', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
 open('../_site/robots.txt', 'w').write('User-agent: *\n' + ('Allow: /\n' if cfg.get('index') else 'Disallow: /\n'))
 open('../_site/.nojekyll', 'w').write('')
-print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off')
+if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
+print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no')

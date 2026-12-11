@@ -37,6 +37,10 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - `cd build && python3 st_fetch.py && python3 obs_fetch.py && python3 wl_fetch.py && bash fetch.sh && python3 build.py && python3 site.py`
 - The page is written to `_site/index.html`.
 
+## Share picture and feedback link
+
+`assets/share.png` is the picture shown when the link is shared. Put a feedback form address in `site.json` under `feedback` to show a feedback link. Leave it empty to hide the link.
+
 ## Visit counter
 
 The page can count visits with GoatCounter. No cookies, no personal data. Put the GoatCounter site code in `site.json` under `goatcounter`. Leave it empty to turn counting off. To stop counting your own visits, open the site once with `#toggle-goatcounter` at the end of the address.

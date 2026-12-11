@@ -122,7 +122,7 @@ summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:44px}
 details ul{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--ink2)}details li{margin:5px 0}
 .scale{list-style:none;padding:0!important}.scale li{display:flex;gap:8px;align-items:center}
 a{color:var(--accent)}
-.foot{font-size:13px;color:var(--ink3)}
+.foot{font-size:13px;color:var(--ink3)}.foot.free{margin-top:-18px;color:var(--ink2)}.foot.free a{color:var(--accent);font-weight:600}.who{margin:0 0 6px;font-weight:600;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.disc,.c{transition:background-color .2s}}
 </style>
 <div class="wrap">
@@ -153,12 +153,13 @@ a{color:var(--accent)}
   <details><summary id="hScale"></summary><ul class="scale" id="scale"></ul><ul id="scaleNote"></ul></details>
   <details><summary id="hAbout"></summary><ul id="about"></ul></details>
   <p class="foot" id="foot"></p>
+  <p class="foot free" id="foot2"></p>
   <a class="totop" id="toTop" href="#top" hidden></a>
 </div>
 <script>
 const D=__DATA__;
 const L={
-en:{title:"Chiang Rai Today",where:"Air, rivers, fires and weather in one place",today:"Today",tomorrow:"Tomorrow",
+en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:"Today",tomorrow:"Tomorrow",
  band:["Very good","Good","Moderate","Starting to affect health","Affects health"],
  verdict:["Clean air. A good day to be outside.","Good air. Fine to be outside all day.","Moderate air. Fine for most people; go easy on hard outdoor exercise if you are sensitive.","Unhealthy air. Wear a mask outside and keep outdoor exercise short.","Very unhealthy air. Stay indoors if you can."],
  worse:(p,b)=>`${p}: air is ${b.toLowerCase()}`,wk:"short",
@@ -213,9 +214,10 @@ en:{title:"Chiang Rai Today",where:"Air, rivers, fires and weather in one place"
   'For measured readings, see the Pollution Control Department: <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">air4thai.pcd.go.th</a>',
   'For official weather warnings, see the Thai Meteorological Department: <a href="https://www.tmd.go.th" target="_blank" rel="noopener">tmd.go.th</a>',
   'Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> weather models and the Copernicus Atmosphere Monitoring Service (CAMS).'],
- updated:"Forecast made",refresh:"Refreshed every hour",staleA:h=>`This forecast was made ${h} hours ago and may be out of date. Check the official sources at the bottom of the page.`,staleF:h=>`The weather and air forecast is ${h} hours old. Station readings and fires are current.`,staleB:"This page has not been updated for several days. The figures shown are old. Please use the official sources at the bottom of the page.",
+ updated:"Forecast made",refresh:"Refreshed every hour",free:"Free. No ads. No sign-up. Made by a Chiang Rai resident for neighbours and visitors.",fb:"Tell us what is wrong or missing",fbAbout:t=>`Feedback is welcome: ${t}.`,fbHere:"send a note here",
+ who:["Who runs this: a Chiang Rai resident, independently. It is not a government page and not a business.","No money is made or taken. No ads, no sponsors, no donations.","All data comes from public sources, named under each card.",'The code is public: <a href="https://github.com/chiangraitoday/chiangraitoday.github.io" target="_blank" rel="noopener">see it on GitHub</a>.'],staleA:h=>`This forecast was made ${h} hours ago and may be out of date. Check the official sources at the bottom of the page.`,staleF:h=>`The weather and air forecast is ${h} hours old. Station readings and fires are current.`,staleB:"This page has not been updated for several days. The figures shown are old. Please use the official sources at the bottom of the page.",
  sky:{sun:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",rain:"Rain",storm:"Thunderstorm"},loc:"en-GB",nodata:"No data for this hour"},
-th:{title:"เชียงรายวันนี้",where:"ฝุ่น แม่น้ำ ไฟป่า และอากาศ ดูได้ในหน้าเดียว",today:"วันนี้",tomorrow:"พรุ่งนี้",
+th:{title:"เชียงรายวันนี้",where:"หน้าชุมชนสำหรับชาวเชียงราย ใช้ฟรี",today:"วันนี้",tomorrow:"พรุ่งนี้",
  band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
  verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","อากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","อากาศปานกลาง คนทั่วไปใช้ชีวิตได้ตามปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนักกลางแจ้ง","ฝุ่นเริ่มมีผลต่อสุขภาพ ควรสวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกายกลางแจ้ง","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
  worse:(p,b)=>`ช่วง${p}: ฝุ่นอยู่ในระดับ${b}`,wk:"narrow",
@@ -270,7 +272,8 @@ th:{title:"เชียงรายวันนี้",where:"ฝุ่น แ�
   'ดูค่าที่ตรวจวัดจริงได้ที่กรมควบคุมมลพิษ: <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">air4thai.pcd.go.th</a>',
   'ดูประกาศเตือนภัยอย่างเป็นทางการได้ที่กรมอุตุนิยมวิทยา: <a href="https://www.tmd.go.th" target="_blank" rel="noopener">tmd.go.th</a>',
   'ข้อมูลจาก <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> และ Copernicus Atmosphere Monitoring Service (CAMS)'],
- updated:"พยากรณ์เมื่อ",refresh:"อัปเดตทุกชั่วโมง",staleA:h=>`พยากรณ์นี้จัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ข้อมูลอาจไม่เป็นปัจจุบัน โปรดตรวจสอบแหล่งข้อมูลทางการที่ด้านล่างของหน้า`,staleF:h=>`พยากรณ์อากาศและฝุ่นจัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ค่าจากสถานีและจุดความร้อนเป็นข้อมูลล่าสุด`,staleB:"หน้านี้ไม่ได้อัปเดตมาหลายวัน ตัวเลขที่แสดงเป็นข้อมูลเก่า โปรดใช้แหล่งข้อมูลทางการที่ด้านล่างของหน้า",
+ updated:"พยากรณ์เมื่อ",refresh:"อัปเดตทุกชั่วโมง",free:"ใช้ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก จัดทำโดยผู้อยู่อาศัยในเชียงราย เพื่อเพื่อนบ้านและผู้มาเยือน",fb:"แจ้งสิ่งที่ผิดหรือสิ่งที่ยังขาด",fbAbout:t=>`ยินดีรับฟังความคิดเห็น: ${t}`,fbHere:"ส่งข้อความได้ที่นี่",
+ who:["ผู้จัดทำ: ผู้อยู่อาศัยในเชียงราย จัดทำโดยอิสระ ไม่ใช่หน้าของหน่วยงานรัฐและไม่ใช่ธุรกิจ","ไม่มีรายได้และไม่รับเงิน ไม่มีโฆษณา ไม่มีผู้สนับสนุน ไม่รับบริจาค","ข้อมูลทั้งหมดมาจากแหล่งข้อมูลสาธารณะ ระบุไว้ใต้การ์ดแต่ละใบ",'โค้ดเปิดเผยต่อสาธารณะ: <a href="https://github.com/chiangraitoday/chiangraitoday.github.io" target="_blank" rel="noopener">ดูได้บน GitHub</a>'],staleA:h=>`พยากรณ์นี้จัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ข้อมูลอาจไม่เป็นปัจจุบัน โปรดตรวจสอบแหล่งข้อมูลทางการที่ด้านล่างของหน้า`,staleF:h=>`พยากรณ์อากาศและฝุ่นจัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ค่าจากสถานีและจุดความร้อนเป็นข้อมูลล่าสุด`,staleB:"หน้านี้ไม่ได้อัปเดตมาหลายวัน ตัวเลขที่แสดงเป็นข้อมูลเก่า โปรดใช้แหล่งข้อมูลทางการที่ด้านล่างของหน้า",
  sky:{sun:"ท้องฟ้าแจ่มใส",partly:"มีเมฆบางส่วน",cloud:"เมฆมาก",fog:"หมอก",rain:"ฝน",storm:"ฝนฟ้าคะนอง"},loc:"th-TH",nodata:"ไม่มีข้อมูลของชั่วโมงนี้"}};
 const $=id=>document.getElementById(id);
 const lvl=v=>v<=15?0:v<=25?1:v<=37.5?2:v<=75?3:4;
@@ -293,6 +296,7 @@ const ic=(k,l)=>`<svg class="ic ic-${k}" viewBox="0 0 24 24" fill="none" stroke=
 const glyph=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]}</svg>`;
 function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)pm.push(AQ[k]);if(k in WX){tp.push(WX[k].t);pp.push(WX[k].p||0);cs.push(WX[k].c)}}
   return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
+const FBM=document.querySelector('meta[name="crt-feedback"]'),FB=FBM&&/^https:\/\//.test(FBM.content)?FBM.content:"";
 const GC=document.querySelector("script[data-goatcounter]"),gcQ=[],gcSeen={};
 function gc(n){if(!GC||gcSeen[n])return;gcSeen[n]=1;gcQ.push(n);gcFlush()}
 function gcFlush(){try{const g=window.goatcounter;if(!g||!g.count)return;while(gcQ.length){const n=gcQ.shift();g.count({path:n,title:n,event:true})}}catch(e){}}
@@ -501,8 +505,9 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   $("hScale").textContent=T.hScale;const rg=["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"];
   $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}</li>`).join("");
   $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
-  $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.about.concat(D.year?T.yAbout:[],GC?[T.gcNote]:[]).map(x=>`<li>${x}</li>`).join("");
+  $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.who.concat(T.about,D.year?T.yAbout:[],GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[]).map(x=>`<li>${x}</li>`).join("");
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
+  $("foot2").innerHTML=T.free+(FB?` <a href="${FB}" target="_blank" rel="noopener" id="fbLink">${T.fb}</a>`:"");
   {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden);j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;{const sm=matchMedia("(max-width:560px)").matches;j.innerHTML=ks.map(k=>`<a href="#${k}">${sm&&T.jumpS[k]||T.jump[k]}</a>`).join("")}}
 }
 function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}render()}
@@ -518,6 +523,7 @@ if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"en
  const nm={stSec:"stations",airSec:"air",fireSec:"fires",wlSec:"rivers",rvSec:"kok-water",weekSec:"week",trendSec:"trend",yearSec:"year",hillSec:"hills",scoreSec:"score",uvSec:"uv"};
  $("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(a)gc("jump-"+(nm[a.getAttribute("href").slice(1)]||"x"))});
  $("toTop").addEventListener("click",()=>gc("tap-top"));
+ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(a&&FB&&a.href===FB)gc("open-feedback")});
  $("fmap").addEventListener("click",()=>{if(fsel!=null)gc("tap-fire-map")});
  $("cmap").addEventListener("click",()=>{if(csel!=null)gc("tap-river-map")});$("cleg").addEventListener("click",()=>gc("tap-river-map"));
  $("strip").addEventListener("pointerdown",()=>gc("tap-air-chart"));
