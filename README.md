@@ -18,6 +18,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - Weather and air forecast: Open-Meteo, using the Copernicus Atmosphere Monitoring Service (CAMS).
 - Fires: NASA FIRMS (VIIRS).
 - River levels: ThaiWater, Hydro-Informatics Institute.
+- City river map: © OpenStreetMap contributors (ODbL). `build/city.json` holds the shapes. `build/city_make.py` rebuilds it from an OpenStreetMap export.
 - Kok River: Pollution Control Department test rounds. Updated by hand.
 
 ## Forecast method
