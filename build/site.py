@@ -7,6 +7,8 @@ i = s.index('<div class="wrap">'); head, body = s[:i], s[i:]
 head = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
 desc = "Air quality, weather, fires and river water for Chiang Rai, in Thai and English. A free community page."
 icon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234E7D'/%3E%3Cpath d='M3 24l7-9 4 5 6-10 9 14z' fill='%23EDF2F1'/%3E%3C/svg%3E"
+code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # visit counter, off when empty
+gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
 doc = f'''<!doctype html>
 <html lang="th">
 <head>
@@ -20,6 +22,7 @@ doc = f'''<!doctype html>
 <meta property="og:type" content="website">
 <meta property="og:url" content="{cfg['url']}">
 <link rel="icon" href="{icon}">
+{gc}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {head.strip()}
@@ -33,4 +36,4 @@ os.makedirs('../_site', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
 open('../_site/robots.txt', 'w').write('User-agent: *\n' + ('Allow: /\n' if cfg.get('index') else 'Disallow: /\n'))
 open('../_site/.nojekyll', 'w').write('')
-print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')))
+print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off')

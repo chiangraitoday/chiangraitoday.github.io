@@ -137,8 +137,8 @@ a{color:var(--accent)}
   <section id="wlSec" hidden><h2 id="hWl"></h2><p class="sub" id="sWl"></p><div class="panel"><p class="rlead" id="wlLead"></p><div id="wlList"></div><div id="cSec" hidden><p class="chead" id="cHead"></p><div id="cmap"></div><div id="cread"></div><div class="cleg" id="cleg"></div></div><p class="cap" id="wlCap"></p></div></section>
   <section id="rvSec" hidden><h2 id="hRiver"></h2><div class="panel rv"><p class="rlead" id="rLead"></p><ul class="radv" id="rAdv"></ul><details class="in"><summary id="rMore"></summary><ul id="rInfo"></ul></details><svg class="rvw" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C50 6 100 32 150 18S250 6 300 20 370 32 400 16V44H0Z" fill="var(--b0)" opacity=".22"/><path d="M0 28C60 16 110 38 170 26S270 14 320 28 380 36 400 24V44H0Z" fill="var(--accent)" opacity=".2"/><path d="M0 36C70 28 120 42 190 34S290 28 340 37 390 40 400 34V44H0Z" fill="var(--accent)" opacity=".28"/></svg></div></section>
   <section id="weekSec"><h2 id="hWeek"></h2><p class="sub" id="sWeek"></p><div class="panel week" id="week"></div><p class="cap" id="capWeek"></p></section>
-  <section><h2 id="hTrend"></h2><p class="sub" id="sTrend"></p><div class="panel"><div class="trend" id="trend"></div><p class="cap" id="capTrend"></p></div></section>
-  <section><h2 id="hScore"></h2><p class="sub" id="sScore"></p><div class="panel" id="score"></div></section>
+  <section id="trendSec"><h2 id="hTrend"></h2><p class="sub" id="sTrend"></p><div class="panel"><div class="trend" id="trend"></div><p class="cap" id="capTrend"></p></div></section>
+  <section id="scoreSec"><h2 id="hScore"></h2><p class="sub" id="sScore"></p><div class="panel" id="score"></div></section>
   <section id="uvSec" hidden><h2 id="hUv"></h2><p class="sub" id="sUv"></p><div class="panel"><div class="uvb" id="uvb"></div><div class="windline" id="uvline"></div><p class="cap" id="capUv"></p></div></section>
   <section class="sun" id="sun"></section>
   <details><summary id="hScale"></summary><ul class="scale" id="scale"></ul><ul id="scaleNote"></ul></details>
@@ -177,7 +177,7 @@ en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather i
  hWl:"River levels",sWl:n=>`How far the water is below the riverbank, at ${n} gauges. The bar shows how full the channel is: a full bar means water at the top of the bank.`,wlFull:p=>`${p}% full`,wlAll:"All gauges are well below the bank.",wlHighL:(r,p)=>`${r} is high at ${p}.`,wlOverL:(r,p)=>`${r} is over its bank at ${p}.`,
  wlSt:["Well below the bank","High","Over the bank"],wlM:"m",wlBelow:"below the bank",wlAbove:"over the bank",wlSteady:"steady",wlUp:c=>`rising ${c} cm an hour`,wlDown:c=>`falling ${c} cm an hour`,wlAt:"read at",
  wlCap:'Source: <a href="https://www.thaiwater.net" target="_blank" rel="noopener">ThaiWater</a>, Hydro-Informatics Institute. This is a reading, not a forecast, and rivers can rise fast. In heavy rain, check ThaiWater and official warnings.',
- jAria:"Jump to a section",toTop:"↑ Top",jump:{airSec:"Air today",fireSec:"Fires",wlSec:"Rivers",rvSec:"Kok River",weekSec:"Week ahead",uvSec:"UV"},
+ gcNote:"This page counts visits and which sections get used, with GoatCounter. No cookies and no personal data.",jAria:"Jump to a section",toTop:"↑ Top",jump:{airSec:"Air today",fireSec:"Fires",wlSec:"Rivers",rvSec:"Kok River",weekSec:"Week ahead",uvSec:"UV"},
  cHead:"The Kok through Chiang Rai city",cTap:"Tap a bridge. Main road bridges only. Nobody publishes bridge closures, so check before you cross in a flood.",cDown:k=>`${k} km downstream of the gauge.`,cUp:k=>`${k} km upstream of the gauge.`,cNo:"No gauge here.",cHere:"The Kok gauge is here",cHereS:"gauge",cKok:"Kok River",cFlow:"flows east",cAria:"Map of the Kok River and its main road bridges in Chiang Rai city",
  cCap:' Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.',
  hRiver:"Kok River water",rLead:"Arsenic has tested above Thailand's limit in the Kok River.",rAdv:["Do not drink untreated river water or cook with it.","Avoid river shellfish. Follow Fisheries Department notices on fish.","Skin irritation after river contact: call the disease control hotline, 1422."],rMore:"Latest test and sources",
@@ -221,7 +221,7 @@ th:{title:"เชียงรายวันนี้",where:"อำเภอเ
  hWl:"ระดับน้ำในแม่น้ำ",sWl:n=>`ระดับน้ำต่ำกว่าตลิ่งเท่าใด ที่จุดตรวจวัด ${n} แห่ง แถบสีแสดงว่าน้ำเต็มลำน้ำแค่ไหน แถบเต็มหมายถึงน้ำถึงขอบตลิ่ง`,wlFull:p=>`เต็ม ${p}%`,wlAll:"ทุกจุดตรวจวัด ระดับน้ำต่ำกว่าตลิ่งมาก",wlHighL:(r,p)=>`${r}ที่${p}: น้ำมาก`,wlOverL:(r,p)=>`${r}ที่${p}: น้ำล้นตลิ่ง`,
  wlSt:["ต่ำกว่าตลิ่งมาก","น้ำมาก","น้ำล้นตลิ่ง"],wlM:"ม.",wlBelow:"ต่ำกว่าตลิ่ง",wlAbove:"สูงกว่าตลิ่ง",wlSteady:"ทรงตัว",wlUp:c=>`เพิ่มขึ้น ${c} ซม./ชม.`,wlDown:c=>`ลดลง ${c} ซม./ชม.`,wlAt:"วัดเมื่อ",
  wlCap:'ที่มา: <a href="https://www.thaiwater.net" target="_blank" rel="noopener">ThaiWater</a> สถาบันสารสนเทศทรัพยากรน้ำ ค่านี้เป็นค่าที่วัดได้ ไม่ใช่ค่าพยากรณ์ ระดับน้ำอาจเพิ่มขึ้นเร็ว หากฝนตกหนักโปรดติดตาม ThaiWater และประกาศเตือนภัยทางการ',
- jAria:"ไปยังหัวข้อ",toTop:"↑ บนสุด",jump:{airSec:"ฝุ่นวันนี้",fireSec:"จุดความร้อน",wlSec:"ระดับน้ำ",rvSec:"น้ำแม่น้ำกก",weekSec:"7 วันข้างหน้า",uvSec:"ยูวี"},
+ gcNote:"หน้านี้นับจำนวนการเข้าชมและส่วนที่มีผู้ใช้งาน ด้วย GoatCounter ไม่ใช้คุกกี้และไม่เก็บข้อมูลส่วนบุคคล",jAria:"ไปยังหัวข้อ",toTop:"↑ บนสุด",jump:{airSec:"ฝุ่นวันนี้",fireSec:"จุดความร้อน",wlSec:"ระดับน้ำ",rvSec:"น้ำแม่น้ำกก",weekSec:"7 วันข้างหน้า",uvSec:"ยูวี"},
  cHead:"แม่น้ำกกช่วงผ่านตัวเมืองเชียงราย",cTap:"แตะที่สะพานเพื่อดูรายละเอียด แสดงเฉพาะสะพานถนนสายหลัก ไม่มีหน่วยงานใดเผยแพร่ข้อมูลการปิดสะพาน ช่วงน้ำท่วมโปรดตรวจสอบก่อนข้าม",cDown:k=>`อยู่ท้ายน้ำจากจุดวัด ${k} กม.`,cUp:k=>`อยู่เหนือน้ำจากจุดวัด ${k} กม.`,cNo:"สะพานนี้ไม่มีจุดวัดระดับน้ำ",cHere:"จุดวัดระดับน้ำแม่น้ำกกอยู่ที่นี่",cHereS:"จุดวัด",cKok:"แม่น้ำกก",cFlow:"ไหลไปทางตะวันออก",cAria:"แผนที่แม่น้ำกกและสะพานถนนสายหลักในตัวเมืองเชียงราย",
  cCap:' แผนที่: © ผู้ร่วมจัดทำ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
  hRiver:"น้ำในแม่น้ำกก",rLead:"ตรวจพบสารหนูในแม่น้ำกกเกินค่ามาตรฐานของประเทศไทย",rAdv:["ไม่ควรดื่มหรือใช้น้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัดในการประกอบอาหาร","หลีกเลี่ยงหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา","หากมีอาการระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทรสายด่วนกรมควบคุมโรค 1422"],rMore:"ผลตรวจล่าสุดและแหล่งข้อมูล",
@@ -256,6 +256,9 @@ const G={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.
 const glyph=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]}</svg>`;
 function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)pm.push(AQ[k]);if(k in WX){tp.push(WX[k].t);pp.push(WX[k].p||0);cs.push(WX[k].c)}}
   return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
+const GC=document.querySelector("script[data-goatcounter]"),gcQ=[],gcSeen={};
+function gc(n){if(!GC||gcSeen[n])return;gcSeen[n]=1;gcQ.push(n);gcFlush()}
+function gcFlush(){try{const g=window.goatcounter;if(!g||!g.count)return;while(gcQ.length){const n=gcQ.shift();g.count({path:n,title:n,event:true})}}catch(e){}}
 let lang="en",sel=null,fsel=null,fpos=null,csel=null,cpos=null;
 try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
@@ -412,12 +415,12 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   $("hScale").textContent=T.hScale;const rg=["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"];
   $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}</li>`).join("");
   $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
-  $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.about.map(x=>`<li>${x}</li>`).join("");
+  $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.about.concat(GC?[T.gcNote]:[]).map(x=>`<li>${x}</li>`).join("");
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
   {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden&&!(k==="rvSec"&&!$("wlSec").hidden));j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;j.innerHTML=ks.map(k=>`<a href="#${k}">${T.jump[k]}</a>`).join("")}
 }
 function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}render()}
-$("btnTh").addEventListener("click",()=>setLang("th"));$("btnEn").addEventListener("click",()=>setLang("en"));
+$("btnTh").addEventListener("click",()=>{setLang("th");gc("switch-to-thai")});$("btnEn").addEventListener("click",()=>{setLang("en");gc("switch-to-english")});
 $("strip").addEventListener("pointerdown",scrub);
 $("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)scrub(e)});
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round($("strip").clientWidth);if(AIR&&w&&Math.abs(w-AIR.W)>4)drawAir()}).observe($("strip"));
@@ -425,4 +428,14 @@ render();
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
 {const tt=()=>{$("toTop").hidden=scrollY<700};addEventListener("scroll",tt,{passive:true});tt()}
 window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos()});
+if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"english"));
+ const nm={stSec:"stations",airSec:"air",fireSec:"fires",wlSec:"rivers",rvSec:"kok-water",weekSec:"week",trendSec:"trend",scoreSec:"score",uvSec:"uv"};
+ $("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(a)gc("jump-"+(nm[a.getAttribute("href").slice(1)]||"x"))});
+ $("toTop").addEventListener("click",()=>gc("tap-top"));
+ $("fmap").addEventListener("click",()=>{if(fsel!=null)gc("tap-fire-map")});
+ $("cmap").addEventListener("click",()=>{if(csel!=null)gc("tap-river-map")});$("cleg").addEventListener("click",()=>gc("tap-river-map"));
+ $("strip").addEventListener("pointerdown",()=>gc("tap-air-chart"));
+ document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open){const m=d.querySelector("summary");gc("open-"+(d.id||(m&&m.id)||"fold"))}}));
+ if(window.IntersectionObserver){const tm={},io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id;const ok=e.isIntersecting&&(e.intersectionRatio>=.6||e.intersectionRect.height>=innerHeight*.5);if(!ok){clearTimeout(tm[k]);tm[k]=0}else if(!tm[k])tm[k]=setTimeout(()=>gc("seen-"+nm[k]),1500)}),{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+  Object.keys(nm).forEach(k=>{if($(k)&&!$(k).hidden)io.observe($(k))})}}
 </script>

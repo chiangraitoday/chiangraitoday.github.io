@@ -33,3 +33,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - You need a free NASA FIRMS map key. Put it in `build/firms.key` (ignored by git) or set `FIRMS_KEY`.
 - `cd build && python3 st_fetch.py && python3 obs_fetch.py && python3 wl_fetch.py && bash fetch.sh && python3 build.py && python3 site.py`
 - The page is written to `_site/index.html`.
+
+## Visit counter
+
+The page can count visits with GoatCounter. No cookies, no personal data. Put the GoatCounter site code in `site.json` under `goatcounter`. Leave it empty to turn counting off. To stop counting your own visits, open the site once with `#toggle-goatcounter` at the end of the address.
