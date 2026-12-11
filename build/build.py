@@ -115,6 +115,28 @@ for lat, lon, frp, t in seen.values():
         i, dkm, brg = nb; lt = t + datetime.timedelta(hours=7)
         row += [used.setdefault(i, len(used)), round(dkm) if dkm < 10 else int(round(dkm / 5) * 5), int(round(brg / 45)) % 8, c or '', lt.strftime('%H:%M'), 0 if lt.date().isoformat() == today else 1]
     pts.append(row)
+# One-year view. year.json is a fixed starting record. After that the record travels inside the page, like the forecast log:
+# each build reads the last published page, adds finished days, and keeps the latest 365. Fire days are UTC days.
+yr = json.load(open('year.json')) if os.path.exists('year.json') else {}
+try:
+    s0 = open('live.html', encoding='utf-8').read(); py = json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0].get('year')
+    if py:
+        d0 = datetime.date.fromisoformat(py['d0'])
+        for i, (p, f) in enumerate(zip(py['pm'], py['fi'])):
+            k = (d0 + datetime.timedelta(days=i)).isoformat(); old = yr.get(k, [None, None])
+            yr[k] = [p if p is not None else old[0], f if f is not None else old[1]]
+except Exception: pass
+for k, v in Od.items():
+    if k < today: yr[k] = [round(v, 1), yr.get(k, [None, None])[1]]
+uy = (now.date() - datetime.timedelta(days=1)).isoformat(); cells = set()
+for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
+    for r in csv.DictReader(open(f'f_{S}.csv')):
+        if r['acq_date'] == uy and r.get('confidence') != 'l': cells.add((round(float(r['latitude']) / 0.01), round(float(r['longitude']) / 0.01)))
+if cells or uy not in yr or yr[uy][1] is None: yr[uy] = [yr.get(uy, [None, None])[0], max(len(cells), yr.get(uy, [None, 0])[1] or 0)]
+year = None
+if yr:
+    last = datetime.date.fromisoformat(max(yr)); ks = [(last - datetime.timedelta(days=364 - i)).isoformat() for i in range(365)]
+    year = {"d0": ks[0], "pm": [yr.get(k, [None, None])[0] for k in ks], "fi": [yr.get(k, [None, None])[1] for k in ks]}
 ftowns = [towns[i][:2] for i, _ in sorted(used.items(), key=lambda kv: kv[1])]
 cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
 mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
@@ -126,7 +148,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
-     "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+     "year": year, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
 print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')
