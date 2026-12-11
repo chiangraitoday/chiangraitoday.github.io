@@ -17,6 +17,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - Station readings: Air4Thai, Pollution Control Department of Thailand.
 - Weather and air forecast: Open-Meteo, using the Copernicus Atmosphere Monitoring Service (CAMS).
 - Fires: NASA FIRMS (VIIRS).
+- Place names near fires: GeoNames (CC BY 4.0), `build/towns.json`.
 - Kok River: Pollution Control Department test rounds. Updated by hand.
 
 ## Forecast method

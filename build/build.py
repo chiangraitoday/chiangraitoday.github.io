@@ -81,12 +81,27 @@ for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
         lat, lon = float(r['latitude']), float(r['longitude'])
         key = (round(lat / 0.01), round(lon / 0.01))            # about 1 km cells: one fire seen twice counts once
         frp = float(r['frp'] or 0)
-        if key not in seen or frp > seen[key][2]: seen[key] = (lat, lon, frp)
-by = {'TH': 0, 'MM': 0, 'LA': 0, 'CN': 0}; pts = []
-for lat, lon, frp in seen.values():
+        if key not in seen or frp > seen[key][2]: seen[key] = (lat, lon, frp, t)
+# Nearest town for each fire, so a reader can tap a dot and see roughly where it is. towns.json: GeoNames (CC BY 4.0).
+import math
+towns = json.load(open('towns.json', encoding='utf-8')) if os.path.exists('towns.json') else []
+def near(lat, lon):
+    best = None
+    for i, (en, th, tla, tlo) in enumerate(towns):
+        dy = (lat - tla) * 111.2; dx = (lon - tlo) * 111.2 * math.cos(math.radians(tla)); d = math.hypot(dx, dy)
+        if best is None or d < best[1]: best = (i, d, (math.degrees(math.atan2(dx, dy)) + 360) % 360)     # bearing from the town to the fire
+    return best
+by = {'TH': 0, 'MM': 0, 'LA': 0, 'CN': 0}; pts = []; used = {}
+for lat, lon, frp, t in seen.values():
     p = Point(lon, lat); c = next((k for k, g in geo.items() if g.contains(p)), None)
     if c in by: by[c] += 1
-    x, y = px(lon, lat); pts.append([x, y, 3 if frp < 5 else 4 if frp < 20 else 6])
+    x, y = px(lon, lat); row = [x, y, 3 if frp < 5 else 4 if frp < 20 else 6]
+    nb = near(lat, lon)
+    if nb:
+        i, dkm, brg = nb; lt = t + datetime.timedelta(hours=7)
+        row += [used.setdefault(i, len(used)), round(dkm) if dkm < 10 else int(round(dkm / 5) * 5), int(round(brg / 45)) % 8, c or '', lt.strftime('%H:%M'), 0 if lt.date().isoformat() == today else 1]
+    pts.append(row)
+ftowns = [towns[i][:2] for i, _ in sorted(used.items(), key=lambda kv: kv[1])]
 cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
 mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
 D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
@@ -94,7 +109,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index')},
      "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
-     "fire": {"pts": pts, "by": by, "n": len(pts)}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
+     "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None),
      "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')

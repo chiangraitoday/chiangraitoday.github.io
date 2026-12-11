@@ -66,6 +66,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .map{display:block;width:100%;height:auto;border-radius:6px;background:var(--soft)}
 .map .land{fill:var(--bg);stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:5 3}.map text.ctry{font:600 14px var(--f-b);letter-spacing:.14em;fill:var(--ink3)}.map .th{fill:var(--accent-bg)}
+.map{cursor:pointer;touch-action:manipulation}.map .fsel{fill:none;stroke:var(--ink);stroke-width:2.5}#fread{margin-top:8px;padding-top:8px;min-height:30px}
 .map .fire{fill:var(--fire);fill-opacity:.8}.map .city{fill:var(--ink)}.map text{font:500 15px var(--f-b);fill:var(--ink2)}.map text.main{font-weight:600;font-size:18px;fill:var(--ink)}
 .map .wind{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:560px){.map text{font-size:24px}.map text.main{font-size:28px}.map text.ctry{font-size:19px}}
@@ -122,7 +123,7 @@ a{color:var(--accent)}
   <section class="parts" id="parts" aria-label="Morning, midday and evening"></section>
   <section id="stSec" hidden><h2 id="hSt"></h2><p class="sub" id="sSt"></p><div class="panel"><div id="stList"></div><p class="cap" id="stCap"></p></div></section>
   <section><h2 id="hStrip"></h2><p class="sub" id="sStrip"></p><div class="panel"><div id="strip"></div><div class="readout" id="readout" aria-live="polite"></div><div id="best"></div><div class="legend" id="legend"></div><p class="cap" id="capStrip"></p></div></section>
-  <section><h2 id="hFire"></h2><p class="sub" id="sFire"></p><div class="panel"><div id="fmap"></div><div class="windline" id="windline"></div><div class="fcount" id="fcount"></div><p class="cap" id="fcap"></p></div></section>
+  <section><h2 id="hFire"></h2><p class="sub" id="sFire"></p><div class="panel"><div id="fmap"></div><div class="readout" id="fread" aria-live="polite"></div><div class="windline" id="windline"></div><div class="fcount" id="fcount"></div><p class="cap" id="fcap"></p></div></section>
   <section id="rvSec" hidden><h2 id="hRiver"></h2><div class="panel rv"><p class="rlead" id="rLead"></p><ul class="radv" id="rAdv"></ul><details class="in"><summary id="rMore"></summary><ul id="rInfo"></ul></details><svg class="rvw" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C50 6 100 32 150 18S250 6 300 20 370 32 400 16V44H0Z" fill="var(--b0)" opacity=".22"/><path d="M0 28C60 16 110 38 170 26S270 14 320 28 380 36 400 24V44H0Z" fill="var(--accent)" opacity=".2"/><path d="M0 36C70 28 120 42 190 34S290 28 340 37 390 40 400 34V44H0Z" fill="var(--accent)" opacity=".28"/></svg></div></section>
   <section><h2 id="hWeek"></h2><p class="sub" id="sWeek"></p><div class="panel week" id="week"></div><p class="cap" id="capWeek"></p></section>
   <section><h2 id="hTrend"></h2><p class="sub" id="sTrend"></p><div class="panel"><div class="trend" id="trend"></div><p class="cap" id="capTrend"></p></div></section>
@@ -158,7 +159,8 @@ en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather i
  cn:{TH:"Thailand",MM:"Myanmar",LA:"Laos",CN:"China"},dirs:["north","north-east","east","south-east","south","south-west","west","north-west"],
  windL:(d,s)=>`Wind from the <b>${d}</b>, <b class="num">${s} km/h</b> at ground level`,fireN:n=>`<b class="num">${n}</b> fires on this map`,mapAria:"Map of fires around Chiang Rai",
  capStrip:'Measured: Air4Thai, city station. Forecast: <a href="#how" data-how>this page\'s method</a>, using the CAMS model via Open-Meteo.',capWeek:"Weather: Open-Meteo.",capTrend:'Measured: Air4Thai, city station. Forecast: <a href="#how" data-how>this page\'s method</a>.',capUv:"UV and sun times: Open-Meteo.",capScore:"Checked against Air4Thai station readings. Past seasons: Pollution Control Department haze reports.",
- fcap:"Fire data: NASA FIRMS (VIIRS satellites). Satellites pass a few times a day and can miss small fires or fires under cloud.",
+ fcap:"Fire data: NASA FIRMS (VIIRS satellites). Satellites pass a few times a day and can miss small fires or fires under cloud. A dot is a heat reading, not a confirmed fire. Places are approximate; names from GeoNames.",
+ fTap:"Tap a dot to see roughly where it is.",fIn:c=>`In ${c}:`,fFrom:(k,d,n)=>`about ${k} km ${d} of ${n}`,fNear:n=>`at ${n}`,fSeen:(d,t)=>`seen ${d.toLowerCase()} ${t}`,fSize:["small","medium","large"],yday:"Yesterday",
  hUv:"UV through the day",sUv:"UV index for each hour of daylight. From 3 upward, cover up or use sunscreen.",uvProt:(a,b)=>`Sun protection needed <b class="num">${a}–${b}</b>`,uvPeak:(v,l)=>`Peak <b class="num">${v}</b>, ${l.toLowerCase()}`,uvNone:"UV stays low all day.",
  hRiver:"Kok River water",rLead:"Arsenic has tested above Thailand's limit in the Kok River.",rAdv:["Do not drink untreated river water or cook with it.","Avoid river shellfish. Follow Fisheries Department notices on fish.","Skin irritation after river contact: call the disease control hotline, 1422."],rMore:"Latest test and sources",
  rRound:(r,w)=>`Latest official round we could confirm: ${w}, ${r.lo} to ${r.hi} mg/L at ${r.n} points (limit ${r.limit}).`,rSrc:"Source: Pollution Control Department, as reported by Lanner.",rMap:"Area-by-area guidance: the universities' risk map (not an official announcement).",rChecked:d=>`Last checked: ${d}.`,rOld:m=>`This round is ${m} months old. Newer results may exist: check the <a href="https://www.pcd.go.th" target="_blank" rel="noopener">Pollution Control Department</a>.`,
@@ -195,7 +197,8 @@ th:{title:"เชียงรายวันนี้",where:"อำเภอเ
  cn:{TH:"ไทย",MM:"เมียนมา",LA:"ลาว",CN:"จีน"},dirs:["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"],
  windL:(d,s)=>`ลมพัดมาจากทิศ<b>${d}</b> ความเร็ว <b class="num">${s} กม./ชม.</b> ที่ระดับพื้นดิน`,fireN:n=>`พบจุดความร้อน <b class="num">${n}</b> จุดในแผนที่นี้`,mapAria:"แผนที่จุดความร้อนรอบเชียงราย",
  capStrip:'ค่าที่วัดได้: Air4Thai สถานีตัวเมือง ค่าพยากรณ์: <a href="#how" data-how>วิธีของหน้านี้</a> โดยใช้แบบจำลอง CAMS ผ่าน Open-Meteo',capWeek:"ข้อมูลอากาศ: Open-Meteo",capTrend:'ค่าที่วัดได้: Air4Thai สถานีตัวเมือง ค่าพยากรณ์: <a href="#how" data-how>วิธีของหน้านี้</a>',capUv:"ดัชนียูวีและเวลาพระอาทิตย์ขึ้นตก: Open-Meteo",capScore:"ตรวจสอบกับค่าที่วัดได้จากสถานี Air4Thai ฤดูหมอกควันที่ผ่านมา: รายงานหมอกควันของกรมควบคุมมลพิษ",
- fcap:"ข้อมูลจุดความร้อน: NASA FIRMS (ดาวเทียม VIIRS) ดาวเทียมผ่านวันละไม่กี่ครั้ง และอาจตรวจไม่พบไฟขนาดเล็กหรือไฟที่อยู่ใต้เมฆ",
+ fcap:"ข้อมูลจุดความร้อน: NASA FIRMS (ดาวเทียม VIIRS) ดาวเทียมผ่านวันละไม่กี่ครั้ง และอาจตรวจไม่พบไฟขนาดเล็กหรือไฟที่อยู่ใต้เมฆ จุดหนึ่งจุดคือความร้อนที่ตรวจพบ ไม่ใช่ไฟที่ยืนยันแล้ว ตำแหน่งเป็นค่าโดยประมาณ ชื่อสถานที่จาก GeoNames",
+ fTap:"แตะจุดเพื่อดูตำแหน่งโดยประมาณ",fIn:c=>`ใน${c}:`,fFrom:(k,d,n)=>`ห่างจาก${n}ไปทางทิศ${d}ประมาณ ${k} กม.`,fNear:n=>`บริเวณ${n}`,fSeen:(d,t)=>`ตรวจพบ${d} ${t} น.`,fSize:["ขนาดเล็ก","ขนาดกลาง","ขนาดใหญ่"],yday:"เมื่อวานนี้",
  hUv:"ดัชนียูวีตลอดทั้งวัน",sUv:"ดัชนียูวีรายชั่วโมงในช่วงกลางวัน ตั้งแต่ระดับ 3 ขึ้นไปควรป้องกันแสงแดด",uvProt:(a,b)=>`ควรป้องกันแสงแดดช่วง <b class="num">${a}–${b}</b> น.`,uvPeak:(v,l)=>`สูงสุด <b class="num">${v}</b> ระดับ${l}`,uvNone:"ดัชนียูวีอยู่ในระดับต่ำตลอดวัน",
  hRiver:"น้ำในแม่น้ำกก",rLead:"ตรวจพบสารหนูในแม่น้ำกกเกินค่ามาตรฐานของประเทศไทย",rAdv:["ไม่ควรดื่มหรือใช้น้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัดในการประกอบอาหาร","หลีกเลี่ยงหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา","หากมีอาการระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทรสายด่วนกรมควบคุมโรค 1422"],rMore:"ผลตรวจล่าสุดและแหล่งข้อมูล",
  rRound:(r,w)=>`ผลตรวจทางการรอบล่าสุดที่ยืนยันได้: ${w} พบ ${r.lo} ถึง ${r.hi} มก./ล. ใน ${r.n} จุด (ค่ามาตรฐาน ${r.limit})`,rSrc:"ที่มา: กรมควบคุมมลพิษ ตามรายงานของ Lanner",rMap:"คำแนะนำรายพื้นที่: แผนที่ความเสี่ยงของมหาวิทยาลัย (ไม่ใช่ประกาศทางราชการ)",rChecked:d=>`ตรวจสอบล่าสุด: ${d}`,rOld:m=>`ผลตรวจรอบนี้ผ่านมาแล้ว ${m} เดือน อาจมีผลตรวจที่ใหม่กว่า โปรดตรวจสอบจาก<a href="https://www.pcd.go.th" target="_blank" rel="noopener">กรมควบคุมมลพิษ</a>`,
@@ -229,7 +232,7 @@ const G={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.
 const glyph=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]}</svg>`;
 function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)pm.push(AQ[k]);if(k in WX){tp.push(WX[k].t);pp.push(WX[k].p||0);cs.push(WX[k].c)}}
   return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
-let lang="en",sel=null;
+let lang="en",sel=null,fsel=null;
 try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
 const toF=c=>Math.round(c*9/5+32),dual=c=>lang==="en"?`${Math.round(c)}°C (${toF(c)}°F)`:`${Math.round(c)}°C`;
@@ -302,6 +305,16 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   m+=[["MM",150,110],["LA",560,250],["TH",150,400],["CN",560,22]].map(c=>`<text class="ctry" x="${c[1]}" y="${c[2]}">${T.cn[c[0]].toUpperCase()}</text>`).join("");
   m+=D.map.cities.map(c=>{const r=c[0]>540;return `<circle class="city" cx="${c[0]}" cy="${c[1]}" r="${c[4]?7:3.5}"/><text class="${c[4]?"main":""}"${r?' text-anchor="end"':""} x="${c[0]+(r?-8:c[4]?12:8)}" y="${c[1]+5}">${lang==="th"?c[3]:c[2]}</text>`}).join("");
   $("fmap").innerHTML=`<svg class="map" viewBox="0 0 705 500" role="img" aria-label="${T.mapAria}">${m}</svg>`;
+  {const sv=$("fmap").firstChild,fr=$("fread"),P=D.fire.pts,TW=D.fire.towns||[];
+   const desc=p=>{const tw=TW[p[3]],nm=tw?(lang==="th"&&tw[1]?tw[1]:tw[0]):"";
+     const w=nm?(p[4]<3?T.fNear(nm):T.fFrom(p[4],T.dirs[p[5]],nm)):"",ct=p[6]&&T.cn[p[6]]?T.fIn(T.cn[p[6]]):"";
+     return `<span><b>${ct?ct+" "+w:w.charAt(0).toUpperCase()+w.slice(1)}</b></span><span>${T.fSeen(p[8]?T.yday:T.today,p[7])}</span><span>${T.fSize[p[2]<=3?0:p[2]<=4?1:2]}</span>`};
+   const show=i=>{fsel=i;const o=sv.querySelector(".fsel");if(o)o.remove();const p=i==null?null:P[i];
+     if(!p||!p[7]){fr.innerHTML=P.length&&P[0][7]?`<span>${T.fTap}</span>`:"";fr.hidden=!fr.innerHTML;return}
+     const c=document.createElementNS("http://www.w3.org/2000/svg","circle");c.setAttribute("class","fsel");c.setAttribute("cx",p[0]);c.setAttribute("cy",p[1]);c.setAttribute("r",p[2]+7);sv.appendChild(c);fr.hidden=false;fr.innerHTML=desc(p)};
+   const pick=e=>{const r=sv.getBoundingClientRect(),k=705/r.width,x=(e.clientX-r.left)*k,y=(e.clientY-r.top)*k;let b=null,bd=1e9;
+     P.forEach((p,i)=>{const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=i}});if(bd<=(36*k)**2)show(b);else if(e.type==="click")show(null)};
+   sv.addEventListener("click",pick);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")pick(e)});show(fsel)}
   $("windline").innerHTML=`<span>${T.fireN(D.fire.n)}</span>`+(wdr!=null?`<span>${T.windL(T.dirs[Math.round(wdr/45)%8],Math.round(wsp))}</span>`:"");
   $("fcount").innerHTML=["MM","LA","TH","CN"].map(k=>`<div><div class="v">${D.fire.by[k]}</div><div class="k">${T.cn[k]}</div></div>`).join("");
   $("fcap").textContent=T.fcap;
