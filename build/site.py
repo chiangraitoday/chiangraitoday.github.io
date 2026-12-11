@@ -1,0 +1,36 @@
+"""Wrap the built page (index.html, written for a host that adds its own document shell) into a full web page in ../_site."""
+import os, json, re
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+cfg = json.load(open('../site.json'))
+s = open('index.html').read()
+i = s.index('<div class="wrap">'); head, body = s[:i], s[i:]
+head = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
+desc = "Air quality, weather, fires and river water for Chiang Rai, in Thai and English. A free community page."
+icon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234E7D'/%3E%3Cpath d='M3 24l7-9 4 5 6-10 9 14z' fill='%23EDF2F1'/%3E%3C/svg%3E"
+doc = f'''<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="{desc}">
+{'' if cfg.get('index') else '<meta name="robots" content="noindex">'}
+<link rel="canonical" href="{cfg['url']}">
+<meta property="og:title" content="Chiang Rai Today · เชียงรายวันนี้">
+<meta property="og:description" content="{desc}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{cfg['url']}">
+<link rel="icon" href="{icon}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
+{head.strip()}
+</head>
+<body>
+{body.strip()}
+</body>
+</html>
+'''
+os.makedirs('../_site', exist_ok=True)
+open('../_site/index.html', 'w').write(doc)
+open('../_site/robots.txt', 'w').write('User-agent: *\n' + ('Allow: /\n' if cfg.get('index') else 'Disallow: /\n'))
+open('../_site/.nojekyll', 'w').write('')
+print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')))

@@ -1,0 +1,102 @@
+"""Build index.html from tpl.html and the fetched data.
+Forecast method (tested 11 Dec 2026 on 64 days, see GUIDE.md): start from what the city station measured over
+its last 24 hours, then add half of the change the global model expects. Past hours show station readings."""
+import json, csv, datetime, os, re
+from shapely.geometry import shape, Point
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+now = datetime.datetime.now(datetime.timezone.utc)
+bk = now + datetime.timedelta(hours=7); today = bk.date().isoformat()
+day = lambda k: (datetime.date.fromisoformat(today) + datetime.timedelta(days=k)).isoformat()
+lvl = lambda v: 0 if v <= 15 else 1 if v <= 25 else 2 if v <= 37.5 else 3 if v <= 75 else 4
+mean = lambda a: sum(a) / len(a)
+w = json.load(open('wx.json')); a = json.load(open('aq.json'))
+if 'hourly' not in w or 'hourly' not in a: raise SystemExit('no build: weather or air data missing (' + str(w.get('reason') or a.get('reason')) + ')')
+h = w['hourly']; d = w['daily']
+Mh = {t: v for t, v in zip(a['hourly']['time'], a['hourly']['pm2_5']) if v is not None}      # model, hourly
+Oh = {}
+if os.path.exists('obs.json'):
+    o = json.load(open('obs.json')); Oh = dict(zip(o['t'], o['pm']))                           # station, hourly
+
+def daily(src, need=18):
+    g = {}
+    for k, v in src.items(): g.setdefault(k[:10], []).append(v)
+    return {k: mean(v) for k, v in g.items() if len(v) >= need}
+Md, Od = {**a.get('md_cache', {}), **daily(Mh)}, daily(Oh)       # md_cache: only present when the forecast was reused
+fcAt = min([x['reused'] for x in (w, a) if x.get('reused')] or [None])
+
+# Station anchor: the last 24 station hours against the model for the same hours.
+adj = None; T = None
+if Oh:
+    T = max(Oh); t0 = datetime.datetime.fromisoformat(T)
+    win = [(t0 - datetime.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(24)]
+    pairs = [(Oh[k], Mh[k]) for k in win if k in Oh and k in Mh]
+    fresh = (bk.replace(tzinfo=None) - t0).total_seconds() < 6 * 3600
+    if len(pairs) >= 18 and fresh:
+        O24, M24 = mean([p[0] for p in pairs]), mean([p[1] for p in pairs])
+        adj = {"off": round(O24 - M24, 1), "o24": round(O24, 1), "m24": round(M24, 1), "n": len(pairs)}
+def fc(k):                                    # forecast for one future hour
+    if not adj: return Mh[k]
+    return max(1.0, adj["o24"] + (Mh[k] - adj["m24"]) - 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
+t_from = day(-7) + 'T00:00'
+times = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
+pm = [Oh[t] if (T and t <= T and t in Oh) else (round(fc(t), 1) if (not T or t > T) else round(Mh[t] + (adj["off"] if adj else 0), 1)) for t in times]
+series = dict(zip(times, pm))
+Fd = daily({t: v for t, v in series.items() if not T or t > T}, need=20)     # forecast daily means, full days only
+
+# Forecast log. It travels inside the page: live.html is the page as last published.
+log = []
+for src in ('log.json', 'live.html'):
+    try:
+        txt = open(src).read()
+        if src == 'live.html':
+            m = re.search(r'"log":(\[.*?\]),"score"', txt, re.S); log = json.loads(m.group(1)) if m else []
+        else: log = json.loads(txt)
+        if log: break
+    except Exception: pass
+if adj and not any(e['d'] == today for e in log):
+    log.append({"d": today, "f": {day(k): round(Fd[day(k)], 1) for k in (1, 2, 3) if day(k) in Fd},
+                "m": {day(k): round(Md[day(k)], 1) for k in (1, 2, 3) if day(k) in Md}})
+log = log[-120:]; json.dump(log, open('log.json', 'w'))
+live = [(e['f'][x], e['m'].get(x), Od[x]) for e in log for x in [(datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).isoformat()] if x in e['f'] and x in Od and x < today]
+# Backtest on the station days we hold: yesterday's station level plus half the model's expected change.
+bt = []
+for x in sorted(Od):
+    b = (datetime.date.fromisoformat(x) - datetime.timedelta(days=1)).isoformat()
+    if x < today and b in Od and b in Md and x in Md: bt.append((max(1.0, Od[b] + 0.5 * (Md[x] - Md[b])), Md[x], Od[x]))
+def tally(rows):
+    if not rows: return None
+    return {"n": len(rows), "hit": sum(lvl(f) == lvl(o) for f, m, o in rows), "mae": round(mean([abs(f - o) for f, m, o in rows]), 1),
+            "mhit": sum(lvl(m) == lvl(o) for f, m, o in rows if m is not None), "mmae": round(mean([abs(m - o) for f, m, o in rows if m is not None] or [0]), 1)}
+score = {"live": tally(live), "back": tally(bt), "since": log[0]['d'] if log else None,
+         "season": json.load(open('season_test.json')) if os.path.exists('season_test.json') else None}
+
+W, H = 705, 500
+px = lambda lon, lat: (round((lon - 97.5) / 4.5 * W), round((21.5 - lat) / 3 * H))
+geo = {k: shape(v) for k, v in json.load(open('geo.json')).items()}
+seen = {}
+for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
+    for r in csv.DictReader(open(f'f_{S}.csv')):
+        t = datetime.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc)
+        if (now - t).total_seconds() > 86400 or r.get('confidence') == 'l': continue
+        lat, lon = float(r['latitude']), float(r['longitude'])
+        key = (round(lat / 0.01), round(lon / 0.01))            # about 1 km cells: one fire seen twice counts once
+        frp = float(r['frp'] or 0)
+        if key not in seen or frp > seen[key][2]: seen[key] = (lat, lon, frp)
+by = {'TH': 0, 'MM': 0, 'LA': 0, 'CN': 0}; pts = []
+for lat, lon, frp in seen.values():
+    p = Point(lon, lat); c = next((k for k, g in geo.items() if g.contains(p)), None)
+    if c in by: by[c] += 1
+    x, y = px(lon, lat); pts.append([x, y, 3 if frp < 5 else 4 if frp < 20 else 6])
+cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
+mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
+D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
+     "mdl": {"t": mt, "v": [Mh[t] for t in mt], "md": {k: round(v, 3) for k, v in sorted(Md.items())[-45:]}},
+     "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index')},
+     "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
+     "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
+     "fire": {"pts": pts, "by": by, "n": len(pts)}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
+     "river": (json.load(open('river.json')) if os.path.exists('river.json') else None),
+     "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
+open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
+print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')

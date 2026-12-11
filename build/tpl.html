@@ -1,0 +1,341 @@
+<title>Chiang Rai Today</title>
+<meta name="claude:search" content="Chiang Rai Today is a bilingual Thai and English daily outlook for Chiang Rai city: air quality (PM2.5 on the Thai official colour scale), weather, rain chance, sunrise and UV on one page. Readers see a plain verdict on whether it is a good day to be outside, an hour-by-hour air strip for three days, a map of satellite-detected fires and wind across northern Thailand, Myanmar and Laos, and a seven-day forecast. Also known as a Chiang Rai weather and air quality dashboard, เชียงรายวันนี้.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one calm column. A plain-language verdict first, then the hours, then the week. Indigo ink (mo hom cloth) on morning-mist paper; the only loud colour is the Thai official air-quality scale. */
+:root{
+  --bg:#EDF2F1;--surface:#FFFFFF;--ink:#16263A;--ink2:#4A5B6C;--ink3:#74828F;--rule:#D5DEDD;--soft:#E4EBEA;
+  --accent:#234E7D;--accent-bg:#DDE8F2;--warn:#8A5A00;--warn-bg:#F7EBCF;
+  --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--on-band:#10202E;--fire:#D43D1F;--uvx:#8A5BD1;
+  --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;--f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --bg:#0F1720;--surface:#17222E;--ink:#E6EDF2;--ink2:#A7B6C3;--ink3:#75848F;--rule:#273543;--soft:#1D2A37;
+  --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--uvx:#A98BEA;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#0F1720;--surface:#17222E;--ink:#E6EDF2;--ink2:#A7B6C3;--ink3:#75848F;--rule:#273543;--soft:#1D2A37;
+  --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--uvx:#A98BEA;}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-b);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
+.num{font-family:var(--f-m);font-variant-numeric:tabular-nums}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font:600 26px/1.2 var(--f-d);margin:0;flex:1}
+.top .where{display:block;font:400 13px/1.4 var(--f-b);color:var(--ink3)}
+.lang{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
+.lang button{font:600 13px var(--f-b);color:var(--ink2);background:none;border:0;padding:9px 14px;min-height:40px;cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ridge{display:block;width:100%;height:34px;color:var(--rule)}
+.stale{background:var(--warn-bg);color:var(--warn);padding:10px 14px;border-radius:8px;font-size:14px;font-weight:500}
+h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 12px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.eyebrow{font:500 13px var(--f-b);color:var(--accent);letter-spacing:.02em}
+.verdict{font:600 clamp(26px,5.2vw,40px)/1.22 var(--f-d);margin:4px 0 12px;text-wrap:balance}
+.facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;color:var(--ink2);font-size:15px}
+.facts li{display:flex;gap:8px;align-items:baseline}.facts li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--ink3);transform:translateY(-2px)}
+.disc{width:148px;height:148px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on-band);text-align:center;line-height:1.2}
+.disc .v{font:500 44px/1 var(--f-m)}.disc .u{font-size:12px;font-weight:500}.disc .l{font-size:13px;font-weight:600;margin-top:4px;padding:0 12px}
+.nowline{text-align:center;font-size:13px;color:var(--ink2);margin-top:8px}
+@media (max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}.side{display:flex;align-items:center;gap:14px}.disc{width:112px;height:112px;flex:0 0 auto}.disc .v{font-size:34px}.nowline{text-align:left;margin:0}}
+.parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.part{background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.part .pn{font-size:13px;color:var(--ink3)}
+.part .pw{font:600 16px/1.3 var(--f-d);display:flex;align-items:center;gap:7px}
+.sw{flex:0 0 auto;width:12px;height:12px;border-radius:3px;display:inline-block}
+.part .pd{font-size:13px;color:var(--ink2)}
+@media (max-width:560px){.parts{grid-template-columns:minmax(0,1fr)}.part{display:grid;grid-template-columns:minmax(0,6.2rem) minmax(0,1fr);column-gap:12px;align-items:center;padding:10px 14px}.part .pn{grid-row:1/3}.part .pw{font-size:15px}}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:6px}
+.srow .dl{font-size:13px;font-weight:600;color:var(--ink2);line-height:1.2}
+.airchart{display:block;max-width:100%;touch-action:pan-y;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.airchart .ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.airchart .gl{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 4;opacity:.6}.airchart .gt,.airchart .ht{font:400 10px var(--f-m);fill:var(--ink3)}
+.airchart .ax,.airchart .dv{stroke:var(--rule);stroke-width:1}.airchart .dt{font:600 12px var(--f-b);fill:var(--ink2)}
+.airchart .nowl{stroke:var(--ink);stroke-width:1.5}.airchart .nowd{fill:var(--surface);stroke:var(--ink);stroke-width:2}.airchart .nowt{font:600 11px var(--f-b);fill:var(--ink)}
+.airchart .scl{stroke:var(--accent);stroke-width:1.5}.airchart .scd{fill:var(--accent);stroke:var(--surface);stroke-width:2}
+#best{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}.bh{font-size:13px;color:var(--ink3);margin-bottom:2px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:6px 0;font-size:14px}.brow .bd{font-weight:600}.brow .bb{display:inline-flex;align-items:center;gap:6px;color:var(--ink2)}.brow .bb b{color:var(--ink)}
+.readout{margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:34px}
+.readout b{color:var(--ink);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.map{display:block;width:100%;height:auto;border-radius:6px;background:var(--soft)}
+.map .land{fill:var(--bg);stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:5 3}.map text.ctry{font:600 14px var(--f-b);letter-spacing:.14em;fill:var(--ink3)}.map .th{fill:var(--accent-bg)}
+.map .fire{fill:var(--fire);fill-opacity:.8}.map .city{fill:var(--ink)}.map text{font:500 15px var(--f-b);fill:var(--ink2)}.map text.main{font-weight:600;font-size:18px;fill:var(--ink)}
+.map .wind{stroke:var(--accent);stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:560px){.map text{font-size:24px}.map text.main{font-size:28px}.map text.ctry{font-size:19px}}
+.fcount{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center;margin-top:12px}
+.fcount .v{font:500 22px/1.2 var(--f-m)}.fcount .k{font-size:12px;color:var(--ink2)}
+.windline{margin-top:10px;font-size:14px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.windline b{color:var(--ink);font-weight:600}
+.cap{font-size:12px;color:var(--ink3);margin:10px 0 0}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,26%) 44px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}.strow:last-of-type{border-bottom:0}
+.strow .sn{font-weight:600;font-size:15px;line-height:1.3}.strow .sn small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
+.strow .sv{font:500 18px var(--f-m);text-align:right}.strow .track i{background:none}
+.sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}.sc2 .k{font-size:13px;color:var(--ink2)}.sc2 .v{font:500 34px/1.15 var(--f-m)}.sc2 .v small{font-size:16px}.sc2 .track{display:block;margin-top:6px}.sc2 .track i{left:0;background:var(--accent)}.sc2 .alt .track i{background:var(--ink3)}.sc2 .alt .v{color:var(--ink2)}
+.scg{margin:14px 0 0;font-weight:600;font-size:15px}.scw{margin:6px 0 8px;font-size:14px;color:var(--ink2)}details.in{background:none;border:0;border-top:1px solid var(--soft);border-radius:0;padding:0}details.in summary{padding:10px 0;min-height:40px;font-size:14px}details.in ul{margin-bottom:10px}
+.scn{margin:12px 0 0;padding:0 0 0 18px;font-size:14px;color:var(--ink2)}.scn li{margin:4px 0}
+.uvb{display:flex;align-items:flex-end;gap:4px;height:140px}.ub{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px}.ub .n{font:500 12px var(--f-m);color:var(--ink2)}.ub .b{width:100%;border-radius:3px 3px 0 0;min-height:2px}.ub .h{font:400 10px var(--f-m);color:var(--ink3)}.ub.now .h{color:var(--ink);font-weight:600}
+.rlead{margin:0 0 8px;font:600 16px/1.5 var(--f-b)}.radv{margin:0 0 12px;padding-left:20px;font-size:14px;color:var(--ink2)}.radv li{margin:5px 0}.panel.rv{position:relative;overflow:hidden;padding-bottom:56px}.rvw{position:absolute;left:0;bottom:0;width:100%;height:46px;display:block}
+.week{display:flex;flex-direction:column}
+.wr{display:grid;grid-template-columns:62px 26px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.wr:last-child{border-bottom:0}
+.wr .d{font-weight:600;font-size:14px;line-height:1.2}.wr .d small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
+.wr svg{width:24px;height:24px;color:var(--ink2)}
+.rng{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px}
+.rng .lo{color:var(--ink3);text-align:right}.track{height:8px;border-radius:4px;background:var(--soft);position:relative}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--b0),var(--b2),var(--b3))}
+.sky{font-size:12px;color:var(--ink3);grid-column:3;margin-top:-6px}
+.rain{font-size:13px;text-align:right;color:var(--ink2)}.rain.wet{color:var(--accent);font-weight:600}
+.trend{display:flex;align-items:flex-end;gap:6px;height:170px}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.tb .bv{font:400 12px var(--f-m);color:var(--ink2)}
+.tb .bar{width:100%;max-width:38px;border-radius:4px 4px 0 0;min-height:3px}
+.tb.fut .bar{opacity:.5}
+.tb .bd{font-size:11px;color:var(--ink3);line-height:1.2;text-align:center}
+.tb.today .bd{color:var(--ink);font-weight:600}
+.sun{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.sun>div{background:var(--surface);padding:12px 14px}.part .pn .num{display:block}.sun .k{font-size:13px;color:var(--ink3)}.sun .v{font:500 20px/1.3 var(--f-m)}.sun .s{font-size:12px;color:var(--ink2)}
+details{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:0 16px}
+summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:44px}
+details ul{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--ink2)}details li{margin:5px 0}
+.scale{list-style:none;padding:0!important}.scale li{display:flex;gap:8px;align-items:center}
+a{color:var(--accent)}
+.foot{font-size:13px;color:var(--ink3)}
+@media (prefers-reduced-motion:no-preference){.disc,.c{transition:background-color .2s}}
+</style>
+<div class="wrap">
+  <header class="top">
+    <h1><span id="tTitle">Chiang Rai Today</span><span class="where" id="tWhere"></span></h1>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="btnTh" aria-pressed="false">ไทย</button>
+      <button type="button" id="btnEn" aria-pressed="true">EN</button>
+    </div>
+  </header>
+  <svg class="ridge" viewBox="0 0 860 34" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 34V24l60-9 50 6 70-15 60 11 80-13 70 10 90-12 60 8 80-10 70 9 90-7 80 6v18z"/></svg>
+  <div class="stale" id="stale" hidden></div>
+  <section class="hero" id="hero"></section>
+  <section class="parts" id="parts" aria-label="Morning, midday and evening"></section>
+  <section id="stSec" hidden><h2 id="hSt"></h2><p class="sub" id="sSt"></p><div class="panel"><div id="stList"></div><p class="cap" id="stCap"></p></div></section>
+  <section><h2 id="hStrip"></h2><p class="sub" id="sStrip"></p><div class="panel"><div id="strip"></div><div class="readout" id="readout" aria-live="polite"></div><div id="best"></div><div class="legend" id="legend"></div></div></section>
+  <section><h2 id="hFire"></h2><p class="sub" id="sFire"></p><div class="panel"><div id="fmap"></div><div class="windline" id="windline"></div><div class="fcount" id="fcount"></div><p class="cap" id="fcap"></p></div></section>
+  <section id="rvSec" hidden><h2 id="hRiver"></h2><div class="panel rv"><p class="rlead" id="rLead"></p><ul class="radv" id="rAdv"></ul><details class="in"><summary id="rMore"></summary><ul id="rInfo"></ul></details><svg class="rvw" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20C50 6 100 32 150 18S250 6 300 20 370 32 400 16V44H0Z" fill="var(--b0)" opacity=".22"/><path d="M0 28C60 16 110 38 170 26S270 14 320 28 380 36 400 24V44H0Z" fill="var(--accent)" opacity=".2"/><path d="M0 36C70 28 120 42 190 34S290 28 340 37 390 40 400 34V44H0Z" fill="var(--accent)" opacity=".28"/></svg></div></section>
+  <section><h2 id="hWeek"></h2><p class="sub" id="sWeek"></p><div class="panel week" id="week"></div></section>
+  <section><h2 id="hTrend"></h2><p class="sub" id="sTrend"></p><div class="panel"><div class="trend" id="trend"></div></div></section>
+  <section><h2 id="hScore"></h2><p class="sub" id="sScore"></p><div class="panel" id="score"></div></section>
+  <section id="uvSec" hidden><h2 id="hUv"></h2><p class="sub" id="sUv"></p><div class="panel"><div class="uvb" id="uvb"></div><div class="windline" id="uvline"></div></div></section>
+  <section class="sun" id="sun"></section>
+  <details><summary id="hScale"></summary><ul class="scale" id="scale"></ul><ul id="scaleNote"></ul></details>
+  <details><summary id="hAbout"></summary><ul id="about"></ul></details>
+  <p class="foot" id="foot"></p>
+</div>
+<script>
+const D=__DATA__;
+const L={
+en:{title:"Chiang Rai Today",where:"Mueang Chiang Rai · air, rain and weather in one place",today:"Today",tomorrow:"Tomorrow",
+ band:["Very good","Good","Moderate","Starting to affect health","Affects health"],
+ verdict:["Clean air. A good day to be outside.","Good air. Fine to be outside all day.","Moderate air. Fine for most people; go easy on hard outdoor exercise if you are sensitive.","Unhealthy air. Wear a mask outside and keep outdoor exercise short.","Very unhealthy air. Stay indoors if you can."],
+ worse:(p,b)=>`${p}: air is ${b.toLowerCase()}`,wk:"short",
+ noRain:"No rain expected",someRain:p=>`Small chance of rain (${p}%)`,rain:p=>`Rain likely (${p}%). Take an umbrella`,rainAir:m=>`About ${m} mm of rain expected. Rain usually clears the air`,
+ upd:"updated",temps:(lo,hi)=>`${lo} at dawn, up to ${hi} in the afternoon`,cold:"Cool morning. Bring a jacket if you ride",fog:"Morning fog possible. Ride with lights on",
+ now:"now",parts:["Morning","Midday","Evening"],partH:["06–09","11–14","17–19"],rainS:"rain",
+ hStrip:"Air through the day",sStrip:"Left of the \"now\" line: measured at the city station. Right of it: our forecast. Touch or drag to read any hour.",tagM:"measured",tagF:"forecast",bestH:"Cleanest 3 hours in daylight",bestNone:"daylight is over",
+ hSt:"Station 24-hour averages",sSt:t=>`The official figure for each station, published at ${t}.`,measAt:"measured",measY:"measured yesterday",modelTag:"forecast",
+ stCap:"Source: Air4Thai, Pollution Control Department. These are averages over the last 24 hours, so they move more slowly than the hourly figure at the top of the page.",
+ hScore:"Can you trust this forecast?",sScore:n=>`We checked the last ${n} days. Was the forecast for the next day's air level right?`,scOurs:"This page",scModel:"Worldwide computer forecast",scOf:(a,b)=>`${a} of ${b} days`,
+ scGap:(d,n)=>d>0?`${d} points better over ${n} days`:d<0?`${-d} points behind the worldwide forecast over ${n} days`:`Level with the worldwide forecast over ${n} days`,
+ scWhy:"Most weather apps use a worldwide computer forecast. This page corrects it with Chiang Rai's own air monitor.",scNone:"Not enough readings yet to check the forecast.",
+ scF1:"How this page makes its forecast",scHow:["It starts with what the city's air monitor measured over the last 24 hours.","It then adjusts for changes the worldwide computer forecast expects, such as rain or a shift in the wind.","So the monitor sets the level, and the computer forecast suggests the direction."],
+ scF2:"What is a worldwide computer forecast?",scWhat:["A weather agency's computer simulates the air over the whole planet.","It works in squares about 45 km wide. Chiang Rai's valley is smaller than one square.","Like a national weather map, it shows the broad picture and misses local detail. Here it usually reads too low."],
+ scF3:"Smoke-season results and limits",scWeak:"This page is weakest on days when the air changes level. In past smoke seasons it caught fewer than one in three of those days.",
+ scLive:(a,b,d)=>`Live record since ${d}: right on ${a} of ${b} days.`,scWait:d=>`The live record started on ${d}. Results appear here as each day is checked.`,
+ scSeason:(n,a,b)=>`Smoke seasons 2023 to 2026, ${n} days: this page's method was right on ${a}%, the worldwide forecast on ${b}%.`,scMiss:(n,a,b)=>`Of ${n} unhealthy days, the worldwide forecast said the air was fine on ${b}%. This page's method said so on ${a}%.`,
+ hFire:"Fires and wind",sFire:"Fires seen by satellite in the last 24 hours. The arrow shows the wind reaching the city.",
+ cn:{TH:"Thailand",MM:"Myanmar",LA:"Laos",CN:"China"},dirs:["north","north-east","east","south-east","south","south-west","west","north-west"],
+ windL:(d,s)=>`Wind from the <b>${d}</b>, <b class="num">${s} km/h</b> at ground level`,fireN:n=>`<b class="num">${n}</b> fires on this map`,mapAria:"Map of fires around Chiang Rai",
+ fcap:"Fire data: NASA FIRMS (VIIRS satellites). Satellites pass a few times a day and can miss small fires or fires under cloud.",
+ hUv:"UV through the day",sUv:"UV index for each hour of daylight. From 3 upward, cover up or use sunscreen.",uvProt:(a,b)=>`Sun protection needed <b class="num">${a}–${b}</b>`,uvPeak:(v,l)=>`Peak <b class="num">${v}</b>, ${l.toLowerCase()}`,uvNone:"UV stays low all day.",
+ hRiver:"Kok River water",rLead:"Arsenic has tested above Thailand's limit in the Kok River.",rAdv:["Do not drink untreated river water or cook with it.","Avoid river shellfish. Follow Fisheries Department notices on fish.","Skin irritation after river contact: call the disease control hotline, 1422."],rMore:"Latest test and sources",
+ rRound:(r,w)=>`Latest official round we could confirm: ${w}, ${r.lo} to ${r.hi} mg/L at ${r.n} points (limit ${r.limit}).`,rSrc:"Source: Pollution Control Department, as reported by Lanner.",rMap:"Area-by-area guidance: the universities' risk map (not an official announcement).",rChecked:d=>`Last checked: ${d}.`,
+ hWeek:"The week ahead",sWeek:"Low and high temperature, and the chance of rain.",
+ hTrend:"Is the air getting better or worse?",sTrend:"Daily average PM2.5. Solid bars were measured at the city station. Faded bars are forecasts.",
+ sunrise:"Sunrise",sunset:"Sunset",uv:"UV index",uvL:["Low","Moderate","High","Very high","Extreme"],uvS:"at midday",
+ hScale:"What the colours mean",scaleNote:["The colours follow Thailand's official PM2.5 scale, in micrograms per cubic metre (µg/m³).","The official scale is for a 24-hour average. Here it is applied to each hour, so a single hour can look worse or better than the day."],
+ hAbout:"About this page and its limits",
+ about:["This is an experimental community page. It is not an official forecast.","Past hours are readings from the city monitoring station. Future hours are a forecast. Your street can differ from both.",
+  'For measured readings, see the Pollution Control Department: <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">air4thai.pcd.go.th</a>',
+  'For official weather warnings, see the Thai Meteorological Department: <a href="https://www.tmd.go.th" target="_blank" rel="noopener">tmd.go.th</a>',
+  'Data: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> weather models and the Copernicus Atmosphere Monitoring Service (CAMS).'],
+ updated:"Forecast made",refresh:"Refreshed four times a day, at about 05:40, 10:40, 15:40 and 20:40",staleA:h=>`This forecast was made ${h} hours ago and may be out of date. Check the official sources at the bottom of the page.`,staleF:h=>`The weather and air forecast is ${h} hours old. Station readings and fires are current.`,staleB:"This page has not been updated for several days. The figures shown are old. Please use the official sources at the bottom of the page.",
+ sky:{sun:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",rain:"Rain",storm:"Thunderstorm"},loc:"en-GB",nodata:"No data for this hour"},
+th:{title:"เชียงรายวันนี้",where:"อำเภอเมืองเชียงราย · ฝุ่น ฝน และอากาศ ดูได้ในหน้าเดียว",today:"วันนี้",tomorrow:"พรุ่งนี้",
+ band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
+ verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","อากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","อากาศปานกลาง คนทั่วไปใช้ชีวิตได้ตามปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนักกลางแจ้ง","ฝุ่นเริ่มมีผลต่อสุขภาพ ควรสวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกายกลางแจ้ง","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
+ worse:(p,b)=>`ช่วง${p}: ฝุ่นอยู่ในระดับ${b}`,wk:"narrow",
+ noRain:"ไม่มีฝน",someRain:p=>`มีโอกาสฝนเล็กน้อย (${p}%)`,rain:p=>`มีโอกาสฝนตกสูง (${p}%) ควรพกร่ม`,rainAir:m=>`คาดว่าจะมีฝนประมาณ ${m} มม. ฝนมักช่วยให้ฝุ่นลดลง`,
+ upd:"อัปเดต",temps:(lo,hi)=>`เช้ามืด ${lo} ช่วงบ่ายสูงสุด ${hi}`,cold:"เช้าอากาศเย็น ขี่รถควรใส่เสื้อกันหนาว",fog:"อาจมีหมอกตอนเช้า ขับขี่ควรเปิดไฟ",
+ now:"ตอนนี้",parts:["เช้า","กลางวัน","เย็น"],partH:["06–09 น.","11–14 น.","17–19 น."],rainS:"ฝน",
+ hStrip:"ฝุ่นตลอดทั้งวัน",sStrip:"ด้านซ้ายของเส้น \"ตอนนี้\" คือค่าที่วัดได้จากสถานีในตัวเมือง ด้านขวาคือค่าพยากรณ์ แตะหรือลากเพื่อดูค่าแต่ละชั่วโมง",tagM:"ค่าที่วัดได้",tagF:"ค่าพยากรณ์",bestH:"ช่วง 3 ชั่วโมงที่อากาศดีที่สุดในเวลากลางวัน",bestNone:"หมดช่วงกลางวันแล้ว",
+ hSt:"ค่าเฉลี่ย 24 ชั่วโมงของสถานี",sSt:t=>`ค่าทางการของแต่ละสถานี เผยแพร่เมื่อ ${t}`,measAt:"วัดได้เมื่อ",measY:"วัดได้เมื่อวานนี้เวลา",modelTag:"ค่าพยากรณ์",
+ stCap:"ที่มา: Air4Thai กรมควบคุมมลพิษ ค่าเหล่านี้เป็นค่าเฉลี่ย 24 ชั่วโมงที่ผ่านมา จึงเปลี่ยนแปลงช้ากว่าค่ารายชั่วโมงที่ด้านบนของหน้า",
+ hScore:"พยากรณ์นี้เชื่อถือได้แค่ไหน",sScore:n=>`ตรวจสอบย้อนหลัง ${n} วัน พยากรณ์ระดับฝุ่นของวันถัดไปถูกต้องหรือไม่`,scOurs:"หน้านี้",scModel:"พยากรณ์คอมพิวเตอร์ระดับโลก",scOf:(a,b)=>`${a} จาก ${b} วัน`,
+ scGap:(d,n)=>d>0?`แม่นกว่า ${d} จุดเปอร์เซ็นต์ ตลอด ${n} วัน`:d<0?`ตามหลังพยากรณ์ระดับโลก ${-d} จุดเปอร์เซ็นต์ ตลอด ${n} วัน`:`เท่ากับพยากรณ์ระดับโลก ตลอด ${n} วัน`,
+ scWhy:"แอปพยากรณ์อากาศส่วนใหญ่ใช้พยากรณ์จากคอมพิวเตอร์ระดับโลก หน้านี้ปรับค่านั้นด้วยเครื่องตรวจวัดอากาศของเชียงรายเอง",scNone:"ยังมีค่าที่วัดได้ไม่พอสำหรับตรวจสอบพยากรณ์",
+ scF1:"หน้านี้พยากรณ์อย่างไร",scHow:["เริ่มจากค่าที่เครื่องตรวจวัดอากาศในตัวเมืองวัดได้ใน 24 ชั่วโมงที่ผ่านมา","จากนั้นปรับตามการเปลี่ยนแปลงที่พยากรณ์คอมพิวเตอร์ระดับโลกคาดไว้ เช่น ฝน หรือลมเปลี่ยนทิศ","เครื่องตรวจวัดเป็นตัวกำหนดระดับ ส่วนพยากรณ์คอมพิวเตอร์บอกแนวโน้ม"],
+ scF2:"พยากรณ์คอมพิวเตอร์ระดับโลกคืออะไร",scWhat:["คอมพิวเตอร์ของหน่วยงานอุตุนิยมวิทยาจำลองสภาพอากาศของทั้งโลก","แบ่งพื้นที่เป็นช่องกว้างราว 45 กม. หุบเขาของเชียงรายเล็กกว่าหนึ่งช่อง","เหมือนแผนที่อากาศระดับประเทศ เห็นภาพรวมแต่ไม่เห็นรายละเอียดในพื้นที่ ที่เชียงรายมักให้ค่าต่ำกว่าความจริง"],
+ scF3:"ผลในฤดูหมอกควันและข้อจำกัด",scWeak:"จุดอ่อนของหน้านี้คือวันที่ระดับฝุ่นเปลี่ยน ในฤดูหมอกควันที่ผ่านมาพยากรณ์วันเหล่านั้นถูกไม่ถึงหนึ่งในสาม",
+ scLive:(a,b,d)=>`ผลจริงตั้งแต่ ${d}: ถูก ${a} จาก ${b} วัน`,scWait:d=>`เริ่มบันทึกผลจริงเมื่อ ${d} ผลจะแสดงที่นี่เมื่อตรวจสอบแต่ละวันแล้ว`,
+ scSeason:(n,a,b)=>`ฤดูหมอกควันปี 2566 ถึง 2569 รวม ${n} วัน: วิธีของหน้านี้ถูก ${a}% พยากรณ์ระดับโลกถูก ${b}%`,scMiss:(n,a,b)=>`จากวันที่ฝุ่นมีผลต่อสุขภาพ ${n} วัน พยากรณ์ระดับโลกบอกว่าอากาศไม่มีปัญหา ${b}% วิธีของหน้านี้ ${a}%`,
+ hFire:"จุดความร้อนและทิศทางลม",sFire:"จุดความร้อนที่ดาวเทียมตรวจพบใน 24 ชั่วโมงที่ผ่านมา ลูกศรแสดงลมที่พัดเข้าหาตัวเมือง",
+ cn:{TH:"ไทย",MM:"เมียนมา",LA:"ลาว",CN:"จีน"},dirs:["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"],
+ windL:(d,s)=>`ลมพัดมาจากทิศ<b>${d}</b> ความเร็ว <b class="num">${s} กม./ชม.</b> ที่ระดับพื้นดิน`,fireN:n=>`พบจุดความร้อน <b class="num">${n}</b> จุดในแผนที่นี้`,mapAria:"แผนที่จุดความร้อนรอบเชียงราย",
+ fcap:"ข้อมูลจุดความร้อน: NASA FIRMS (ดาวเทียม VIIRS) ดาวเทียมผ่านวันละไม่กี่ครั้ง และอาจตรวจไม่พบไฟขนาดเล็กหรือไฟที่อยู่ใต้เมฆ",
+ hUv:"ดัชนียูวีตลอดทั้งวัน",sUv:"ดัชนียูวีรายชั่วโมงในช่วงกลางวัน ตั้งแต่ระดับ 3 ขึ้นไปควรป้องกันแสงแดด",uvProt:(a,b)=>`ควรป้องกันแสงแดดช่วง <b class="num">${a}–${b}</b> น.`,uvPeak:(v,l)=>`สูงสุด <b class="num">${v}</b> ระดับ${l}`,uvNone:"ดัชนียูวีอยู่ในระดับต่ำตลอดวัน",
+ hRiver:"น้ำในแม่น้ำกก",rLead:"ตรวจพบสารหนูในแม่น้ำกกเกินค่ามาตรฐานของประเทศไทย",rAdv:["ไม่ควรดื่มหรือใช้น้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัดในการประกอบอาหาร","หลีกเลี่ยงหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา","หากมีอาการระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทรสายด่วนกรมควบคุมโรค 1422"],rMore:"ผลตรวจล่าสุดและแหล่งข้อมูล",
+ rRound:(r,w)=>`ผลตรวจทางการรอบล่าสุดที่ยืนยันได้: ${w} พบ ${r.lo} ถึง ${r.hi} มก./ล. ใน ${r.n} จุด (ค่ามาตรฐาน ${r.limit})`,rSrc:"ที่มา: กรมควบคุมมลพิษ ตามรายงานของ Lanner",rMap:"คำแนะนำรายพื้นที่: แผนที่ความเสี่ยงของมหาวิทยาลัย (ไม่ใช่ประกาศทางราชการ)",rChecked:d=>`ตรวจสอบล่าสุด: ${d}`,
+ hWeek:"7 วันข้างหน้า",sWeek:"อุณหภูมิต่ำสุด สูงสุด และโอกาสฝน",
+ hTrend:"ฝุ่นกำลังดีขึ้นหรือแย่ลง",sTrend:"ค่าเฉลี่ย PM2.5 รายวัน แท่งสีเข้มคือค่าที่วัดได้จากสถานีในตัวเมือง แท่งสีจางคือค่าพยากรณ์",
+ sunrise:"พระอาทิตย์ขึ้น",sunset:"พระอาทิตย์ตก",uv:"ดัชนียูวี",uvL:["ต่ำ","ปานกลาง","สูง","สูงมาก","สูงจัด"],uvS:"ช่วงเที่ยง",
+ hScale:"ความหมายของสี",scaleNote:["สีอ้างอิงตามเกณฑ์ PM2.5 ของประเทศไทย หน่วยไมโครกรัมต่อลูกบาศก์เมตร (มคก./ลบ.ม.)","เกณฑ์ทางการใช้กับค่าเฉลี่ย 24 ชั่วโมง ในหน้านี้นำมาใช้กับค่ารายชั่วโมง บางชั่วโมงจึงอาจดูดีหรือแย่กว่าค่าเฉลี่ยทั้งวัน"],
+ hAbout:"เกี่ยวกับหน้านี้และข้อจำกัด",
+ about:["หน้านี้เป็นโครงการทดลองเพื่อชุมชน ไม่ใช่พยากรณ์อย่างเป็นทางการ","ชั่วโมงที่ผ่านมาแล้วเป็นค่าที่วัดได้จากสถานีในตัวเมือง ชั่วโมงข้างหน้าเป็นค่าพยากรณ์ ค่าจริงในแต่ละพื้นที่อาจต่างจากทั้งสองค่า",
+  'ดูค่าที่ตรวจวัดจริงได้ที่กรมควบคุมมลพิษ: <a href="https://air4thai.pcd.go.th" target="_blank" rel="noopener">air4thai.pcd.go.th</a>',
+  'ดูประกาศเตือนภัยอย่างเป็นทางการได้ที่กรมอุตุนิยมวิทยา: <a href="https://www.tmd.go.th" target="_blank" rel="noopener">tmd.go.th</a>',
+  'ข้อมูลจาก <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> และ Copernicus Atmosphere Monitoring Service (CAMS)'],
+ updated:"พยากรณ์เมื่อ",refresh:"อัปเดตวันละ 4 ครั้ง เวลาประมาณ 05:40, 10:40, 15:40 และ 20:40 น.",staleA:h=>`พยากรณ์นี้จัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ข้อมูลอาจไม่เป็นปัจจุบัน โปรดตรวจสอบแหล่งข้อมูลทางการที่ด้านล่างของหน้า`,staleF:h=>`พยากรณ์อากาศและฝุ่นจัดทำเมื่อ ${h} ชั่วโมงที่แล้ว ค่าจากสถานีและจุดความร้อนเป็นข้อมูลล่าสุด`,staleB:"หน้านี้ไม่ได้อัปเดตมาหลายวัน ตัวเลขที่แสดงเป็นข้อมูลเก่า โปรดใช้แหล่งข้อมูลทางการที่ด้านล่างของหน้า",
+ sky:{sun:"ท้องฟ้าแจ่มใส",partly:"มีเมฆบางส่วน",cloud:"เมฆมาก",fog:"หมอก",rain:"ฝน",storm:"ฝนฟ้าคะนอง"},loc:"th-TH",nodata:"ไม่มีข้อมูลของชั่วโมงนี้"}};
+const $=id=>document.getElementById(id);
+const lvl=v=>v<=15?0:v<=25?1:v<=37.5?2:v<=75?3:4;
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const pad=n=>String(n).padStart(2,"0");
+const AQ={},WX={};
+D.aq.time.forEach((t,i)=>{if(D.aq.pm[i]!=null)AQ[t]=D.aq.pm[i]});
+D.wx.time.forEach((t,i)=>{WX[t]={t:D.wx.temp[i],p:D.wx.pp[i],c:D.wx.code[i]}});
+const bk=new Date(Date.now()+7*36e5),nowKey=bk.toISOString().slice(0,13)+":00",today=nowKey.slice(0,10),hour=+nowKey.slice(11,13);
+const addDays=(d,n)=>new Date(Date.parse(d+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
+const kind=c=>c===0||c===1?"sun":c===2?"partly":c===3?"cloud":c===45||c===48?"fog":c>=95?"storm":c>=51?"rain":"cloud";
+const G={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+ partly:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1.8v1.6M1.8 8h1.6M3.6 3.6l1.1 1.1M12.4 3.6l-1.1 1.1"/><path d="M8.5 19.5h9a3.5 3.5 0 0 0 .4-7 4.8 4.8 0 0 0-9.2 1.2 3 3 0 0 0-.2 5.8z"/>',
+ cloud:'<path d="M6.5 18.5h11a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.4 3.4 3.4 0 0 0-.9 6.6z"/>',
+ fog:'<path d="M6.5 13.5h11a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7.4 6.9a3.4 3.4 0 0 0-.9 6.6zM4 17h16M6 20.5h12"/>',
+ rain:'<path d="M6.5 14.5h11a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7.4 7.9a3.4 3.4 0 0 0-.9 6.6zM8.5 17.5l-1 3M12.5 17.5l-1 3M16.5 17.5l-1 3"/>',
+ storm:'<path d="M6.5 13.5h11a4 4 0 0 0 .5-8A5.5 5.5 0 0 0 7.4 6.9a3.4 3.4 0 0 0-.9 6.6zM12.5 14.5l-2.5 4h3.5l-2 3.5"/>'};
+const glyph=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]}</svg>`;
+function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)pm.push(AQ[k]);if(k in WX){tp.push(WX[k].t);pp.push(WX[k].p||0);cs.push(WX[k].c)}}
+  return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
+let lang="en",sel=null;
+try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
+const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
+const toF=c=>Math.round(c*9/5+32),dual=c=>lang==="en"?`${Math.round(c)}°C (${toF(c)}°F)`:`${Math.round(c)}°C`;
+const sw=l=>`<span class="sw" style="background:var(--b${l})"></span>`;
+let AIR=null;const OBS=D.aq.obsUntil||"";
+function readout(k){const T=L[lang],el=$("readout");const d=k.slice(0,10),h=k.slice(11,16);
+  if(!(k in AQ)){el.textContent=T.nodata;return}
+  const l=lvl(AQ[k]),w=WX[k];
+  el.innerHTML=`<b>${wd(d,{weekday:"short"})} ${h}</b><span>${sw(l)} PM2.5 <b class="num">${Math.round(AQ[k])}</b> · ${T.band[l]}</span><span>${OBS&&k<=OBS?T.tagM:T.tagF}</span>`+(w?`<span class="num">${dual(w.t)}</span><span>${T.rainS} <span class="num">${w.p||0}%</span></span>`:"")}
+function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.time[D.aq.time.length-1].slice(0,10),base=has?today:addDays(last,-2),ks=[];
+  for(let n=0;n<3;n++){const d=addDays(base,n);if(d>last)break;for(let h=0;h<24;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)ks.push(k)}}
+  const n=ks.length;if(n<2){box.textContent=T.nodata;return}
+  const now=has?ks.indexOf(nowKey):-1,W=Math.max(280,Math.round(box.clientWidth||330)),H=220,l=2,r=30,t=16,b=40,pw=W-l-r,ph=H-t-b,vs=ks.map(k=>AQ[k]),ymax=Math.max(40,Math.max(...vs)*1.15);
+  const x=i=>l+i/(n-1)*pw,y=v=>t+(1-Math.min(v,ymax)/ymax)*ph,yb=t+ph,f=v=>v.toFixed(1);
+  const line=vs.map((v,i)=>(i?"L":"M")+f(x(i))+" "+f(y(v))).join("");
+  let s=`<defs><clipPath id="airclip"><path d="${line}L${f(x(n-1))} ${yb}L${l} ${yb}Z"/></clipPath></defs>`;
+  for(let i=0;i<n;i++){const x0=i?(x(i-1)+x(i))/2:l,x1=i<n-1?(x(i)+x(i+1))/2:x(n-1);s+=`<rect clip-path="url(#airclip)" x="${f(x0)}" y="${t}" width="${f(x1-x0+.6)}" height="${ph}" fill="var(--b${lvl(vs[i])})"/>`}
+  if(now>0)s+=`<rect x="${l}" y="${t}" width="${f(x(now)-l)}" height="${ph}" fill="var(--surface)" opacity=".6"/>`;
+  [15,25,37.5,75].forEach(v=>{if(v<ymax)s+=`<line class="gl" x1="${l}" x2="${l+pw}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="gt" x="${l+pw+4}" y="${f(y(v)+3.5)}">${v}</text>`});
+  s+=`<path class="ln" d="${line}"/><line class="ax" x1="${l}" x2="${l+pw}" y1="${yb}" y2="${yb}"/>`;
+  ks.forEach((k,i)=>{const h=+k.slice(11,13),d=k.slice(0,10);if(h===0&&i>0)s+=`<line class="dv" x1="${f(x(i))}" x2="${f(x(i))}" y1="${t}" y2="${yb+30}"/>`;
+    if(h===6||h===12||h===18)s+=`<text class="ht" text-anchor="middle" x="${f(x(i))}" y="${yb+13}">${pad(h)}</text>`;
+    if(h===12)s+=`<text class="dt" text-anchor="middle" x="${f(x(i))}" y="${yb+31}">${d===today?T.today:wd(d,{weekday:"short",day:"numeric"})}</text>`});
+  if(now>=0){const xn=x(now),end=xn>W-80;s+=`<line class="nowl" x1="${f(xn)}" x2="${f(xn)}" y1="${t-6}" y2="${yb}"/><circle class="nowd" cx="${f(xn)}" cy="${f(y(vs[now]))}" r="4.5"/><text class="nowt" text-anchor="${end?"end":"start"}" x="${f(xn+(end?-6:6))}" y="${t}">${T.now}</text>`}
+  s+=`<g id="scrub" visibility="hidden"><line class="scl" y1="${t}" y2="${yb}"/><circle class="scd" r="5"/></g>`;
+  box.innerHTML=`<svg class="airchart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.hStrip}">${s}</svg>`;
+  AIR={ks,vs,x,y,l,pw,n,W};readout(sel&&ks.includes(sel)?sel:(has?nowKey:ks[n-1]));
+  let bw="";[...new Set(ks.map(k=>k.slice(0,10)))].forEach(d=>{let best=null;for(let h=6;h<=16;h++){if(has&&d===today&&h<hour)continue;const p=part(d,h,h+3);if(p&&(!best||p.pm<best.pm))best={h,pm:p.pm}}
+    const nm=d===today?T.today:wd(d,{weekday:"long"});
+    bw+=best?`<div class="brow"><span class="bd">${nm}</span><span class="num">${pad(best.h)}:00–${pad(best.h+3)}:00</span><span class="bb">${sw(lvl(best.pm))}PM2.5 <b class="num">${Math.round(best.pm)}</b></span></div>`:`<div class="brow"><span class="bd">${nm}</span><span style="color:var(--ink3)">${T.bestNone}</span><span></span></div>`});
+  $("best").innerHTML=`<div class="bh">${T.bestH}</div>`+bw}
+function scrub(e){const svg=$("strip").querySelector("svg");if(!AIR||!svg)return;const rc=svg.getBoundingClientRect(),i=Math.max(0,Math.min(AIR.n-1,Math.round((e.clientX-rc.left-AIR.l)/AIR.pw*(AIR.n-1)))),g=svg.querySelector("#scrub"),X=AIR.x(i).toFixed(1);
+  g.setAttribute("visibility","visible");const ln=g.querySelector("line"),c=g.querySelector("circle");ln.setAttribute("x1",X);ln.setAttribute("x2",X);c.setAttribute("cx",X);c.setAttribute("cy",AIR.y(AIR.vs[i]).toFixed(1));sel=AIR.ks[i];readout(sel)}
+function render(){const T=L[lang];document.documentElement.lang=lang;
+  $("btnTh").setAttribute("aria-pressed",lang==="th");$("btnEn").setAttribute("aria-pressed",lang==="en");
+  $("tTitle").textContent=T.title;$("tWhere").textContent=T.where;
+  const gen=Date.parse(D.gen),age=Math.round((Date.now()-gen)/36e5),has=nowKey in AQ,st=$("stale");
+  const fa=D.fcAt?Math.round((Date.now()-Date.parse(D.fcAt))/36e5):0;
+  st.hidden=has&&age<=30&&fa<12;st.textContent=!has?T.staleB:age>30?T.staleA(age):T.staleF(fa);
+  const lastDay=D.aq.time[D.aq.time.length-1].slice(0,10);
+  let focus=hour<18?today:addDays(today,1);if(!has||focus>lastDay)focus=lastDay;
+  const fl=focus===today?T.today:focus===addDays(today,1)?T.tomorrow:"";
+  const day=part(focus,6,19),di=D.day.time.indexOf(focus),nk=has?nowKey:D.aq.time[D.aq.time.length-1];
+  const L0=day?lvl(day.pm):lvl(AQ[nk]),facts=[];
+  [[6,9],[11,14],[17,19]].forEach((r,i)=>{const p=part(focus,r[0],r[1]);if(p&&lvl(p.pm)>L0)facts.push(T.worse(T.parts[i],T.band[lvl(p.pm)]))});
+  if(di>=0){const p=D.day.pp[di]||0;facts.push(p>=50?T.rain(p):p>=20?T.someRain(p):T.noRain);
+    const rs=D.day.rs?D.day.rs[di]:null;if(rs>=2&&p>=50&&L0>=2)facts.push(T.rainAir(Math.round(rs)));
+    const lo=Math.round(D.day.tmin[di]),hi=Math.round(D.day.tmax[di]);facts.push(T.temps(dual(lo),dual(hi)));if(lo<=17)facts.push(T.cold)}
+  const mp=part(focus,5,9);if(mp&&mp.fog)facts.push(T.fog);
+  const stT=D.st?Date.parse(D.st.time+":00+07:00"):0,stAge=(Date.now()-stT)/36e5,stFresh=!!D.st&&stAge<3&&stAge>-1;
+  const oAge=OBS?(Date.now()-Date.parse(OBS+":00+07:00"))/36e5:99,oFresh=!!OBS&&(OBS in AQ)&&oAge<3&&oAge>-1;
+  const dv=oFresh?AQ[OBS]:AQ[nk],nl=lvl(dv),nw=WX[nk];
+  $("hero").innerHTML=`<div><div class="eyebrow">${fl?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div><p class="verdict">${T.verdict[L0]}</p><ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>
+   <div class="side"><div class="disc" style="background:var(--b${nl})"><span class="u">PM2.5</span><span class="v">${Math.round(dv)}</span><span class="l">${T.band[nl]}</span></div><div class="nowline">${oFresh?(OBS.slice(0,10)===today?T.measAt:T.measY)+" "+OBS.slice(11)+(lang==="th"?" น.":""):has?T.now+" · "+T.modelTag:nk.slice(11,16)}${nw?` · <span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div></div>`;
+  const ph=[[6,9],[11,14],[17,19]];
+  $("parts").innerHTML=ph.map((r,i)=>{const p=part(focus,r[0],r[1]);if(!p)return `<div class="part"><span class="pn">${T.parts[i]}</span><span class="pd">–</span></div>`;const l=lvl(p.pm);
+    return `<div class="part"><span class="pn">${T.parts[i]} <span class="num">${T.partH[i]}</span></span><span class="pw">${sw(l)}${T.band[l]}</span><span class="pd">PM2.5 <span class="num">${Math.round(p.pm)}</span> · <span class="num">${Math.round(p.t)}°</span> · ${T.rainS} <span class="num">${p.p}%</span></span></div>`}).join("");
+  $("stSec").hidden=!D.st||stAge>24||stAge<-1;
+  if(D.st){$("hSt").textContent=T.hSt;$("sSt").textContent=T.sSt(new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(stT)));
+    $("stList").innerHTML=D.st.list.map(s=>{const l=lvl(s.pm),n=lang==="th"?s.th:s.en;return `<div class="strow"><div class="sn">${n[0]}<small>${n[1]}</small></div><span class="track"><i style="left:0;width:${Math.min(100,s.pm/75*100)}%;background:var(--b${l})"></i></span><div class="sv">${s.pm.toFixed(1)}</div><div class="sky" style="grid-column:1/-1;margin-top:-4px;display:flex;align-items:center;gap:6px">${sw(l)}${T.band[l]}</div></div>`}).join("");
+    $("stCap").textContent=T.stCap}
+  $("hStrip").textContent=T.hStrip;$("sStrip").textContent=T.sStrip;drawAir();
+  $("legend").innerHTML=T.band.map((b,i)=>`<span>${sw(i)}${b}</span>`).join("");
+  $("hFire").textContent=T.hFire;$("sFire").textContent=T.sFire;
+  const wi=D.wx.time.indexOf(nk),wsp=wi>=0?D.wx.ws[wi]:null,wdr=wi>=0?D.wx.wd[wi]:null,cr=D.map.cities[0];let m="";
+  for(const k of ["MM","LA","CN","TH"])if(D.map.paths[k])m+=`<path class="land${k==="TH"?" th":""}" d="${D.map.paths[k]}"/>`;
+  m+=D.fire.pts.map(p=>`<circle class="fire" cx="${p[0]}" cy="${p[1]}" r="${p[2]+1.5}"/>`).join("");
+  if(wdr!=null&&wsp>=1){const a=wdr*Math.PI/180,ux=-Math.sin(a),uy=Math.cos(a),x1=cr[0]-ux*95,y1=cr[1]-uy*95,x2=cr[0]-ux*22,y2=cr[1]-uy*22,hx=-uy,hy=ux;
+    m+=`<path class="wind" d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}M${(x2-ux*16+hx*11).toFixed(1)} ${(y2-uy*16+hy*11).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2-ux*16-hx*11).toFixed(1)} ${(y2-uy*16-hy*11).toFixed(1)}"/>`}
+  m+=[["MM",150,110],["LA",560,250],["TH",150,400],["CN",560,22]].map(c=>`<text class="ctry" x="${c[1]}" y="${c[2]}">${T.cn[c[0]].toUpperCase()}</text>`).join("");
+  m+=D.map.cities.map(c=>{const r=c[0]>540;return `<circle class="city" cx="${c[0]}" cy="${c[1]}" r="${c[4]?7:3.5}"/><text class="${c[4]?"main":""}"${r?' text-anchor="end"':""} x="${c[0]+(r?-8:c[4]?12:8)}" y="${c[1]+5}">${lang==="th"?c[3]:c[2]}</text>`}).join("");
+  $("fmap").innerHTML=`<svg class="map" viewBox="0 0 705 500" role="img" aria-label="${T.mapAria}">${m}</svg>`;
+  $("windline").innerHTML=`<span>${T.fireN(D.fire.n)}</span>`+(wdr!=null?`<span>${T.windL(T.dirs[Math.round(wdr/45)%8],Math.round(wsp))}</span>`:"");
+  $("fcount").innerHTML=["MM","LA","TH","CN"].map(k=>`<div><div class="v">${D.fire.by[k]}</div><div class="k">${T.cn[k]}</div></div>`).join("");
+  $("fcap").textContent=T.fcap;
+  const rv=D.river;$("rvSec").hidden=!rv;
+  if(rv){$("hRiver").textContent=T.hRiver;$("rLead").textContent=T.rLead;$("rAdv").innerHTML=T.rAdv.map(x=>`<li>${x}</li>`).join("");$("rMore").textContent=T.rMore;
+    $("rInfo").innerHTML=[T.rRound(rv.round,lang==="th"?rv.round.when_th:rv.round.when_en),`<a href="${rv.round.url}" target="_blank" rel="noopener">${T.rSrc}</a>`,`<a href="${rv.map}" target="_blank" rel="noopener">${T.rMap}</a>`,T.rChecked(wd(rv.checked,{day:"numeric",month:"long",year:"numeric"}))].map(x=>`<li>${x}</li>`).join("")}
+  $("hWeek").textContent=T.hWeek;$("sWeek").textContent=T.sWeek;
+  const mn=Math.min(...D.day.tmin),mx=Math.max(...D.day.tmax),sp=Math.max(1,mx-mn);
+  $("week").innerHTML=D.day.time.map((d,i)=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kind(D.day.code[i]);
+    return `<div class="wr"><div class="d">${d===today?T.today:wd(d,{weekday:"short"})}<small class="num">${wd(d,{day:"numeric",month:"short"})}</small></div>${glyph(k)}<div class="rng"><span class="lo num">${Math.round(lo)}°</span><span class="track"><i style="left:${(lo-mn)/sp*100}%;right:${(mx-hi)/sp*100}%"></i></span><span class="num">${Math.round(hi)}°</span></div><div class="rain num${p>=50?" wet":""}">${p}%</div><div class="sky">${T.sky[k]}${lang==="en"?` · <span class="num">${toF(lo)}–${toF(hi)}°F</span>`:""}</div></div>`}).join("");
+  $("hTrend").textContent=T.hTrend;$("sTrend").textContent=T.sTrend;
+  const by={};for(const k in AQ)(by[k.slice(0,10)]=by[k.slice(0,10)]||[]).push(AQ[k]);
+  const ds=Object.keys(by).filter(d=>by[d].length>=18).sort(),ms=ds.map(d=>avg(by[d])),top=Math.max(30,...ms)*1.15;
+  $("trend").innerHTML=ds.map((d,i)=>`<div class="tb${d>today?" fut":""}${d===today?" today":""}"><span class="bv">${Math.round(ms[i])}</span><div class="bar" style="height:${ms[i]/top*100}%;background:var(--b${lvl(ms[i])})"></div><span class="bd">${d===today?T.today:wd(d,{weekday:T.wk})}<br><span class="num">${+d.slice(8)}</span></span></div>`).join("");
+  const sc=D.score||{},bkt=sc.back,lv=sc.live,pc=(a,b)=>b?Math.round(a/b*100):0,fd=x=>wd(x,{day:"numeric",month:"short"});
+  $("hScore").textContent=T.hScore;$("sScore").textContent=bkt?T.sScore(bkt.n):"";
+  $("score").innerHTML=(bkt?`<div class="sc2"><div><div class="k">${T.scOurs}</div><div class="v">${pc(bkt.hit,bkt.n)}<small>%</small></div><div class="k">${T.scOf(bkt.hit,bkt.n)}</div><span class="track"><i style="width:${pc(bkt.hit,bkt.n)}%"></i></span></div><div class="alt"><div class="k">${T.scModel}</div><div class="v">${pc(bkt.mhit,bkt.n)}<small>%</small></div><div class="k">${T.scOf(bkt.mhit,bkt.n)}</div><span class="track"><i style="width:${pc(bkt.mhit,bkt.n)}%"></i></span></div></div>`:`<p class="cap" style="margin:0">${T.scNone}</p>`)
+    +(bkt?`<p class="scg">${T.scGap(pc(bkt.hit,bkt.n)-pc(bkt.mhit,bkt.n),bkt.n)}</p>`:"")+`<p class="scw">${T.scWhy}</p>`+[[T.scF1,T.scHow],[T.scF2,T.scWhat],[T.scF3,(sc.season?[T.scSeason(sc.season.n,pc(sc.season.hit,sc.season.n),pc(sc.season.mhit,sc.season.n)),T.scMiss(sc.season.bad,pc(sc.season.miss,sc.season.bad),pc(sc.season.mmiss,sc.season.bad))]:[]).concat([T.scWeak]).concat(lv&&lv.n?[T.scLive(lv.hit,lv.n,fd(sc.since))]:sc.since?[T.scWait(fd(sc.since))]:[])]].map(f=>`<details class="in"><summary>${f[0]}</summary><ul>${f[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("");
+  const uvs=[];for(let hh=6;hh<=18;hh++){const i=D.wx.time.indexOf(focus+"T"+pad(hh)+":00");if(i>=0&&D.wx.uv&&D.wx.uv[i]!=null)uvs.push([hh,Math.round(D.wx.uv[i])])}
+  $("uvSec").hidden=!uvs.length;
+  if(uvs.length){const ucat=v=>v<3?0:v<6?1:v<8?2:v<11?3:4,ucol=["--b1","--b2","--b3","--b4","--uvx"],pk=Math.max(...uvs.map(u=>u[1])),umax=Math.max(11,pk),hi=uvs.filter(u=>u[1]>=3);
+    $("hUv").textContent=T.hUv+" · "+(fl||wd(focus,{weekday:"short",day:"numeric"}));$("sUv").textContent=T.sUv;
+    $("uvb").innerHTML=uvs.map(u=>`<div class="ub${focus===today&&u[0]===hour?" now":""}"><span class="n">${Math.round(u[1])}</span><div class="b" style="height:${(u[1]/umax*100).toFixed(1)}%;background:var(${ucol[ucat(u[1])]})"></div><span class="h">${pad(u[0])}</span></div>`).join("");
+    $("uvline").innerHTML=hi.length?`<span>${T.uvProt(pad(hi[0][0])+":00",pad(hi[hi.length-1][0]+1)+":00")}</span><span>${T.uvPeak(Math.round(pk),T.uvL[ucat(pk)])}</span>`:`<span>${T.uvNone}</span>`}
+  const si=Math.max(0,D.day.time.indexOf(today)),uv=D.day.uv[si],ul=uv<3?0:uv<6?1:uv<8?2:uv<11?3:4;
+  $("sun").innerHTML=`<div><div class="k">${T.sunrise}</div><div class="v">${D.day.rise[si].slice(11)}</div></div><div><div class="k">${T.sunset}</div><div class="v">${D.day.set[si].slice(11)}</div></div><div><div class="k">${T.uv}</div><div class="v">${Math.round(uv)}</div><div class="s">${T.uvL[ul]} · ${T.uvS}</div></div>`;
+  $("hScale").textContent=T.hScale;const rg=["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"];
+  $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}</li>`).join("");
+  $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
+  $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.about.map(x=>`<li>${x}</li>`).join("");
+  $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
+}
+function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}render()}
+$("btnTh").addEventListener("click",()=>setLang("th"));$("btnEn").addEventListener("click",()=>setLang("en"));
+$("strip").addEventListener("pointerdown",scrub);
+$("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)scrub(e)});
+if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round($("strip").clientWidth);if(AIR&&w&&Math.abs(w-AIR.W)>4)drawAir()}).observe($("strip"));
+render();
+</script>

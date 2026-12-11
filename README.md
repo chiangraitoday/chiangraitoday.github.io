@@ -1,0 +1,33 @@
+# Chiang Rai Today · เชียงรายวันนี้
+
+A free community page for Chiang Rai: air quality, weather, fires and river water in one place, in Thai and English.
+
+- Site: https://chiangraitoday.org
+- Not an official forecast. Official sources are linked at the bottom of the page.
+- No ads, no tracking, no donations.
+
+## How it works
+
+- A scheduled job runs four times a day (`.github/workflows/refresh.yml`).
+- It fetches the data, builds one static page and publishes it with GitHub Pages.
+- `build/` holds the scripts and the page template. `data/log.json` is the daily forecast record used for the accuracy score.
+
+## Data sources
+
+- Station readings: Air4Thai, Pollution Control Department of Thailand.
+- Weather and air forecast: Open-Meteo, using the Copernicus Atmosphere Monitoring Service (CAMS).
+- Fires: NASA FIRMS (VIIRS).
+- Kok River: Pollution Control Department test rounds. Updated by hand.
+
+## Forecast method
+
+- Start from what the city station measured over the last 24 hours.
+- Add half of the change the global model expects.
+- Tested on 355 burning-season days (2023 to 2026): right on the next day's level 67% of the time. The raw global model: 30%.
+- Weakest on days when the level changes.
+
+## Running it yourself
+
+- You need a free NASA FIRMS map key. Put it in `build/firms.key` (ignored by git) or set `FIRMS_KEY`.
+- `cd build && python3 st_fetch.py && python3 obs_fetch.py && bash fetch.sh && python3 build.py && python3 site.py`
+- The page is written to `_site/index.html`.

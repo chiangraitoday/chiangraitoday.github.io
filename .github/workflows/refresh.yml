@@ -1,0 +1,63 @@
+name: refresh
+# Fetches the data, builds the page and publishes it. Four times a day, Chiang Rai time: 05:38, 10:38, 15:38, 20:38.
+on:
+  schedule:
+    - cron: '38 22,3,8,13 * * *'   # UTC
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**', 'README.md']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Python packages
+        run: python3 -m venv .venv && .venv/bin/pip install -q shapely
+      - name: Last published page (holds the forecast to reuse if a source refuses)
+        run: curl -fsS -m 30 -o build/live.html "$(python3 -c "import json;print(json.load(open('site.json'))['url'])")" || echo "no earlier page"
+      - name: Fetch
+        env:
+          FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
+        run: |
+          cd build
+          cp ../data/log.json log.json
+          ../.venv/bin/python st_fetch.py || rm -f st.json
+          ../.venv/bin/python obs_fetch.py || rm -f obs.json
+          bash fetch.sh | tee fetch.log
+          if grep -q "failed\|no NASA key" fetch.log; then echo "A source failed. Page left as it was."; exit 1; fi
+      - name: Build and check
+        env:
+          FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
+        run: |
+          cd build
+          ../.venv/bin/python build.py
+          if grep -q "$FIRMS_KEY" index.html; then echo "key found in page, not published"; exit 1; fi
+          n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 300000 ] || { echo "page size $n out of range"; exit 1; }
+          grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
+          ../.venv/bin/python site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Keep the forecast log
+        run: |
+          cp build/log.json data/log.json
+          if ! git diff --quiet data/log.json; then
+            git config user.name "Chiang Rai Today"
+            git config user.email "chiangraitoday@users.noreply.github.com"
+            git add data/log.json && git commit -q -m "forecast log $(TZ=Asia/Bangkok date +%F)" && git push -q
+          fi
