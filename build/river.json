@@ -10,5 +10,31 @@
   "src_th": "กรุงเทพธุรกิจ",
   "url": "https://www.bangkokbiznews.com/news/news-update/1258508",
   "date": "2026-09-30"
+ },
+ "tap": {
+  "avg": "0.0031",
+  "limit": "0.010",
+  "avg_date": "2026-11-18",
+  "kit_date": "2026-11-21",
+  "kit_points": 3,
+  "checked": "2026-12-11",
+  "src": [
+   [
+    "Thai PBS",
+    "https://www.thaipbs.or.th/news/content/572947"
+   ],
+   [
+    "Thairath",
+    "https://www.thairath.co.th/news/local/2973364"
+   ],
+   [
+    "Than Settakij",
+    "https://www.thansettakij.com/general-news/674320"
+   ]
+  ],
+  "skin": [
+   "US ATSDR",
+   "https://wwwn.cdc.gov/TSP/PHS/PHS.aspx?phsid=18&toxid=3"
+  ]
  }
 }
