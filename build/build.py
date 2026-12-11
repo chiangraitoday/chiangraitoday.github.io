@@ -146,7 +146,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
-     "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "wl": wl,
+     "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
      "year": year, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')

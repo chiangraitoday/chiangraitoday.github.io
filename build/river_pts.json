@@ -1,0 +1,215 @@
+{
+ "limit": "0.010",
+ "pts": [
+  {
+   "c": "KK01",
+   "en": "Thai-Myanmar border, Tha Ton",
+   "th": "ชายแดนไทย-พม่า ต.ท่าตอน",
+   "city": 0,
+   "lat": 20.0902747,
+   "lon": 99.3534244
+  },
+  {
+   "c": "KK02",
+   "en": "Mae Nawang-Tha Ton bridge",
+   "th": "สะพานมิตรภาพแม่นาวาง-ท่าตอน",
+   "city": 0,
+   "lat": 20.047791,
+   "lon": 99.4049339
+  },
+  {
+   "c": "KK03",
+   "en": "Mae Salak bridge",
+   "th": "สะพานสองดินแดนบ้านแม่สลัก",
+   "city": 0,
+   "lat": 20.0396223,
+   "lon": 99.4767091
+  },
+  {
+   "c": "KK04",
+   "en": "Ban Ja Doe, Doi Hang",
+   "th": "บ้านจะเด้อ ต.ดอยฮาง",
+   "city": 0,
+   "lat": 19.9741234,
+   "lon": 99.6569426
+  },
+  {
+   "c": "KK05",
+   "en": "Mae Yao-Doi Hang bridge",
+   "th": "สะพานมิตรภาพแม่ยาว-ดอยฮาง",
+   "city": 0,
+   "lat": 19.9583819,
+   "lon": 99.699078
+  },
+  {
+   "c": "KK06",
+   "en": "Ban Pong Na Kham",
+   "th": "บ้านโป่งนาคำ ต.ดอยฮาง",
+   "city": 0,
+   "lat": 19.9476028,
+   "lon": 99.730304
+  },
+  {
+   "c": "KK07",
+   "en": "Kok bridge, Doi Hang",
+   "th": "สะพานข้ามแม่น้ำกก ต.ดอยฮาง",
+   "city": 0,
+   "lat": 19.9122599,
+   "lon": 99.781737
+  },
+  {
+   "c": "KK08",
+   "en": "Mae Fah Luang Bridge",
+   "th": "สะพานแม่ฟ้าหลวง",
+   "city": 1,
+   "lat": 19.922619,
+   "lon": 99.8185201
+  },
+  {
+   "c": "KK09",
+   "en": "Chaloem Phra Kiat Bridge",
+   "th": "สะพานเฉลิมพระเกียรติ 1",
+   "city": 1,
+   "lat": 19.925047,
+   "lon": 99.862453
+  },
+  {
+   "c": "KK10",
+   "en": "Chiang Rai weir",
+   "th": "ฝายเชียงราย",
+   "city": 1,
+   "lat": 19.925784,
+   "lon": 99.8970083
+  },
+  {
+   "c": "KK11",
+   "en": "Rim Kok-Wiang Nuea bridge",
+   "th": "สะพานริมกก-เวียงเหนือรวมใจ",
+   "city": 0,
+   "lat": 19.96052,
+   "lon": 99.94629
+  },
+  {
+   "c": "KK12",
+   "en": "Yonok Nak Nakhon bridge",
+   "th": "สะพานโยนกนาคนคร",
+   "city": 0,
+   "lat": 20.0336883,
+   "lon": 99.9637903
+  },
+  {
+   "c": "KK13",
+   "en": "Tha Khao Plueak, Mae Chan",
+   "th": "ต.ท่าข้าวเปลือก อ.แม่จัน",
+   "city": 0,
+   "lat": 20.12786,
+   "lon": 100.031
+  },
+  {
+   "c": "KK14",
+   "en": "Nong Pa Ko, Doi Luang",
+   "th": "ต.หนองป่าก่อ อ.ดอยหลวง",
+   "city": 0,
+   "lat": 20.177379,
+   "lon": 100.069326
+  },
+  {
+   "c": "KK15",
+   "en": "Ban Saeo, Chiang Saen",
+   "th": "ต.บ้านแซว อ.เชียงแสน",
+   "city": 0,
+   "lat": 20.2271399,
+   "lon": 100.1291002
+  }
+ ],
+ "rounds": [
+  {
+   "a": "2025-05-13",
+   "b": "2025-05-16",
+   "v": {
+    "KK01": "0.030",
+    "KK02": "0.026",
+    "KK03": "0.018",
+    "KK04": "0.016",
+    "KK05": "0.017",
+    "KK06": "0.016",
+    "KK07": "0.018",
+    "KK08": "0.014",
+    "KK09": "0.014",
+    "KK10": "0.011",
+    "KK11": "0.018",
+    "KK12": "<0.010",
+    "KK13": "<0.010",
+    "KK14": "<0.010",
+    "KK15": "<0.010"
+   },
+   "rest": "none",
+   "src": "Pollution Control Department report",
+   "url": "https://epo01.pcd.go.th/attachment/iu/download.php?WP=qUIcnKt5pQEgZKqCGWOghJstqTgcWat4pQWgAUp4GQEgG2rDqYyc4Uux"
+  },
+  {
+   "a": "2026-04-27",
+   "b": "2026-05-01",
+   "v": {
+    "KK01": "0.011",
+    "KK02": "0.012",
+    "KK05": "0.011"
+   },
+   "rest": "unlisted",
+   "src": "Daily News",
+   "url": "https://www.dailynews.co.th/news/5893647/"
+  },
+  {
+   "a": "2026-05-19",
+   "b": "2026-05-22",
+   "v": {
+    "KK01": "0.012",
+    "KK02": "0.013",
+    "KK05": "0.013",
+    "KK07": "0.011"
+   },
+   "rest": "unlisted",
+   "src": "Thai PBS",
+   "url": "https://www.thaipbs.or.th/news/content/507107"
+  },
+  {
+   "a": "2026-06-15",
+   "b": "2026-06-19",
+   "v": {
+    "KK01": "0.019",
+    "KK02": "0.019",
+    "KK05": "0.015",
+    "KK07": "0.015",
+    "KK09": "0.012",
+    "KK11": "0.012",
+    "KK12": "0.011"
+   },
+   "rest": "unlisted",
+   "src": "Daily News",
+   "url": "https://www.dailynews.co.th/news/6013513/"
+  },
+  {
+   "a": "2026-08-03",
+   "b": "2026-08-07",
+   "v": {
+    "KK01": "0.011",
+    "KK02": "0.011",
+    "KK05": "0.013",
+    "KK07": "0.013",
+    "KK10": "0.013",
+    "KK11": "0.011"
+   },
+   "rest": "unlisted",
+   "src": "Lanner",
+   "url": "https://lannernews.com/21092569-01/"
+  },
+  {
+   "a": "2026-09-26",
+   "b": "2026-09-30",
+   "v": {},
+   "rest": "within",
+   "src": "Bangkok Biz News",
+   "url": "https://www.bangkokbiznews.com/news/news-update/1258508"
+  }
+ ]
+}

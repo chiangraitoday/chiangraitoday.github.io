@@ -2,13 +2,13 @@
  "checked": "2026-12-11",
  "map": "https://ai-care.quickinclass.com",
  "round": {
-  "when_en": "August 2026",
-  "when_th": "สิงหาคม 2569",
-  "lo": "0.011",
-  "hi": "0.013",
-  "n": 6,
+  "when_en": "26 to 30 September 2026",
+  "when_th": "26 ถึง 30 กันยายน 2569",
+  "n": 0,
   "limit": "0.010",
-  "url": "https://lannernews.com/21092569-01/",
-  "date": "2026-08-07"
+  "src_en": "Bangkok Biz News",
+  "src_th": "กรุงเทพธุรกิจ",
+  "url": "https://www.bangkokbiznews.com/news/news-update/1258508",
+  "date": "2026-09-30"
  }
 }
