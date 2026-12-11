@@ -6,3 +6,4 @@ get wx.json "https://api.open-meteo.com/v1/forecast?latitude=19.91&longitude=99.
 get aq.json "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=19.91&longitude=99.83&hourly=pm2_5&past_days=40&forecast_days=5&timezone=Asia%2FBangkok" || python3 reuse.py aq
 for S in VIIRS_NOAA20_NRT VIIRS_NOAA21_NRT; do get f_$S.csv "https://firms.modaps.eosdis.nasa.gov/api/area/csv/$K/$S/97.5,18.5,102,21.5/2" || echo "$S failed"; done
 python3 hills_fetch.py
+python3 nb_fetch.py

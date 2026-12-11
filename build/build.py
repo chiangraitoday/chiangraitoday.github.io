@@ -143,6 +143,9 @@ if hills:
     for sp in hills['spots']:
         sp['x'], sp['y'] = px(sp['lon'], sp['lat'])
         sp['fires'] = sum(1 for la, lo, _, _ in seen.values() if math.hypot((la - sp['lat']) * 111.2, (lo - sp['lon']) * 111.2 * math.cos(math.radians(sp['lat']))) <= 20)
+# Air by neighbourhood (nb.json from GISTDA): area estimates, plus the district outlines for the province map.
+nb = json.load(open('nb.json', encoding='utf-8')) if os.path.exists('nb.json') else None
+if nb and os.path.exists('nbmap.json'): nb['map'] = json.load(open('nbmap.json'))
 ftowns = [towns[i][:2] for i, _ in sorted(used.items(), key=lambda kv: kv[1])]
 cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
 mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
@@ -154,7 +157,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
-     "year": year, "hills": hills, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+     "year": year, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
 print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')
