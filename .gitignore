@@ -6,6 +6,7 @@ build/wx.json
 build/aq.json
 build/st.json
 build/obs.json
+build/wl.json
 build/f_*.csv
 build/index.html
 build/live.html

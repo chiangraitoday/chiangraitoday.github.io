@@ -70,6 +70,20 @@ def tally(rows):
 score = {"live": tally(live), "back": tally(bt), "since": log[0]['d'] if log else None,
          "season": json.load(open('season_test.json')) if os.path.exists('season_test.json') else None}
 
+# River levels (wl.json, from ThaiWater). The change per hour comes from the reading the last published page carried.
+wl = json.load(open('wl.json', encoding='utf-8')) if os.path.exists('wl.json') else None
+if wl:
+    prev = {}
+    try:
+        s0 = open('live.html', encoding='utf-8').read()
+        prev = {x['id']: x for x in ((json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0].get('wl') or {}).get('st') or [])}
+    except Exception: pass
+    for x in wl['st']:
+        p = prev.get(x['id'])
+        if p and p.get('at'):
+            dh = (datetime.datetime.fromisoformat(x['at']) - datetime.datetime.fromisoformat(p['at'])).total_seconds() / 3600
+            if 0.5 <= dh <= 6: x['ch'] = round((x['msl'] - p['msl']) / dh, 3)       # metres an hour; missing when there is nothing to compare
+
 W, H = 705, 500
 px = lambda lon, lat: (round((lon - 97.5) / 4.5 * W), round((21.5 - lat) / 3 * H))
 geo = {k: shape(v) for k, v in json.load(open('geo.json')).items()}
@@ -110,7 +124,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
-     "river": (json.load(open('river.json')) if os.path.exists('river.json') else None),
+     "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "wl": wl,
      "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))

@@ -8,7 +8,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 
 ## How it works
 
-- A scheduled job runs four times a day (`.github/workflows/refresh.yml`).
+- A scheduled job runs every hour (`.github/workflows/refresh.yml`).
 - It fetches the data, builds one static page and publishes it with GitHub Pages.
 - `build/` holds the scripts and the page template. `data/log.json` is the daily forecast record used for the accuracy score.
 
@@ -17,7 +17,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - Station readings: Air4Thai, Pollution Control Department of Thailand.
 - Weather and air forecast: Open-Meteo, using the Copernicus Atmosphere Monitoring Service (CAMS).
 - Fires: NASA FIRMS (VIIRS).
-- Place names near fires: GeoNames (CC BY 4.0), `build/towns.json`.
+- River levels: ThaiWater, Hydro-Informatics Institute.
 - Kok River: Pollution Control Department test rounds. Updated by hand.
 
 ## Forecast method
@@ -30,5 +30,5 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 ## Running it yourself
 
 - You need a free NASA FIRMS map key. Put it in `build/firms.key` (ignored by git) or set `FIRMS_KEY`.
-- `cd build && python3 st_fetch.py && python3 obs_fetch.py && bash fetch.sh && python3 build.py && python3 site.py`
+- `cd build && python3 st_fetch.py && python3 obs_fetch.py && python3 wl_fetch.py && bash fetch.sh && python3 build.py && python3 site.py`
 - The page is written to `_site/index.html`.
