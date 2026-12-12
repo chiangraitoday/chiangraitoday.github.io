@@ -87,10 +87,11 @@ if wl:
 W, H = 705, 500
 px = lambda lon, lat: (round((lon - 97.5) / 4.5 * W), round((21.5 - lat) / 3 * H))
 geo = {k: shape(v) for k, v in json.load(open('geo.json')).items()}
-seen = {}
+seen = {}; newest_fire = None        # newest detection of any confidence in the two-day download, for the page's how-fresh list
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
         t = datetime.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc)
+        if newest_fire is None or t > newest_fire: newest_fire = t
         if (now - t).total_seconds() > 86400 or r.get('confidence') == 'l': continue
         lat, lon = float(r['latitude']), float(r['longitude'])
         key = (round(lat / 0.01), round(lon / 0.01))            # about 1 km cells: one fire seen twice counts once
@@ -183,6 +184,8 @@ health = {"gen": D['gen'], "src": {
     "air by neighbourhood": {"at": _utc(nb and nb.get('at')), "limit": 240},
     "hill spots": {"at": _utc(hills and hills.get('at')), "limit": 480}}}
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
+D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'))}   # the page's own "how fresh" list
+D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
 print('health:', ', '.join(k + (' MISSING' if not v['at'] else '') for k, v in health['src'].items()))

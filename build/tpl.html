@@ -124,7 +124,7 @@ summary{cursor:pointer;font-weight:600;padding:13px 0;min-height:44px}
 details ul{margin:0 0 14px;padding-left:20px;font-size:14px;color:var(--ink2)}details li{margin:5px 0}
 .scale{list-style:none;padding:0!important}.scale li{display:flex;gap:8px;align-items:center}
 a{color:var(--accent)}
-.foot{font-size:13px;color:var(--ink3)}.foot.free{margin-top:-18px;color:var(--ink2)}.foot.what{margin-top:-6px;font-size:12.5px;line-height:1.55}.foot.free a{color:var(--accent);font-weight:600}.who{margin:0 0 6px;font-weight:600;font-size:14px}
+.foot{font-size:13px;color:var(--ink3)}.foot.free{margin-top:-18px;color:var(--ink2)}#fresh{list-style:none;padding-left:0}#fresh li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;padding:7px 0;border-top:1px solid var(--soft);font-size:14px}#fresh li:first-child{border-top:0}#fresh span{color:var(--ink2);font-variant-numeric:tabular-nums}#fresh .late{color:var(--warn)}.frn{font-size:13px;color:var(--ink3)}.foot.what{margin-top:-6px;font-size:12.5px;line-height:1.55}.foot.free a{color:var(--accent);font-weight:600}.who{margin:0 0 6px;font-weight:600;font-size:14px}
 @media (prefers-reduced-motion:no-preference){.disc,.c{transition:background-color .2s}}
 @media (max-width:350px){.jump{gap:4px}.jump a{font-size:12px;padding:8px 1px;letter-spacing:-.01em}.jump .jd{width:6px;height:6px;margin-right:3px}}
 </style>
@@ -156,6 +156,7 @@ a{color:var(--accent)}
   <section id="uvSec" hidden><h2 id="hUv"></h2><p class="sub" id="sUv"></p><div class="panel"><div class="uvb" id="uvb"></div><div class="windline" id="uvline"></div><p class="cap" id="capUv"></p></div></section>
   <section class="sun" id="sun"></section>
   <details><summary id="hScale"></summary><ul class="scale" id="scale"></ul><ul id="scaleNote"></ul></details>
+  <details id="frSec" hidden><summary id="hFresh"></summary><ul id="fresh"></ul><ul class="frn" id="freshNote"></ul></details>
   <details><summary id="hAbout"></summary><ul id="about"></ul></details>
   <p class="foot" id="foot"></p>
   <p class="foot free" id="foot2"></p>
@@ -209,6 +210,8 @@ en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:
  hHill:"Hill spots at dawn",sHill:"Dawn weather at five places people hike and watch the sunrise. Bring a layer: it is cooler up there than in town.",
  hlLead:(d,r)=>`${d} · sunrise ${r}`,hlM:"m",hlDawn:"at dawn",hlK:["rain chance","cloud","wind","day's high","fires within 20 km"],hlKm:"km/h",hlRoad:'Road conditions: call the Highways hotline <a href="tel:1586">1586</a> (24 hours) or the Highway Police <a href="tel:1193">1193</a>.',hlPm:"PM2.5",hlF0:"none nearby",hlF:n=>`${n} within 20 km`,hlFt0:"No fires seen within 20 km",hlFt:n=>`${n} ${n===1?"fire":"fires"} within 20 km`,fHs:"Triangles: hill spots.",
  capHill:"Weather and smoke: Open-Meteo. The smoke figure is the CAMS model, with no station up there to correct it. Fires: NASA FIRMS, last 24 hours. Trails can close in fire season and heavy rain, so check park notices before you go.",
+ hFresh:"How fresh each part is",frN:{st:"City station",obs:"City station, hour by hour",fc:"Weather and air forecast",wl:"River levels",nb:"Air by neighbourhood",hills:"Hill spots"},frAgo:(h,m)=>h?`${h} h ${m} min ago`:`${m} min ago`,frNone:"not available right now",frLate:"older than usual",frFire:"Fires",frFireAt:(c,n)=>`checked ${c} · newest fire seen ${n}`,frFireNone:c=>`checked ${c} · no fires seen in the last two days`,frKok:"Kok River water",frKokAt:w=>`tests of ${w}`,
+ frNote:["Each time is when that source last reported, in Chiang Rai time.","Fires: satellites pass a few times a day. Checked is when this page last asked NASA. With nothing burning, there is nothing newer to show.","Kok River water: updated by hand when a new test round is published. A newer round is looked for every week."],
  addHome:"Keep this page one tap away. On iPhone: tap Share, then Add to Home Screen. On Android: open the browser menu, then Add to Home screen.",
  hRace:"This smoke season against past ones",sRace:"One row per season, one sliver per day, from 1 January to 15 May. The colour is the city station's daily PM2.5.",
  hRaceOff:"Last smoke season against the ones before",
@@ -290,6 +293,8 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  hHill:"ยอดดอยยามเช้า",sHill:"สภาพอากาศยามเช้าของ 5 จุดเดินป่าและชมพระอาทิตย์ขึ้น บนดอยอากาศเย็นกว่าในเมือง ควรเตรียมเสื้อกันหนาว",
  hlLead:(d,r)=>`${d} · พระอาทิตย์ขึ้น ${r} น.`,hlM:"ม.",hlDawn:"ยามเช้า",hlK:["โอกาสฝน","เมฆ","ลม","อุณหภูมิสูงสุด","จุดความร้อนในรัศมี 20 กม."],hlKm:"กม./ชม.",hlRoad:'สอบถามสภาพเส้นทาง: สายด่วนกรมทางหลวง <a href="tel:1586">1586</a> (24 ชั่วโมง) หรือตำรวจทางหลวง <a href="tel:1193">1193</a>',hlPm:"PM2.5",hlF0:"ไม่พบใกล้เคียง",hlF:n=>`${n} จุดในรัศมี 20 กม.`,hlFt0:"ไม่พบจุดความร้อนในรัศมี 20 กม.",hlFt:n=>`พบจุดความร้อน ${n} จุดในรัศมี 20 กม.`,fHs:"สามเหลี่ยม: ยอดดอย",
  capHill:"อากาศและฝุ่นควัน: Open-Meteo ค่าฝุ่นเป็นค่าจากแบบจำลอง CAMS ไม่มีสถานีบนดอยมาปรับแก้ จุดความร้อน: NASA FIRMS ย้อนหลัง 24 ชั่วโมง เส้นทางอาจปิดในฤดูไฟป่าและช่วงฝนตกหนัก โปรดตรวจสอบประกาศของอุทยานก่อนเดินทาง",
+ hFresh:"ข้อมูลแต่ละส่วนใหม่แค่ไหน",frN:{st:"สถานีในตัวเมือง",obs:"สถานีในตัวเมือง รายชั่วโมง",fc:"พยากรณ์อากาศและฝุ่น",wl:"ระดับน้ำในแม่น้ำ",nb:"อากาศรายพื้นที่",hills:"ยอดดอย"},frAgo:(h,m)=>h?`${h} ชม. ${m} นาทีที่แล้ว`:`${m} นาทีที่แล้ว`,frNone:"ยังไม่มีข้อมูลในขณะนี้",frLate:"เก่ากว่าปกติ",frFire:"จุดความร้อน",frFireAt:(c,n)=>`ตรวจล่าสุด ${c} · พบจุดความร้อนล่าสุด ${n}`,frFireNone:c=>`ตรวจล่าสุด ${c} · ไม่พบจุดความร้อนในสองวันที่ผ่านมา`,frKok:"น้ำแม่น้ำกก",frKokAt:w=>`ผลตรวจช่วง ${w}`,
+ frNote:["เวลาที่แสดงคือเวลาที่แต่ละแหล่งรายงานล่าสุด ตามเวลาเชียงราย","จุดความร้อน: ดาวเทียมผ่านวันละไม่กี่ครั้ง ตรวจล่าสุดคือเวลาที่หน้านี้ถามข้อมูลจาก NASA ครั้งล่าสุด ถ้าไม่มีไฟไหม้ ก็จะไม่มีข้อมูลใหม่กว่านี้","น้ำแม่น้ำกก: อัปเดตด้วยมือเมื่อมีผลตรวจรอบใหม่ และมีการตรวจหาผลรอบใหม่ทุกสัปดาห์"],
  addHome:"เก็บหน้านี้ไว้บนหน้าจอหลักของมือถือ บน iPhone: แตะปุ่มแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” บน Android: เปิดเมนูของเบราว์เซอร์ แล้วเลือก “เพิ่มลงในหน้าจอหลัก”",
  hRace:"ฤดูหมอกควันปีนี้ เทียบกับปีก่อน ๆ",sRace:"หนึ่งแถวคือหนึ่งฤดู หนึ่งแถบเล็กคือหนึ่งวัน ตั้งแต่ 1 มกราคม ถึง 15 พฤษภาคม สีแสดงค่าเฉลี่ย PM2.5 รายวันของสถานีในตัวเมือง",
  hRaceOff:"ฤดูหมอกควันที่ผ่านมา เทียบกับปีก่อน ๆ",
@@ -644,6 +649,13 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   $("hScale").textContent=T.hScale;const rg=["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"];
   $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}</li>`).join("");
   $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
+  {const F=D.fresh,fs=$("frSec");fs.hidden=!F;if(F){const loc=lang==="th"?"th-TH":"en-GB",nowMs=Date.now(),dayOf=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
+    $("hFresh").textContent=T.hFresh;$("freshNote").innerHTML=T.frNote.map(x=>`<li>${x}</li>`).join("");
+    $("fresh").innerHTML=Object.keys(T.frN).filter(k=>k in F).map(k=>{const at=F[k][0],lim=F[k][1];if(!at)return `<li><b>${T.frN[k]}</b><span class="late">${T.frNone}</span></li>`;
+      const ms=Date.parse(at),m=Math.max(0,Math.round((nowMs-ms)/6e4)),late=m>lim,ck=new Date(ms).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Bangkok"}),dy=dayOf(ms)===dayOf(nowMs)?"":new Date(ms).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"Asia/Bangkok"})+" ";
+      return `<li><b>${T.frN[k]}</b><span${late?' class="late"':""}>${dy}${ck} · ${T.frAgo(Math.floor(m/60),m%60)}${late?" · "+T.frLate:""}</span></li>`}).join("")
+     +(F.fire?(()=>{const tm=ms=>(dayOf(ms)===dayOf(nowMs)?"":new Date(ms).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"Asia/Bangkok"})+" ")+new Date(ms).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Bangkok"}),c=tm(Date.parse(D.gen));return `<li><b>${T.frFire}</b><span>${F.fire[0]?T.frFireAt(c,tm(Date.parse(F.fire[0]))):T.frFireNone(c)}</span></li>`})():"")
+     +(D.river&&D.river.round?`<li><b>${T.frKok}</b><span>${T.frKokAt(lang==="th"?D.river.round.when_th:D.river.round.when_en)}</span></li>`:"")}}
   $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.who.concat(T.about,D.year?T.yAbout:[],(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?[]:[T.addHome],GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[]).map(x=>`<li>${x}</li>`).join("");
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
   $("foot2").innerHTML=T.free+(FB?` <a href="${FB}" target="_blank" rel="noopener" id="fbLink">${T.fb}</a>`:"");
