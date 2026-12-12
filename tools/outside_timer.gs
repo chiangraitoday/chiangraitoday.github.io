@@ -5,6 +5,9 @@
  * Every 10 minutes Google runs tick(). It reads the live page's age. If the page is 50 minutes old
  * or more, it asks GitHub to rebuild it. If the page stays old anyway, it emails you.
  *
+ * It also reads the page's health file (health.json), which lists each data source and the time of its newest data.
+ * If a source is missing from the page, or its data is older than its limit, for an hour, it emails you once.
+ *
  * It needs one secret: a GitHub token that may only start workflows in the site's repo.
  * The token lives in Project Settings, Script Properties, under the name GITHUB_TOKEN. Never in this code.
  *
@@ -19,6 +22,8 @@ const BLIND_RETRY_MIN = 60;    // and this long when the page's age cannot be re
 const ALARM_MIN = 180;         // email the owner when the page is this old...
 const TRYING_MIN = 60;         // ...and this script has already been asking for rebuilds for this long
 const ALARM_EVERY_MIN = 360;   // at most one email in this many minutes
+const SOURCE_GRACE_MIN = 60;   // a data source must be missing or too old for this long before an email
+const SOURCE_CHECK_MAX_AGE = 120;  // only judge the sources while the page itself is being rebuilt; an old page has its own alarm
 
 function tick() {
   const props = PropertiesService.getScriptProperties();
@@ -48,8 +53,50 @@ function tick() {
   }
   console.log(note + (problem ? ' PROBLEM: ' + problem : ''));
   if (problem) alarm_(props, now, problem);
+  if (age !== null && age < SOURCE_CHECK_MAX_AGE) {
+    const quiet = quietSources_(props, now);
+    if (quiet) {
+      console.log('SOURCES: ' + quiet.replace(/\n/g, '; '));
+      mail_(props, now, 'LAST_SOURCE_ALARM', 'Chiang Rai Today: a data source has gone quiet',
+        'The page is refreshing, but these cards are missing or showing old data:\n\n' + quiet + '\n\nSite: ' + SITE + '\nDetails: ' + SITE + 'health.json');
+    }
+  }
   return note;
 }
+
+/**
+ * Reads health.json and remembers since when each source has been missing or too old.
+ * Returns one line per source that has been so for SOURCE_GRACE_MIN or longer, or '' when all is well or the file cannot be read.
+ */
+function quietSources_(props, now) {
+  let h;
+  try {
+    const r = UrlFetchApp.fetch(SITE + 'health.json?t=' + now, { muteHttpExceptions: true, followRedirects: true });
+    if (r.getResponseCode() !== 200) return '';
+    h = JSON.parse(r.getContentText());
+  } catch (e) {
+    return '';
+  }
+  const src = (h && h.src) || {};
+  let since = {};
+  try { since = JSON.parse(props.getProperty('SOURCES_QUIET') || '{}'); } catch (e) { since = {}; }
+  const lines = [];
+  Object.keys(src).forEach(function (name) {
+    const s = src[name];
+    const age = s.at ? (now - Date.parse(s.at)) / 60000 : NaN;
+    const missing = isNaN(age);
+    if (!missing && age <= Number(s.limit)) { delete since[name]; return; }
+    if (!since[name]) since[name] = now;
+    if ((now - since[name]) / 60000 >= SOURCE_GRACE_MIN) {
+      lines.push(name + (missing ? ': no data on the page' : ': newest data is ' + hours_(age) + ' hours old (limit ' + hours_(Number(s.limit)) + ')'));
+    }
+  });
+  Object.keys(since).forEach(function (name) { if (!src[name]) delete since[name]; });
+  props.setProperty('SOURCES_QUIET', JSON.stringify(since));
+  return lines.join('\n');
+}
+
+function hours_(minutes) { return Math.round(minutes / 6) / 10; }
 
 /** Minutes since the live page was built, or null. */
 function pageAgeMinutes_(now) {
@@ -84,11 +131,16 @@ function dispatch_(token) {
 
 /** Emails the owner of this script, at most once every ALARM_EVERY_MIN minutes. */
 function alarm_(props, now, problem) {
-  const sinceAlarm = (now - Number(props.getProperty('LAST_ALARM') || 0)) / 60000;
-  if (sinceAlarm < ALARM_EVERY_MIN) return false;
-  props.setProperty('LAST_ALARM', String(now));
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), 'Chiang Rai Today: the page is not refreshing',
-    problem + '\n\nSite: ' + SITE + '\nRuns: https://github.com/' + REPO + '/actions\n\nSent by the outside timer in Google Apps Script. At most one email every ' + (ALARM_EVERY_MIN / 60) + ' hours.');
+  return mail_(props, now, 'LAST_ALARM', 'Chiang Rai Today: the page is not refreshing', problem + '\n\nSite: ' + SITE + '\nRuns: https://github.com/' + REPO + '/actions');
+}
+
+/** Sends one email, unless one with the same key went out in the last ALARM_EVERY_MIN minutes. */
+function mail_(props, now, key, subject, body) {
+  const sinceLast = (now - Number(props.getProperty(key) || 0)) / 60000;
+  if (sinceLast < ALARM_EVERY_MIN) return false;
+  props.setProperty(key, String(now));
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject,
+    body + '\n\nSent by the outside timer in Google Apps Script. At most one email of this kind every ' + (ALARM_EVERY_MIN / 60) + ' hours.');
   return true;
 }
 

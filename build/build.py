@@ -168,6 +168,22 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
      "year": year, "race": race, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+# Health file, read by the outside timer. One entry per source: "at" is the time of its newest data (UTC), "limit" is how old
+# that may get, in minutes, before the timer emails the owner. A source with no data at all has "at": null.
+def _utc(t):          # times on the page are Chiang Rai clock time unless they carry a zone
+    if not t: return None
+    x = datetime.datetime.fromisoformat(t)
+    if x.tzinfo is None: x = x.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=7)))
+    return x.astimezone(datetime.timezone.utc).isoformat(timespec='minutes')
+health = {"gen": D['gen'], "src": {
+    "city station": {"at": _utc(D['st'] and D['st'].get('time')), "limit": 180},
+    "station hourly record": {"at": _utc(T), "limit": 300},
+    "weather and air forecast": {"at": _utc(fcAt) if fcAt else D['gen'], "limit": 720},
+    "river levels": {"at": _utc(max((x.get('at') for x in (wl or {}).get('st', []) if x.get('at')), default=None)), "limit": 360},
+    "air by neighbourhood": {"at": _utc(nb and nb.get('at')), "limit": 240},
+    "hill spots": {"at": _utc(hills and hills.get('at')), "limit": 480}}}
+json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
+print('health:', ', '.join(k + (' MISSING' if not v['at'] else '') for k, v in health['src'].items()))
 print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')
