@@ -118,6 +118,8 @@ for lat, lon, frp, t in seen.values():
 # One-year view. year.json is a fixed starting record. After that the record travels inside the page, like the forecast log:
 # each build reads the last published page, adds finished days, and keeps the latest 365. Fire days are UTC days.
 yr = json.load(open('year.json')) if os.path.exists('year.json') else {}
+# Rain travels the same way. Each build notes today's rain so far (rnp). The first build of the next day files it as that day's total.
+rn = {}; rnp = None
 try:
     s0 = open('live.html', encoding='utf-8').read(); py = json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0].get('year')
     if py:
@@ -125,9 +127,14 @@ try:
         for i, (p, f) in enumerate(zip(py['pm'], py['fi'])):
             k = (d0 + datetime.timedelta(days=i)).isoformat(); old = yr.get(k, [None, None])
             yr[k] = [p if p is not None else old[0], f if f is not None else old[1]]
+        for i, v in enumerate(py.get('rn') or []):
+            if v is not None: rn[(d0 + datetime.timedelta(days=i)).isoformat()] = v
+        rnp = py.get('rnp')
+        if rnp and rnp[0] < today: rn[rnp[0]] = rnp[1]; rnp = None
 except Exception: pass
 for k, v in Od.items():
     if k < today: yr[k] = [round(v, 1), yr.get(k, [None, None])[1]]
+if today in d['time'] and d.get('precipitation_sum') and d['precipitation_sum'][d['time'].index(today)] is not None: rnp = [today, d['precipitation_sum'][d['time'].index(today)]]
 uy = (now.date() - datetime.timedelta(days=1)).isoformat(); cells = set()
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
@@ -136,7 +143,10 @@ if cells or uy not in yr or yr[uy][1] is None: yr[uy] = [yr.get(uy, [None, None]
 year = None
 if yr:
     last = datetime.date.fromisoformat(max(yr)); ks = [(last - datetime.timedelta(days=364 - i)).isoformat() for i in range(365)]
-    year = {"d0": ks[0], "pm": [yr.get(k, [None, None])[0] for k in ks], "fi": [yr.get(k, [None, None])[1] for k in ks]}
+    year = {"d0": ks[0], "pm": [yr.get(k, [None, None])[0] for k in ks], "fi": [yr.get(k, [None, None])[1] for k in ks], "rn": [rn.get(k) for k in ks], "rnp": rnp}
+# Season card: past smoke seasons, kept in seasons.json (season_make.py adds each finished one). This season is read from the one-year record above.
+ss = json.load(open('seasons.json')) if os.path.exists('seasons.json') else {}
+sy = int(today[:4]); race = {"y": sy, "past": {k: v for k, v in ss.items() if int(k) < sy}} if str(sy - 1) in ss else None
 # Hill spots (hills.json): where each sits on the fire map, and how many fires were seen within 20 km in the last 24 hours.
 hills = json.load(open('hills.json', encoding='utf-8')) if os.path.exists('hills.json') else None
 if hills:
@@ -157,7 +167,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
-     "year": year, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+     "year": year, "race": race, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
 print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')
