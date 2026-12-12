@@ -44,7 +44,8 @@ doc = f'''<!doctype html>
 '''
 os.makedirs('../_site', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
-open('../_site/robots.txt', 'w').write('User-agent: *\n' + ('Allow: /\n' if cfg.get('index') else 'Disallow: /\n'))
+open('../_site/robots.txt', 'w').write('User-agent: *\n' + (f"Allow: /\nSitemap: {cfg['url']}sitemap.xml\n" if cfg.get('index') else 'Disallow: /\n'))
+if cfg.get('index'): open('../_site/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{cfg["url"]}</loc><changefreq>hourly</changefreq></url></urlset>\n')
 open('../_site/.nojekyll', 'w').write('')
 if home:
     for n in (180, 192, 512): open(f'../_site/icon-{n}.png', 'wb').write(open(f'../assets/icon-{n}.png', 'rb').read())
