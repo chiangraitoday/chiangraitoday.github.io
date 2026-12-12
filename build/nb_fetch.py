@@ -1,9 +1,9 @@
 """PM2.5 estimates by area from GISTDA's Check Foon service. Writes nb.json.
-Two calls an hour, no key: the 16 subdistricts of Mueang Chiang Rai, and the 18 districts of the province.
-These are estimates (satellite data blended with ground stations), not sensors. The page shows the 24-hour average.
+Two calls an hour, no key: the 16 subdistricts of Mueang Chiang Rai, and the 18 districts of the province. Then one call per area for its hourly history.
+These are estimates (satellite data blended with ground stations), not sensors. The page shows the 6-hour average, or the 24-hour one if any history call fails.
 GISTDA stamps its times with a Z but they are Bangkok time. English names are set here so they match the rest of the page.
 If a call fails, the last published page's copy is reused while it is under three hours old. Otherwise the card is left out."""
-import json, os, time, urllib.request, datetime
+import json, os, time, urllib.request, datetime, concurrent.futures
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 TB = {570101: "Wiang", 570102: "Rop Wiang", 570103: "Ban Du", 570104: "Nang Lae", 570105: "Mae Khao Tom", 570106: "Mae Yao", 570107: "San Sai", 570111: "Mae Kon",
       570112: "Huai Chomphu", 570113: "Huai Sak", 570114: "Rim Kok", 570115: "Doi Lan", 570116: "Pa O Don Chai", 570118: "Tha Sai", 570120: "Doi Hang", 570121: "Tha Sut"}
@@ -17,6 +17,14 @@ def get(u):
         except Exception: pass
         time.sleep(3)
     raise ValueError('no answer')
+def get6(u):
+    for i in range(2):
+        try:
+            j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "chiangraitoday.org community page"}), timeout=30))
+            if j.get('status') == 200 and j.get('graphHistory24hrs'): return j['graphHistory24hrs']
+        except Exception: pass
+        time.sleep(2)
+    raise ValueError('no history')
 def rows(data, key, names):
     out = []
     for r in data:
@@ -28,7 +36,19 @@ def rows(data, key, names):
 try:
     t = get("https://pm25.gistda.or.th/rest/getPm25byTambon?ap_idn=5701"); a = get("https://pm25.gistda.or.th/rest/getPm25byAmphoe?pv_idn=57")
     at = t[0]['dt'][:16]; datetime.datetime.fromisoformat(at)
-    json.dump({"at": at, "tb": rows(t, 'tb', TB), "am": rows(a, 'ap', AM)}, open('nb.json', 'w'), ensure_ascii=False); print('nb fetched for', at)
+    tb, am = rows(t, 'tb', TB), rows(a, 'ap', AM)
+    # The 6-hour average, from each area's own hourly history: 34 more small calls. If any one fails, every area keeps the 24-hour average, so the card never mixes the two.
+    def six(r, path):
+        try:
+            h = get6("https://pm25.gistda.or.th/rest/" + path + str(r['id']))
+            v = [x[0] for x in h if x and x[0] is not None and 0 <= x[0] < 1000 and x[1][:16] <= at][-6:]
+            return round(sum(v) / len(v), 1) if len(v) >= 4 else None
+        except Exception: return None
+    with concurrent.futures.ThreadPoolExecutor(4) as ex:
+        s6 = list(ex.map(lambda r: six(r, 'getPM25byTambon24hrs?tb_idn='), tb)) + list(ex.map(lambda r: six(r, 'getPM25byAmphoe24hrs?ap_idn='), am))
+    if all(v is not None for v in s6):
+        for r, v in zip(tb + am, s6): r['a6'] = v
+    json.dump({"at": at, "tb": tb, "am": am}, open('nb.json', 'w'), ensure_ascii=False); print('nb fetched for', at, '| 6-hour averages:', 'yes' if all(v is not None for v in s6) else 'no, kept 24-hour')
 except Exception as e:
     old = None
     try:
