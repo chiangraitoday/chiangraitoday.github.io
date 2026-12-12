@@ -12,6 +12,9 @@ gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src
 fb = str(cfg.get('feedback') or '')
 fb = f'<meta name="crt-feedback" content="{fb}">' if re.fullmatch(r'https://[A-Za-z0-9./?=&_%-]+', fb) else ''          # feedback form link, off when empty
 img = cfg['url'] + 'share.png' if os.path.exists('../assets/share.png') else ''
+# Home screen: icons and a manifest, so the page can be added to a phone's home screen and open like an app. No offline copy: old air data is worse than none.
+home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
+app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F3F6F5"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
 og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
 doc = f'''<!doctype html>
 <html lang="th">
@@ -28,6 +31,7 @@ doc = f'''<!doctype html>
 {og}
 {fb}
 <link rel="icon" href="{icon}">
+{app}
 {gc}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
@@ -42,5 +46,9 @@ os.makedirs('../_site', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
 open('../_site/robots.txt', 'w').write('User-agent: *\n' + ('Allow: /\n' if cfg.get('index') else 'Disallow: /\n'))
 open('../_site/.nojekyll', 'w').write('')
+if home:
+    for n in (180, 192, 512): open(f'../_site/icon-{n}.png', 'wb').write(open(f'../assets/icon-{n}.png', 'rb').read())
+    json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#F3F6F5", "theme_color": "#F3F6F5",
+               "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
-print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no')
+print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no', '| home screen:', 'yes' if home else 'no')
