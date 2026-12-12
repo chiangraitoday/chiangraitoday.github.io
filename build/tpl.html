@@ -323,6 +323,7 @@ function gc(n){if(!GC||gcSeen[n])return;gcSeen[n]=1;gcQ.push(n);gcFlush()}
 function gcFlush(){try{const g=window.goatcounter;if(!g||!g.count)return;while(gcQ.length){const n=gcQ.shift();g.count({path:n,title:n,event:true})}}catch(e){}}
 let lang="en",sel=null,fsel=null,fpos=null,csel=null,cpos=null,wlOpened=0,kgR=null,kgP=null,kgScr=0,kpos=null;
 try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
+const hashLang=()=>{const h=location.hash.slice(1).toLowerCase();return h==="th"||h==="en"?h:null};if(hashLang())lang=hashLang();   // chiangraitoday.org/#th or /#en opens in that language, whatever the device is set to
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
 const toF=c=>Math.round(c*9/5+32),dual=c=>lang==="en"?`${Math.round(c)}°C (${toF(c)}°F)`:`${Math.round(c)}°C`;
 const sw=l=>`<span class="sw" style="background:var(--b${l})"></span>`;
@@ -574,7 +575,8 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     {const i=D.day.time.indexOf(today),u=i>=0&&D.day.uv?D.day.uv[i]:null;if(u!=null){const c=u<3?0:u<6?1:u<8?2:u<11?3:4;sig.uvSec=[["--b1","--b2","--b3","--b4","--uvx"][c],T.uvL[c]]}}
     j.innerHTML=ks.map(k=>{const s=sig[k],lb=sm&&T.jumpS[k]||T.jump[k];return `<a href="#${k}"${s?` title="${T.jump[k]}: ${s[1]}" aria-label="${T.jump[k]}: ${s[1]}"`:""}>${s?`<i class="jd" style="background:var(${s[0]})"></i>`:""}${lb}</a>`}).join("")}}
 }
-function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}render()}
+function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}if(hashLang()&&hashLang()!==l){try{history.replaceState(null,"","#"+l)}catch(e){}}render()}
+addEventListener("hashchange",()=>{const h=hashLang();if(h&&h!==lang){lang=h;render()}});
 $("btnTh").addEventListener("click",()=>{setLang("th");gc("switch-to-thai")});$("btnEn").addEventListener("click",()=>{setLang("en");gc("switch-to-english")});
 $("strip").addEventListener("pointerdown",scrub);
 $("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)scrub(e)});
