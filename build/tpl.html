@@ -601,8 +601,8 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
      $("rcNotes").innerHTML=(done?T.rcNotes.slice(1):T.rcNotes).concat(rainOk?[T.rcRain]:[],miss?[T.rcMiss(miss)]:[]).map(x=>`<li>${x}</li>`).join("");
      const sv=$("rchart").firstChild,rd=$("rcread");rd.textContent=T.yTap;
      const at=e=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/cw))),c=$("rccur"),x=L+(i+.5)*cw;c.setAttribute("x1",x);c.setAttribute("x2",x);c.setAttribute("visibility","visible");
-      rd.innerHTML=T.rcRead(fd(i),i<k?(cp[i]==null?T.yNo:Math.round(cp[i])):T.rcNot,rnd(typ[i]),rnd(lo[i]),rnd(hi[i]));gc("tap-season-chart")};
-     sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
+      rd.innerHTML=T.rcRead(fd(i),i<k?(cp[i]==null?T.yNo:Math.round(cp[i])):T.rcNot,rnd(typ[i]),rnd(lo[i]),rnd(hi[i]));};
+     sv.addEventListener("pointerup",()=>gc("tap-season-chart"));sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
    sec.hidden=!ok}
   {const Y=D.year;$("yearSec").hidden=!Y;if(Y){const n=Y.pm.length,W=705,H=410,L=4,R=W-4,pt=14,pb=222,ft=256,fb=402,bw=(R-L)/n,th=lang==="th",loc=th?"th-TH":"en-GB",ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13;
     const dt=i=>{const d=new Date(Y.d0+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d},fd=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),nf=v=>v.toLocaleString(th?"th-TH":"en-US");
@@ -619,8 +619,8 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     $("yLead").textContent=have.length?T.yLead(have.filter(i=>Y.pm[i]>37.5).length,have.length,short(wi),Math.round(Y.pm[wi]),short(fi),nf(Y.fi[fi]||0)):"";
     const sv=$("ychart").firstChild,rd=$("yread");rd.textContent=T.yTap;
     const at=e=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/bw))),c=$("ycur"),x=L+(i+.5)*bw;c.setAttribute("x1",x);c.setAttribute("x2",x);c.setAttribute("visibility","visible");
-      const p=Y.pm[i];rd.innerHTML=`<b>${fd(i)}</b> · PM2.5 ${p==null?T.yNo:Math.round(p)+" ("+T.band[lvl(p)]+")"} · ${T.yFires(nf(Y.fi[i]||0))}`;gc("tap-year-chart")};
-    sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
+      const p=Y.pm[i];rd.innerHTML=`<b>${fd(i)}</b> · PM2.5 ${p==null?T.yNo:Math.round(p)+" ("+T.band[lvl(p)]+")"} · ${T.yFires(nf(Y.fi[i]||0))}`};
+    sv.addEventListener("pointerup",()=>gc("tap-year-chart"));sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
   {const HL=D.hills;$("hillSec").hidden=!HL;if(HL){$("hHill").textContent=T.hHill;$("sHill").textContent=T.sHill;$("capHill").innerHTML=T.hlRoad+" "+T.capHill;
     const rs=HL.spots.map(s=>s.rise).sort();$("hlLead").innerHTML=ic("rise")+T.hlLead(wd(HL.day,{weekday:"long",day:"numeric",month:"long"}),rs[Math.floor(rs.length/2)]);
     $("hlKey").innerHTML=["rain","cloud","wind","hi","fire"].map((k,i)=>`<span>${ic(k)}${T.hlK[i]}</span>`).join("");
@@ -632,7 +632,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   const sc=D.score||{},bkt=sc.back,lv=sc.live,pc=(a,b)=>b?Math.round(a/b*100):0,fd=x=>wd(x,{day:"numeric",month:"short"});
   $("hScore").textContent=T.hScore;$("sScore").textContent=bkt?T.sScore(bkt.n):"";
   $("score").innerHTML=(bkt?`<div class="sc2"><div><div class="k">${T.scOurs}</div><div class="v">${pc(bkt.hit,bkt.n)}<small>%</small></div><div class="k">${T.scOf(bkt.hit,bkt.n)}</div><span class="track"><i style="width:${pc(bkt.hit,bkt.n)}%"></i></span></div><div class="alt"><div class="k">${T.scModel}</div><div class="v">${pc(bkt.mhit,bkt.n)}<small>%</small></div><div class="k">${T.scOf(bkt.mhit,bkt.n)}</div><span class="track"><i style="width:${pc(bkt.mhit,bkt.n)}%"></i></span></div></div>`:`<p class="cap" style="margin:0">${T.scNone}</p>`)
-    +(bkt?`<p class="scg">${T.scGap(pc(bkt.hit,bkt.n)-pc(bkt.mhit,bkt.n),bkt.n)}</p>`:"")+`<p class="scw">${T.scWhy}</p>`+[[T.scF1,T.scHow],[T.scF2,T.scWhat],[T.scF3,(sc.season?[T.scSeason(sc.season.n,pc(sc.season.hit,sc.season.n),pc(sc.season.mhit,sc.season.n)),T.scMiss(sc.season.bad,pc(sc.season.miss,sc.season.bad),pc(sc.season.mmiss,sc.season.bad))]:[]).concat([T.scWeak]).concat(lv&&lv.n?[T.scLive(lv.hit,lv.n,fd(sc.since))]:sc.since?[T.scWait(fd(sc.since))]:[])]].map((f,i)=>`<details class="in"${i===0?' id="how"':""}><summary>${f[0]}</summary><ul>${f[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")+`<p class="cap">${T.capScore}</p>`;
+    +(bkt?`<p class="scg">${T.scGap(pc(bkt.hit,bkt.n)-pc(bkt.mhit,bkt.n),bkt.n)}</p>`:"")+`<p class="scw">${T.scWhy}</p>`+[[T.scF1,T.scHow],[T.scF2,T.scWhat],[T.scF3,(sc.season?[T.scSeason(sc.season.n,pc(sc.season.hit,sc.season.n),pc(sc.season.mhit,sc.season.n)),T.scMiss(sc.season.bad,pc(sc.season.miss,sc.season.bad),pc(sc.season.mmiss,sc.season.bad))]:[]).concat([T.scWeak]).concat(lv&&lv.n?[T.scLive(lv.hit,lv.n,fd(sc.since))]:sc.since?[T.scWait(fd(sc.since))]:[])]].map((f,i)=>`<details class="in" id="${["how","scWhat","scLimits"][i]}"><summary>${f[0]}</summary><ul>${f[1].map(x=>`<li>${x}</li>`).join("")}</ul></details>`).join("")+`<p class="cap">${T.capScore}</p>`;
   const uvs=[];for(let hh=6;hh<=18;hh++){const i=D.wx.time.indexOf(focus+"T"+pad(hh)+":00");if(i>=0&&D.wx.uv&&D.wx.uv[i]!=null)uvs.push([hh,Math.round(D.wx.uv[i])])}
   $("uvSec").hidden=!uvs.length;
   if(uvs.length){const ucat=v=>v<3?0:v<6?1:v<8?2:v<11?3:4,ucol=["--b1","--b2","--b3","--b4","--uvx"],pk=Math.max(...uvs.map(u=>u[1])),umax=Math.max(11,pk),hi=uvs.filter(u=>u[1]>=3);
@@ -668,14 +668,16 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 {const tt=()=>{$("toTop").hidden=scrollY<700};addEventListener("scroll",tt,{passive:true});tt()}
 window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos();if(kpos)kpos()});
 if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"english"));
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)gc("open-from-home-screen");
+ {const dp=()=>{const p=(scrollY+innerHeight)/document.documentElement.scrollHeight;if(p>=.5)gc("depth-half");if(p>=.75)gc("depth-three-quarters");if(p>=.98)gc("depth-end")};addEventListener("scroll",dp,{passive:true})}
  const nm={stSec:"stations",airSec:"air",nbSec:"neighbourhood",fireSec:"fires",wlSec:"rivers",rvSec:"kok-water",weekSec:"week",trendSec:"trend",yearSec:"year",raceSec:"season",hillSec:"hills",scoreSec:"score",uvSec:"uv"};
  $("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(a)gc("jump-"+(nm[a.getAttribute("href").slice(1)]||"x"))});
  $("toTop").addEventListener("click",()=>gc("tap-top"));
  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(a&&FB&&a.href===FB)gc("open-feedback")});
  $("fmap").addEventListener("click",()=>{if(fsel!=null)gc("tap-fire-map")});
  $("cmap").addEventListener("click",()=>{if(csel!=null)gc("tap-river-map")});$("cleg").addEventListener("click",()=>gc("tap-river-map"));
- $("strip").addEventListener("pointerdown",()=>gc("tap-air-chart"));
- document.querySelectorAll("details").forEach(d=>d.addEventListener("toggle",()=>{if(d.open){const m=d.querySelector("summary");gc("open-"+(d.id||(m&&m.id)||"fold"))}}));
+ $("strip").addEventListener("pointerup",()=>gc("tap-air-chart"));
+ document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.tagName==="DETAILS"&&d.open){const m=d.querySelector("summary");gc("open-"+(d.id||(m&&m.id)||"fold"))}},true);
  if(window.IntersectionObserver){const tm={},io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id;const ok=e.isIntersecting&&(e.intersectionRatio>=.6||e.intersectionRect.height>=innerHeight*.5);if(!ok){clearTimeout(tm[k]);tm[k]=0}else if(!tm[k])tm[k]=setTimeout(()=>gc("seen-"+nm[k]),1500)}),{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
   Object.keys(nm).forEach(k=>{if($(k)&&!$(k).hidden)io.observe($(k))})}}
 </script>

@@ -51,3 +51,5 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 ## Visit counter
 
 The page can count visits with GoatCounter. No cookies, no personal data. Put the GoatCounter site code in `site.json` under `goatcounter`. Leave it empty to turn counting off. To stop counting your own visits, open the site once with `#toggle-goatcounter` at the end of the address.
+
+Events it records, each at most once per page load: `seen-…` (a card stayed on screen for 1.5 seconds; tall cards score higher because they take longer to pass), `depth-half`, `depth-three-quarters` and `depth-end` (how far down the page), `jump-…` (a shortcut button), `tap-…` (a finished tap or drag on a chart or map), `open-…` (a fold opened, or the feedback form), `open-from-home-screen`, and the language events.
