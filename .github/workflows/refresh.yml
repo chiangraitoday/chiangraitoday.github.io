@@ -1,8 +1,11 @@
 name: refresh
-# Fetches the data, builds the page and publishes it. Every hour, at 38 minutes past.
+# Fetches the data, builds the page and publishes it.
+# The timer tries every 10 minutes, because GitHub drops many timer slots. The gate job lets a timer run
+# through only when the live page is 45 minutes old or more, so the data sources are still called about once an hour.
+# A push or a manual run always builds.
 on:
   schedule:
-        - cron: "38 * * * *"
+    - cron: "8,18,28,38,48,58 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -15,7 +18,32 @@ concurrency:
   group: pages
   cancel-in-progress: false
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      go: ${{ steps.age.outputs.go }}
+    steps:
+      - name: Is the live page old enough to rebuild?
+        id: age
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          go=yes
+          if [ "$EVENT" = "schedule" ]; then
+            gen=$(curl -fsS -m 30 https://chiangraitoday.org/ | grep -o '"gen":"[^"]*"' | head -1 | cut -d'"' -f4) || gen=""
+            if [ -n "$gen" ]; then
+              age=$(( ( $(date -u +%s) - $(date -u -d "$gen" +%s) ) / 60 ))
+              echo "The live page is $age minutes old."
+              if [ "$age" -lt 45 ]; then go=no; echo "Fresh enough. Nothing to do."; fi
+            else
+              echo "Could not read the live page's age. Building."
+            fi
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
   refresh:
+    needs: gate
+    if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -52,6 +80,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+      - name: Give GitHub a moment to list the upload
+        run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4
       - name: Keep the forecast log
