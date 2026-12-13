@@ -15,3 +15,5 @@ build/fetch.log
 build/hills.json
 build/nb.json
 build/health.json
+
+build/metar.json
