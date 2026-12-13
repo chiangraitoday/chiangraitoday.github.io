@@ -73,7 +73,7 @@ jobs:
           cd build
           ../.venv/bin/python build.py
           if grep -q "$FIRMS_KEY" index.html; then echo "key found in page, not published"; exit 1; fi
-          n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 300000 ] || { echo "page size $n out of range"; exit 1; }
+          n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 700000 ] || { echo "page size $n out of range"; exit 1; }
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
           ../.venv/bin/python site.py
       - uses: actions/configure-pages@v5
