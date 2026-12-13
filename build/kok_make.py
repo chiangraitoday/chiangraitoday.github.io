@@ -17,14 +17,14 @@ end = line.coords[-1]                                   # the export stops east 
 from shapely.geometry import Point
 tail = [end] + [tuple(pts[p['c']]) for p in P if line.distance(Point(*pts[p['c']])) > 6]
 out = {'w': W, 'h': H, 'kok': 'M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in line.coords), 'tail': 'M' + 'L'.join(f'{x:.0f} {y:.0f}' for x, y in tail), 'pts': pts,
-       # landmarks: lon, lat, English, Thai, text anchor, label offset x and y in text heights, 1 = draw a mark
-       'lab': [[*P2(lo, la), en, th, an, dx, dy, mk] for lo, la, en, th, an, dx, dy, mk in [
+       # landmarks: lon, lat, English, Thai, text anchor, label offset x and y in text heights, 1 = draw a mark, then (optional) short English and Thai names for narrow phones
+       'lab': [[*P2(lo, la), *rest] for lo, la, *rest in [
            (99.335, 20.135, 'Myanmar', 'เมียนมา', 'start', 0, 0, 0),
-           (99.3598, 20.0605, 'Tha Ton', 'ท่าตอน', 'start', 0.2, 2.3, 1),
-           (99.7049, 19.9616, 'Ruammit elephant village', 'หมู่บ้านช้างรวมมิตร', 'middle', 0, -2.1, 1),
+           (99.3598, 20.0605, 'Tha Ton', 'ท่าตอน', 'start', 0.2, 2.6, 1),
+           (99.7049, 19.9616, 'Ruammit elephant village', 'หมู่บ้านช้างรวมมิตร', 'end', -0.2, 2.2, 1, 'Ruammit', 'รวมมิตร'),
            (99.8791, 19.9543, 'Airport', 'สนามบิน', 'middle', 0, -1.0, 1),
            (99.8310, 19.9071, 'Chiang Rai centre', 'ตัวเมืองเชียงราย', 'middle', 0, 1.9, 1),
            (100.0794, 20.2735, 'Chiang Saen', 'เชียงแสน', 'end', -0.9, 0.35, 1),
-           (100.129, 20.227, 'Mekong', 'แม่น้ำโขง', 'end', -1.3, -0.7, 0)]]}
+           (100.129, 20.227, 'Mekong', 'แม่น้ำโขง', 'end', -1.3, 0.35, 0)]]}
 json.dump(out, open('kokmap.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print(H, len(json.dumps(out)), tail, {p['c']: round(line.distance(Point(*pts[p['c']])), 1) for p in P})
