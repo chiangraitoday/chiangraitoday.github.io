@@ -19,3 +19,4 @@ build/health.json
 build/metar.json
 build/sat.json
 build/sat.jpg
+build/eq.json

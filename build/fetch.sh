@@ -8,4 +8,5 @@ for S in VIIRS_NOAA20_NRT VIIRS_NOAA21_NRT; do get f_$S.csv "https://firms.modap
 python3 hills_fetch.py
 python3 metar_fetch.py
 python3 sat_fetch.py
+python3 eq_fetch.py
 python3 nb_fetch.py

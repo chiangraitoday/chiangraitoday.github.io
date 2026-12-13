@@ -173,6 +173,10 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
 ap = json.load(open('metar.json')) if os.path.exists('metar.json') else None
 D['ap'] = ap and {k: ap[k] for k in ('at', 'vis', 'wind', 'temp', 'wx')}
 sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exists('sat.jpg') else None; D['sat'] = sat and {'day': sat['day']}
+# Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
+eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
+if eq and os.path.exists('eqmap.json'):
+    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev')}; D['eqmap'] = json.load(open('eqmap.json')); D['eqhist'] = json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None
 # Health file, read by the outside timer. One entry per source: "at" is the time of its newest data (UTC), "limit" is how old
 # that may get, in minutes, before the timer emails the owner. A source with no data at all has "at": null.
 def _utc(t):          # times on the page are Chiang Rai clock time unless they carry a zone
@@ -188,9 +192,10 @@ health = {"gen": D['gen'], "src": {
     "air by neighbourhood": {"at": _utc(nb and nb.get('at')), "limit": 240},
     "hill spots": {"at": _utc(hills and hills.get('at')), "limit": 480},
     "airport report": {"at": _utc(ap and ap.get('at')), "limit": 180},
-    "satellite photo": {"at": _utc(sat and sat.get('at')), "limit": 2160}}}
+    "satellite photo": {"at": _utc(sat and sat.get('at')), "limit": 2160},
+    "earthquake list": {"at": _utc(eq and eq.get('at')), "limit": 4320}}}   # the newest quake in the feed: the region has several a day, so three silent days means the feed has stalled
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
-D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'))}   # the page's own "how fresh" list
+D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'), ('eq', 'earthquake list'))}   # the page's own "how fresh" list
 D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))

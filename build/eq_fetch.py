@@ -1,0 +1,50 @@
+"""Recent earthquakes for the wider region. Writes eq.json: the last 30 days inside the map box, magnitude 2 or more.
+Source: the Thai Meteorological Department's daily seismic feed (public demo key), which lists small local quakes with place names.
+If that feed does not answer, the US Geological Survey's list is used instead (about magnitude 4 and up here, no Thai names).
+If neither answers, eq.json is removed, the card is left off the page and the build carries on."""
+import json, os, re, urllib.request, datetime
+os.chdir(os.path.dirname(os.path.abspath(__file__)))
+from eq_geo import BOX, km, compass, inbox
+now = datetime.datetime.now(datetime.timezone.utc); since = now - datetime.timedelta(days=30)
+def get(u, t=60):
+    for i in range(2):
+        try: return json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "chiangraitoday.org community page"}), timeout=t))
+        except Exception: pass
+    return None
+row = lambda t, m, la, lo, dp, en, th: [(t + datetime.timedelta(hours=7)).strftime('%Y-%m-%dT%H:%M'), round(m, 1), round(la, 3), round(lo, 3), dp, round(km(la, lo)), compass(la, lo), en, th]
+ev, src, newest = [], None, None
+j = get("https://data.tmd.go.th/api/DailySeismicEvent/v1/?uid=api&ukey=api12345&format=json")
+try:
+    for e in j["DailyEarthquakes"]:
+        try:
+            t = datetime.datetime.fromisoformat(e["DateTimeUTC"][:19]).replace(tzinfo=datetime.timezone.utc); m, la, lo = float(e["Magnitude"]), float(e["Latitude"]), float(e["Longitude"])
+        except Exception: continue
+        if t > now + datetime.timedelta(hours=1): continue
+        if newest is None or t > newest: newest = t
+        if t < since or m < 2 or not inbox(la, lo): continue
+        o = (e.get("OriginThai") or "").strip(); mm = re.match(r"^(.*?)\s*\((.*)\)\s*$", o)
+        th, en = (mm.group(1).strip(), mm.group(2).strip()) if mm else (o, "")
+        en = re.sub(r"\bTambon\s+", "", en); en = re.sub(r"\bAmphoe\s+", "", en)
+        try: dp = round(float(e.get("Depth")))
+        except Exception: dp = None
+        ev.append(row(t, m, la, lo, dp, en[:80], th[:80]))
+    if newest and (now - newest).days <= 10: src = "tmd"
+except Exception: pass
+if not src:
+    ev, newest = [], None
+    L0, L1, B0, B1 = BOX
+    j = get(f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlongitude={L0}&maxlongitude={L1}&minlatitude={B0}&maxlatitude={B1}&minmagnitude=2&starttime={since.strftime('%Y-%m-%d')}&orderby=time")
+    try:
+        for x in j["features"]:
+            p, c = x["properties"], x["geometry"]["coordinates"]; t = datetime.datetime.fromtimestamp(p["time"] / 1000, datetime.timezone.utc)
+            if newest is None or t > newest: newest = t
+            ev.append(row(t, p["mag"], c[1], c[0], round(c[2]) if c[2] is not None else None, (p.get("place") or "")[:80], ""))
+        src = "usgs"; newest = now          # this list is often empty for weeks here, so a good answer counts as fresh
+    except Exception: pass
+if src:
+    ev.sort(key=lambda r: r[0])
+    json.dump({"src": src, "at": newest.isoformat(timespec='minutes'), "got": now.isoformat(timespec='seconds'), "ev": ev}, open('eq.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    print('earthquakes', src, len(ev), 'newest in the feed', newest.isoformat(timespec='minutes'))
+else:
+    if os.path.exists('eq.json'): os.remove('eq.json')
+    print('earthquake list not available')
