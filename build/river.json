@@ -1,15 +1,20 @@
 {
- "checked": "2026-12-11",
+ "checked": "2026-12-13",
  "map": "https://ai-care.quickinclass.com",
  "round": {
-  "when_en": "26 to 30 September 2026",
-  "when_th": "26 ถึง 30 กันยายน 2569",
-  "n": 0,
+  "when_en": "16 to 20 November 2026",
+  "when_th": "16 ถึง 20 พฤศจิกายน 2569",
+  "n": 1,
+  "lo": "0.015",
+  "hi": "0.015",
   "limit": "0.010",
-  "src_en": "Bangkok Biz News",
-  "src_th": "กรุงเทพธุรกิจ",
-  "url": "https://www.bangkokbiznews.com/news/news-update/1258508",
-  "date": "2026-09-30"
+  "text_en": "Latest official round: 16 to 20 November 2026. One of nine Kok River points was over the limit: Rim Kok-Wiang Nuea bridge in Wiang Chai, downstream of the city, at 0.015 mg/L (limit 0.010). The two points in the city were within it.",
+  "text_th": "ผลตรวจทางการรอบล่าสุด: 16 ถึง 20 พฤศจิกายน 2569 พบเกินค่ามาตรฐาน 1 จาก 9 จุดตรวจวัดในแม่น้ำกก คือสะพานริมกก-เวียงเหนือรวมใจ อ.เวียงชัย ซึ่งอยู่ท้ายน้ำจากตัวเมือง มีค่า 0.015 มก./ล. (ค่ามาตรฐาน 0.010) ส่วน 2 จุดในตัวเมืองอยู่ในเกณฑ์มาตรฐาน",
+  "official": true,
+  "src_en": "round 25 report",
+  "src_th": "รายงานครั้งที่ 25",
+  "url": "https://epo01.pcd.go.th/th/information/more/358",
+  "date": "2026-11-20"
  },
  "tap": {
   "avg": "0.0031",
