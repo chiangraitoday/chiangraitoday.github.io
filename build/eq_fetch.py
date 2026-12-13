@@ -42,6 +42,17 @@ if not src:
             ev.append(row(t, p["mag"], c[1], c[0], round(c[2]) if c[2] is not None else None, (p.get("place") or "")[:80], ""))
         src = "usgs"; newest = now          # this list is often empty for weeks here, so a good answer counts as fresh
     except Exception: pass
+if src == "tmd":      # The US list sometimes has a larger quake first. Add any from the last two days that the Thai list does not have yet (same quake = within 3 minutes and 150 km).
+    L0, L1, B0, B1 = BOX
+    j = get(f"https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlongitude={L0}&maxlongitude={L1}&minlatitude={B0}&maxlatitude={B1}&minmagnitude=4&starttime={(now - datetime.timedelta(days=2)).strftime('%Y-%m-%dT%H:%M:%S')}", 30)
+    try:
+        have = [(datetime.datetime.fromisoformat(r[0]) - datetime.timedelta(hours=7), r[2], r[3]) for r in ev]
+        for x in j["features"]:
+            p, c = x["properties"], x["geometry"]["coordinates"]; t = datetime.datetime.fromtimestamp(p["time"] / 1000, datetime.timezone.utc)
+            if any(abs((t.replace(tzinfo=None) - h[0]).total_seconds()) < 180 and km(c[1], c[0], h[1], h[2]) < 150 for h in have): continue
+            ev.append(row(t, p["mag"], c[1], c[0], round(c[2]) if c[2] is not None else None, (p.get("place") or "")[:80], "")); print('added from the US list:', p["mag"], p.get("place"))
+            if t > newest: newest = t
+    except Exception: pass
 if src:
     ev.sort(key=lambda r: r[0])
     json.dump({"src": src, "at": newest.isoformat(timespec='minutes'), "got": now.isoformat(timespec='seconds'), "ev": ev}, open('eq.json', 'w'), ensure_ascii=False, separators=(',', ':'))

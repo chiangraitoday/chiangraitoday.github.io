@@ -8,6 +8,10 @@
  * It also reads the page's health file (health.json), which lists each data source and the time of its newest data.
  * If a source is missing from the page, or its data is older than its limit, for an hour, it emails you once.
  *
+ * It also watches for earthquakes. Every run it asks the US Geological Survey, and every second run the Thai Meteorological Department,
+ * for quakes in the last three hours. When a new one turns up that people in the city could have felt, or a nearby aftershock,
+ * it asks GitHub to rebuild the page at once instead of waiting for the hour. For one "likely felt" it also emails you.
+ *
  * It needs one secret: a GitHub token that may only start workflows in the site's repo.
  * The token lives in Project Settings, Script Properties, under the name GITHUB_TOKEN. Never in this code.
  *
@@ -23,6 +27,9 @@ const ALARM_MIN = 180;         // email the owner when the page is this old...
 const TRYING_MIN = 60;         // ...and this script has already been asking for rebuilds for this long
 const ALARM_EVERY_MIN = 360;   // at most one email in this many minutes
 const SOURCE_GRACE_MIN = 60;   // a data source must be missing or too old for this long before an email
+const QUAKE_LOOKBACK_MIN = 180; // only quakes this recent start a rebuild
+const QUAKE_GAP_MIN = 5;        // leave this long after any rebuild request before asking again for a quake
+const CITY = [19.91, 99.83];    // Chiang Rai city
 const SOURCE_CHECK_MAX_AGE = 120;  // only judge the sources while the page itself is being rebuilt; an old page has its own alarm
 
 function tick() {
@@ -42,6 +49,29 @@ function tick() {
     if (code !== 204) {
       problem = code === 0 ? 'No GitHub token is set in Script Properties (GITHUB_TOKEN).'
         : 'GitHub refused the rebuild request (HTTP ' + code + '). The token may have expired or lost its permission.';
+    }
+  }
+  // Earthquakes: a new quake that could have been felt, or a nearby aftershock, gets the page rebuilt now.
+  const quakes = quakeNews_(props, now);
+  if (quakes.length) {
+    props.setProperty('QUAKE_PENDING', '1');
+    const top = quakes.slice().sort(function (a, b) { return b.lvl - a.lvl || b.m - a.m; })[0];
+    const lag = Math.round((now - top.t) / 60000);
+    note += ' New quake: magnitude ' + top.m + ', ' + Math.round(top.km) + ' km from the city, ' + lag + ' min ago (' + top.src + ').';
+    if (top.lvl === 2) {
+      mail_(props, now, 'LAST_QUAKE_MAIL', 'Chiang Rai Today: earthquake likely felt in the city',
+        'Magnitude ' + top.m + ', ' + Math.round(top.km) + ' km from the city, at ' + new Date(top.t).toISOString() + ' (UTC).\n'
+        + 'First seen by this timer ' + lag + ' minutes after it happened, in the list from ' + top.src + '.\nThe page is being rebuilt now.\n\nSite: ' + SITE + '#eqSec');
+    }
+  }
+  if (props.getProperty('QUAKE_PENDING')) {
+    if (due) props.deleteProperty('QUAKE_PENDING');                  // the rebuild just requested covers it
+    else if (sinceLast >= QUAKE_GAP_MIN) {
+      const token = props.getProperty('GITHUB_TOKEN');
+      const code = token ? dispatch_(token) : 0;
+      props.setProperty('LAST_DISPATCH', String(now));
+      props.deleteProperty('QUAKE_PENDING');
+      note += ' Asked GitHub to rebuild for the quake. Reply: ' + (code || 'no token set') + '.';
     }
   }
   // Remember since when the page has been stale, so the alarm only goes off after rebuilds were tried and did not help.
@@ -97,6 +127,79 @@ function quietSources_(props, now) {
 }
 
 function hours_(minutes) { return Math.round(minutes / 6) / 10; }
+
+/** Distance in km between two points. */
+function km_(la1, lo1, la2, lo2) {
+  const p = Math.PI / 180;
+  const x = Math.pow(Math.sin((la2 - la1) * p / 2), 2) + Math.cos(la1 * p) * Math.cos(la2 * p) * Math.pow(Math.sin((lo2 - lo1) * p / 2), 2);
+  return 2 * 6371 * Math.asin(Math.sqrt(x));
+}
+
+/** The page's own rule: 2 = likely felt in the city, 1 = some people may have felt it lightly, 0 = neither. Keep in step with tpl.html. */
+function feltLevel_(m, km) {
+  if (km <= Math.pow(10, 0.4 * m - 0.05)) return 2;
+  if (m >= 2.5 && km <= Math.min(350, Math.pow(10, 0.4 * m + 0.3))) return 1;
+  return 0;
+}
+
+/**
+ * Returns the quakes worth a rebuild that this timer has not seen before: could have been felt in the city, or magnitude 3 and up within 150 km.
+ * Remembers what it has seen for a day in QUAKES_SEEN. The very first run only remembers, so it does not rebuild for old news.
+ */
+function quakeNews_(props, now) {
+  const firstRun = props.getProperty('QUAKES_SEEN') === null;
+  let seen;
+  try { seen = JSON.parse(props.getProperty('QUAKES_SEEN') || '[]'); } catch (e) { seen = []; }
+  seen = seen.filter(function (s) { return now - s[0] < 24 * 3600000; });
+  const n = (Number(props.getProperty('QUAKE_TICKS') || 0) + 1) % 1000;
+  props.setProperty('QUAKE_TICKS', String(n));
+  let found = usgsQuakes_(now);
+  if (n % 2 === 0) found = found.concat(tmdQuakes_(now));            // the Thai list is large, so it is read every second run
+  const fresh = [];
+  found.forEach(function (q) {
+    if (!(q.m > 0) || isNaN(q.t) || now - q.t > QUAKE_LOOKBACK_MIN * 60000 || q.t > now + 5 * 60000) return;
+    q.km = km_(CITY[0], CITY[1], q.la, q.lo);
+    q.lvl = feltLevel_(q.m, q.km);
+    if (!q.lvl && !(q.m >= 3 && q.km <= 150)) return;
+    if (seen.some(function (s) { return Math.abs(s[0] - q.t) < 180000 && km_(s[1], s[2], q.la, q.lo) < 150; })) return;   // the same quake from the other list
+    seen.push([q.t, q.la, q.lo]);
+    fresh.push(q);
+  });
+  props.setProperty('QUAKES_SEEN', JSON.stringify(seen));
+  return firstRun ? [] : fresh;
+}
+
+/** Recent quakes from the US Geological Survey: magnitude 3 and up within 800 km. Small and quick. Returns [] on any trouble. */
+function usgsQuakes_(now) {
+  try {
+    const u = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=' + CITY[0] + '&longitude=' + CITY[1]
+      + '&maxradiuskm=800&minmagnitude=3&starttime=' + new Date(now - QUAKE_LOOKBACK_MIN * 60000).toISOString().slice(0, 19);
+    const r = UrlFetchApp.fetch(u, { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return [];
+    return JSON.parse(r.getContentText()).features.map(function (f) {
+      return { t: f.properties.time, m: f.properties.mag, la: f.geometry.coordinates[1], lo: f.geometry.coordinates[0], src: 'the US Geological Survey' };
+    });
+  } catch (e) {
+    return [];
+  }
+}
+
+/** Recent quakes from the Thai Meteorological Department's daily seismic feed, which also lists small local ones. Returns [] on any trouble. */
+function tmdQuakes_(now) {
+  try {
+    const r = UrlFetchApp.fetch('https://data.tmd.go.th/api/DailySeismicEvent/v1/?uid=api&ukey=api12345&format=json', { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return [];
+    const out = [];
+    (JSON.parse(r.getContentText()).DailyEarthquakes || []).forEach(function (e) {
+      const t = Date.parse(String(e.DateTimeUTC).slice(0, 19).replace(' ', 'T') + 'Z');
+      if (isNaN(t) || now - t > QUAKE_LOOKBACK_MIN * 60000) return;
+      out.push({ t: t, m: Number(e.Magnitude), la: Number(e.Latitude), lo: Number(e.Longitude), src: 'the Thai Meteorological Department' });
+    });
+    return out;
+  } catch (e) {
+    return [];
+  }
+}
 
 /** Minutes since the live page was built, or null. */
 function pageAgeMinutes_(now) {
