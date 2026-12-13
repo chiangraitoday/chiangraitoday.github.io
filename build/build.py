@@ -176,7 +176,7 @@ sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exis
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
-    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev')}; D['eqmap'] = json.load(open('eqmap.json')); D['eqhist'] = json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None
+    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev')}      # the map outlines and the history are not put in the page: site.py publishes them as eq_static.json and the page fetches that
 # Health file, read by the outside timer. One entry per source: "at" is the time of its newest data (UTC), "limit" is how old
 # that may get, in minutes, before the timer emails the owner. A source with no data at all has "at": null.
 def _utc(t):          # times on the page are Chiang Rai clock time unless they carry a zone

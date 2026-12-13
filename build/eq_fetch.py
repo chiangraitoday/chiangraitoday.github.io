@@ -1,4 +1,4 @@
-"""Recent earthquakes for the wider region. Writes eq.json: the last 30 days inside the map box, magnitude 2 or more.
+"""Recent earthquakes for the wider region. Writes eq.json: the last 30 days inside the map box: magnitude 2.5 or more, and smaller ones within 100 km of the city.
 Source: the Thai Meteorological Department's daily seismic feed (public demo key), which lists small local quakes with place names.
 If that feed does not answer, the US Geological Survey's list is used instead (about magnitude 4 and up here, no Thai names).
 If neither answers, eq.json is removed, the card is left off the page and the build carries on."""
@@ -21,12 +21,13 @@ try:
         except Exception: continue
         if t > now + datetime.timedelta(hours=1): continue
         if newest is None or t > newest: newest = t
-        if t < since or m < 2 or not inbox(la, lo): continue
+        if t < since or not inbox(la, lo) or (m < 2.5 and km(la, lo) > 100): continue          # small quakes are only drawn near the city
         o = (e.get("OriginThai") or "").strip(); mm = re.match(r"^(.*?)\s*\((.*)\)\s*$", o)
         th, en = (mm.group(1).strip(), mm.group(2).strip()) if mm else (o, "")
         en = re.sub(r"\bTambon\s+", "", en); en = re.sub(r"\bAmphoe\s+", "", en)
         try: dp = round(float(e.get("Depth")))
         except Exception: dp = None
+        if km(la, lo) > 150 and m < 4: en = th = ''          # place names only where a reader would look them up: keeps the page small
         ev.append(row(t, m, la, lo, dp, en[:80], th[:80]))
     if newest and (now - newest).days <= 10: src = "tmd"
 except Exception: pass

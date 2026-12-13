@@ -366,7 +366,7 @@ function gcFlush(){try{const g=window.goatcounter;if(!g||!g.count)return;while(g
 let lang="en",sel=null,fsel=null,fpos=null,csel=null,cpos=null,wlOpened=0,kgR=null,kgP=null,kgScr=0,kpos=null;
 try{const s=localStorage.getItem("cr-lang");lang=s==="th"||s==="en"?s:((navigator.language||"").toLowerCase().startsWith("th")?"th":"en")}catch(e){lang=(navigator.language||"").toLowerCase().startsWith("th")?"th":"en"}
 const hashLang=()=>{const h=location.hash.slice(1).toLowerCase();return h==="th"||h==="en"?h:null};if(hashLang())lang=hashLang();   // chiangraitoday.org/#th or /#en opens in that language, whatever the device is set to
-let fView="map",eqView="now",eqSig=null;
+let fView="map",eqView="now",eqSig=null,EQS=null,eqAsk=0;
 const M_CITIES=[[99.83,19.91,"Chiang Rai","เชียงราย",1],[98.99,18.79,"Chiang Mai","เชียงใหม่"],[96.08,21.97,"Mandalay","มัณฑะเลย์"],[99.60,21.29,"Kengtung","เชียงตุง"],[96.13,19.75,"Naypyidaw","เนปยีดอ"]];
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
 const toF=c=>Math.round(c*9/5+32),dual=c=>lang==="en"?`${Math.round(c)}°C (${toF(c)}°F)`:`${Math.round(c)}°C`;
@@ -513,14 +513,15 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   $("fcount").innerHTML=["MM","LA","TH","CN"].map(k=>`<div><div class="v">${D.fire.by[k]}</div><div class="k">${T.cn[k]}</div></div>`).join("");
   $("fcap").textContent=T.fcap;
   $("capStrip").innerHTML=T.capStrip;$("capWeek").textContent=T.capWeek;$("capTrend").innerHTML=T.capTrend;$("capUv").textContent=T.capUv;
-  {const Q=D.eq,M=D.eqmap,es=$("eqSec"),okQ=!!(Q&&M&&Q.ev);es.hidden=!okQ;$("eqFlag").hidden=true;   // earthquakes: the last 30 days on a wider map, and whether anything was likely felt in the city
+  {const Q=D.eq,M=EQS&&EQS.map,es=$("eqSec"),okQ=!!(Q&&M&&Q.ev);if(Q&&!EQS&&!eqAsk){eqAsk=1;fetch("eq_static.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.map){EQS=j;render()}}).catch(()=>{})}   // outlines and history live in their own small file
+   es.hidden=!okQ;$("eqFlag").hidden=true;   // earthquakes: the last 30 days on a wider map, and whether anything was likely felt in the city
    if(okQ){const [L0,L1,B0,B1]=M.box,W=M.W,H=M.H,px=(lo,la)=>[(lo-L0)/(L1-L0)*W,(B1-la)/(B1-B0)*H],cr=px(99.83,19.91),kx=W/((L1-L0)*111.32*Math.cos(20.3*Math.PI/180)),nowMs=Date.now(),ph=matchMedia("(max-width:560px)").matches;
     const ev=Q.ev.map(e=>({t:Date.parse(e[0]+":00+07:00"),ts:e[0],m:e[1],la:e[2],lo:e[3],dp:e[4],km:e[5],dir:e[6],pl:lang==="th"&&e[8]?e[8]:(e[7]||e[8])})).filter(e=>nowMs-e.t<30*864e5&&nowMs-e.t>-36e5);
     // "Likely felt in the city" is a rough rule from size and distance, not a measurement: felt out to about 20 km at magnitude 4, 60 km at 5, 200 km at 6, 630 km at 7.
     const age=e=>(nowMs-e.t)/864e5,felt=e=>e.km<=Math.pow(10,.5*e.m-.7),rad=m=>Math.max(2.5,Math.pow(1.75,m)*.9),f1=n=>n.toFixed(1);
     const F=ev.filter(felt),F1=F.filter(e=>age(e)<=1).sort((a,b)=>b.m-a.m)[0],F7=F.filter(e=>age(e)<=7).sort((a,b)=>b.t-a.t)[0],main=F1||F7;
     const when=(e,lo)=>(e.ts.slice(0,10)===today?(lo?T.today.toLowerCase():T.today):wd(e.ts.slice(0,10),{weekday:"long",day:"numeric",month:"long"}))+" "+e.ts.slice(11)+(lang==="th"?" น.":"");
-    const hist=(D.eqhist&&D.eqhist.ev||[]).map(h=>({d:h[0],m:h[1],la:h[2],lo:h[3],km:h[4],dir:h[5]}));if(!hist.length)eqView="now";
+    const EH=EQS.hist,hist=(EH&&EH.ev||[]).map(h=>({d:h[0],m:h[1],la:h[2],lo:h[3],km:h[4],dir:h[5]}));if(!hist.length)eqView="now";
     const hv=eqView==="hist";let m="",pts=[];
     for(const k of ["MM","LA","CN","VN","TH"])if(M.paths[k])m+=`<path class="land${k==="TH"?" th":""}" d="${M.paths[k]}"/>`;
     [100,300].forEach(r=>{m+=`<circle class="eqr" cx="${cr[0].toFixed(1)}" cy="${cr[1].toFixed(1)}" r="${(r*kx).toFixed(1)}"/><text class="eqk" x="${cr[0].toFixed(1)}" y="${(cr[1]-r*kx-6).toFixed(1)}" text-anchor="middle">${r} ${T.km}</text>`});
@@ -531,13 +532,13 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     [["MM",96.3,23.3],["CN",101.6,23.75],["LA",102.2,20.9],["TH",100.7,17.1]].forEach(c=>{const [x,y]=px(c[1],c[2]);m+=`<text class="ctry" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${T.cn[c[0]].toUpperCase()}</text>`});
     const n7=ev.filter(e=>age(e)<=7&&e.m>=2.5).length,n30=ev.filter(e=>e.m>=2.5).length,near=ev.filter(e=>e.km<=100).sort((a,b)=>b.m-a.m)[0];
     let lead,li=[];
-    if(hv){const h6=hist.filter(h=>h.m>=6&&h.km<=300),nr=hist.filter(h=>h.m>=6).sort((a,b)=>a.km-b.km)[0],bg=hist.slice().sort((a,b)=>b.m-a.m||b.d.localeCompare(a.d))[0],yrs=+today.slice(0,4)-D.eqhist.from;
-     lead=T.eqHLead(hist.length,D.eqhist.from+(lang==="th"?543:0));if(nr)li.push(T.eqHNear(f1(nr.m),wd(nr.d,{day:"numeric",month:"long",year:"numeric"}),nr.km));if(h6.length>1)li.push(T.eqHRate(h6.length,Math.round(yrs/h6.length)));if(bg)li.push(T.eqHBig(f1(bg.m),wd(bg.d,{month:"long",year:"numeric"}),bg.km))}
+    if(hv){const h6=hist.filter(h=>h.m>=6&&h.km<=300),nr=hist.filter(h=>h.m>=6).sort((a,b)=>a.km-b.km)[0],bg=hist.slice().sort((a,b)=>b.m-a.m||b.d.localeCompare(a.d))[0],yrs=+today.slice(0,4)-EH.from;
+     lead=T.eqHLead(hist.length,EH.from+(lang==="th"?543:0));if(nr)li.push(T.eqHNear(f1(nr.m),wd(nr.d,{day:"numeric",month:"long",year:"numeric"}),nr.km));if(h6.length>1)li.push(T.eqHRate(h6.length,Math.round(yrs/h6.length)));if(bg)li.push(T.eqHBig(f1(bg.m),wd(bg.d,{month:"long",year:"numeric"}),bg.km))}
     else if(main){const aft=ev.filter(e=>e.t>main.t&&e.km<=150&&e.m>=3);lead=(F1?T.eqFelt1:T.eqFelt7)(f1(main.m),main.km,T.dirs[main.dir],when(main,1));
      li.push(aft.length?T.eqAft(aft.length,f1(Math.max(...aft.map(e=>e.m)))):T.eqAft0);li.push(T.eqEst)}
     else{lead=T.eqQuiet;li.push(T.eqCount(n7,n30));if(near)li.push(T.eqNear(f1(near.m),near.km))}
     $("hEq").textContent=T.hEq;$("sEq").textContent=T.sEq(Q.src==="tmd");$("eqLead").innerHTML=lead;$("eqList").innerHTML=li.map(x=>`<li>${x}</li>`).join("");
-    const sg=$("eqSeg");sg.hidden=!hist.length;sg.children[0].textContent=T.eqSeg[0];sg.children[1].textContent=T.eqSeg[1](D.eqhist?D.eqhist.from+(lang==="th"?543:0):"");sg.children[0].setAttribute("aria-pressed",!hv);sg.children[1].setAttribute("aria-pressed",hv);
+    const sg=$("eqSeg");sg.hidden=!hist.length;sg.children[0].textContent=T.eqSeg[0];sg.children[1].textContent=T.eqSeg[1](EH?EH.from+(lang==="th"?543:0):"");sg.children[0].setAttribute("aria-pressed",!hv);sg.children[1].setAttribute("aria-pressed",hv);
     sg.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v===eqView)return;eqView=b.dataset.v;if(eqView==="hist")gc("quake-history");render()};
     $("eqMap").innerHTML=`<svg class="map eqm" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.hEq}">${m}<circle class="eqs" id="eqSel" r="0"/></svg>`;
     $("eqLeg").innerHTML=hv?`<span><span class="sw" style="background:var(--b4);opacity:.45"></span>${T.eqLegH}</span>`:T.eqLeg.map((x,i)=>`<span><span class="sw" style="background:var(--${["b4","b3","ink3"][i]})${i===2?";opacity:.5":""}"></span>${x}</span>`).join("");
