@@ -1,6 +1,6 @@
 """Dawn weather and smoke for five hill spots (Open-Meteo). Writes hills.json.
 To spare Open-Meteo, it asks at most every three hours: in between it reuses what the last published page (live.html) carried.
-If the call fails it reuses the page's copy when that still covers the right morning, otherwise the card is left out."""
+If the call fails it reuses the page's copy when that still covers the right morning, otherwise the card is left out. Just after 06:00, when the card turns to tomorrow, a failed call keeps this morning's card until 09:00."""
 import json, os, time, urllib.request, datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SPOTS = [("Phu Chi Fa", "ภูชี้ฟ้า", 19.8506, 100.4482), ("Doi Pha Tang", "ดอยผาตั้ง", 19.9309, 100.5196), ("Doi Mae Salong", "ดอยแม่สลอง", 20.1664, 99.6172),
@@ -39,6 +39,7 @@ else:
         json.dump({"at": now.isoformat(timespec='seconds'), "day": day, "spots": out}, open('hills.json', 'w'), ensure_ascii=False); print('hills fetched for', day)
     except Exception as e:
         if old and old.get('day') == day: keep('fetch did not work')
+        elif old and old.get('day') == bk.date().isoformat() and bk.hour < 9: keep('fetch did not work, this morning kept until 09:00')
         else:
             if os.path.exists('hills.json'): os.remove('hills.json')
             print('hills skipped:', type(e).__name__)

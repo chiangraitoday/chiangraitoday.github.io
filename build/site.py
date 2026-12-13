@@ -51,6 +51,7 @@ if home:
     for n in (180, 192, 512): open(f'../_site/icon-{n}.png', 'wb').write(open(f'../assets/icon-{n}.png', 'rb').read())
     json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#F3F6F5", "theme_color": "#F3F6F5",
                "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
+if os.path.exists('sat.jpg') and os.path.exists('sat.json'): open('../_site/sat.jpg', 'wb').write(open('sat.jpg', 'rb').read())   # the day's photo from space, shown on the fire map's Satellite view
 if os.path.exists('health.json'): open('../_site/health.json', 'w').write(open('health.json').read())
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
 print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no', '| home screen:', 'yes' if home else 'no')

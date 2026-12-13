@@ -7,4 +7,5 @@ get aq.json "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=19.9
 for S in VIIRS_NOAA20_NRT VIIRS_NOAA21_NRT; do get f_$S.csv "https://firms.modaps.eosdis.nasa.gov/api/area/csv/$K/$S/97.5,18.5,102,21.5/2" && head -1 f_$S.csv | grep -q '^latitude' || echo "$S failed"; done   # NASA answers a bad key or an outage with a short text, not an error code
 python3 hills_fetch.py
 python3 metar_fetch.py
+python3 sat_fetch.py
 python3 nb_fetch.py
