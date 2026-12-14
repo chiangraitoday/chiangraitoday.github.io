@@ -86,6 +86,7 @@ jobs:
         run: |
           cd build
           ../.venv/bin/python build.py
+          ../.venv/bin/python hours_log.py || true   # hour-by-hour check and spike log, data/hours.csv; never stops the build
           if grep -q "$FIRMS_KEY" index.html; then echo "key found in page, not published"; exit 1; fi
           n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 700000 ] || { echo "page size $n out of range"; exit 1; }
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
