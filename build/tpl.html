@@ -36,7 +36,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .sub{color:var(--ink2);font-size:14px;line-height:1.5;margin:0 0 12px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
 .eyebrow{font:600 13px var(--f-b);color:var(--accent);letter-spacing:.02em}
-.verdict{font:600 clamp(23px,5.2vw,40px)/1.22 var(--f-d);letter-spacing:-.01em;margin:4px 0 4px;text-wrap:balance}.vsub{font-size:clamp(17px,3.6vw,21px);line-height:1.4;color:var(--ink);margin:0 0 12px;text-wrap:pretty}.readout .sw{margin-right:4px;vertical-align:-1px}
+.verdict{font:600 clamp(23px,5.2vw,40px)/1.22 var(--f-d);letter-spacing:-.01em;margin:4px 0 4px;text-wrap:balance}.vsub{font-size:clamp(17px,3.6vw,21px);line-height:1.4;color:var(--ink);margin:0 0 12px;text-wrap:pretty}.nowwarn{margin:0 0 12px;padding:8px 12px;border-left:4px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border-radius:0 6px 6px 0;color:var(--ink);font-size:15px;line-height:1.45}.nowwarn b{font-weight:600}.readout .sw{margin-right:4px;vertical-align:-1px}
 .facts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;color:var(--ink);font-size:15px}
 .facts li{display:flex;gap:8px;align-items:baseline}.facts li::before{content:"";flex:0 0 6px;height:6px;border-radius:50%;background:var(--ink3);transform:translateY(-2px)}
 .disc{width:148px;height:148px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--on-band);text-align:center;line-height:1.2}
@@ -168,7 +168,7 @@ a{color:var(--accent)}
 <script>
 const D=__DATA__;
 const L={
-en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:"Today",tomorrow:"Tomorrow",
+en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:"Today",tomorrow:"Tomorrow",nowW:(b,v)=>`Right now: ${b.toLowerCase()} (${v}).`,
  band:["Very good","Good","Moderate","Starting to affect health","Affects health"],
  verdict:["Very good air quality. A good day to be outside.","Good air quality. Fine to be outside all day.","Moderate air quality. Fine for most people; go easy on hard outdoor exercise if you are sensitive.","Unhealthy air quality. Wear a mask outside and keep outdoor exercise short.","Very unhealthy air quality. Stay indoors if you can."],
  worse:(p,b)=>`${p}: air quality is ${b.toLowerCase()}`,wk:"short",
@@ -252,7 +252,7 @@ en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:
  updated:"Forecast made",refresh:"Refreshed every hour",free:"Free. No ads. No sign-up. Made by a Chiang Rai resident for neighbours and visitors.",fb:"Tell us what is wrong or missing",fbAbout:t=>`Feedback is welcome: ${t}.`,fbHere:"send a note here",
  who:["Who runs this: a Chiang Rai resident, independently. It is not a government page and not a business.","No money is made or taken. No ads, no sponsors, no donations.","All data comes from public sources, named under each card.",'The code is public: <a href="https://github.com/chiangraitoday/chiangraitoday.github.io" target="_blank" rel="noopener">see it on GitHub</a>.'],staleA:h=>`This forecast was made ${h} hours ago and may be out of date. Check the official sources at the bottom of the page.`,staleF:h=>`The weather and air quality forecast is ${h} hours old. Station readings and fires are current.`,staleB:"This page has not been updated for several days. The figures shown are old. Please use the official sources at the bottom of the page.",
  sky:{sun:"Clear",partly:"Partly cloudy",cloud:"Cloudy",fog:"Fog",rain:"Rain",storm:"Thunderstorm"},loc:"en-GB",nodata:"No data for this hour"},
-th:{title:"เชียงรายวันนี้",where:"หน้าชุมชนสำหรับชาวเชียงราย ใช้ฟรี",today:"วันนี้",tomorrow:"พรุ่งนี้",
+th:{title:"เชียงรายวันนี้",where:"หน้าชุมชนสำหรับชาวเชียงราย ใช้ฟรี",today:"วันนี้",tomorrow:"พรุ่งนี้",nowW:(b,v)=>`ตอนนี้: ${b} (${v})`,
  band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
  verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","อากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","อากาศปานกลาง คนทั่วไปใช้ชีวิตได้ตามปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนักกลางแจ้ง","ฝุ่นเริ่มมีผลต่อสุขภาพ ควรสวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกายกลางแจ้ง","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
  worse:(p,b)=>`ช่วง${p}: ฝุ่นอยู่ในระดับ${b}`,wk:"narrow",
@@ -405,7 +405,9 @@ function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.tim
 function scrub(e){const svg=$("strip").querySelector("svg");if(!AIR||!svg)return;const rc=svg.getBoundingClientRect(),i=Math.max(0,Math.min(AIR.n-1,Math.round((e.clientX-rc.left-AIR.l)/AIR.pw*(AIR.n-1)))),g=svg.querySelector("#scrub"),X=AIR.x(i).toFixed(1);
   g.setAttribute("visibility","visible");const ln=g.querySelector("line"),c=g.querySelector("circle");ln.setAttribute("x1",X);ln.setAttribute("x2",X);c.setAttribute("cx",X);c.setAttribute("cy",AIR.y(AIR.vs[i]).toFixed(1));sel=AIR.ks[i];readout(sel)}
 let nbView=0,nbPick=[null,null],nbHov=null,nbShow=null;try{const p=JSON.parse(localStorage.getItem("cr-nb")||"null");if(Array.isArray(p)&&p.length===2)nbPick=p}catch(e){}
-function vSplit(v){const i=lang==="th"?v.indexOf(" "):v.indexOf(". ");return i<0?`<p class="verdict">${v}</p>`:`<p class="verdict">${v.slice(0,i)}</p><p class="vsub">${v.slice(i+(lang==="th"?1:2))}</p>`}
+function vSplit(v,pre){const i=lang==="th"?v.indexOf(" "):v.indexOf(". "),h=i<0?v:v.slice(0,i),hd=pre?(lang==="th"?pre+": "+h:pre+": "+h.charAt(0).toLowerCase()+h.slice(1)):h;return i<0?`<p class="verdict">${hd}</p>`:`<p class="verdict">${hd}</p><p class="vsub">${v.slice(i+(lang==="th"?1:2))}</p>`}
+// After 18:00 the headline is about tomorrow. If the air right now is a worse level, say so above the bullets.
+function nowWarn(T,l,v){const vd=T.verdict[l],i=lang==="th"?vd.indexOf(" "):vd.indexOf(". "),adv=i<0?"":vd.slice(i+(lang==="th"?1:2));return `<p class="nowwarn" style="--c:var(--b${l})"><b>${T.nowW(T.band[l],Math.round(v))}</b> ${adv}</p>`}
 function render(){const T=L[lang];document.documentElement.lang=lang;
   $("btnTh").setAttribute("aria-pressed",lang==="th");$("btnEn").setAttribute("aria-pressed",lang==="en");
   $("tTitle").textContent=T.title;$("tWhere").textContent=T.where;
@@ -442,7 +444,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
    ab.innerHTML=SH.slice(0,2).map(a=>`<div class="al al${a.lv}"><a href="#${a.to}" data-k="${a.k}">${ALI[a.k]}<span><b>${a.t}</b><small>${a.d}</small></span></a><button type="button" data-x="${a.id}" aria-label="${T.alShut}">×</button></div>`).join("")+(SH.length>2?`<a class="alm" href="#${SH[2].to}" data-k="${SH[2].k}">${T.alMore(SH[2].t)}</a>`:"");
    ab.onclick=e=>{const x=e.target.closest("button[data-x]");if(x){shut.push(x.dataset.x);try{localStorage.setItem("cr-al",JSON.stringify(shut.slice(-20)))}catch(e){}gc("alert-close");render();return}
     const a=e.target.closest("a");if(a)gc("alert-"+({q:"quake",w:"river",a:"air"})[a.dataset.k])}}
-  $("hero").innerHTML=`<div><div class="eyebrow">${fl?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div>${vSplit(T.verdict[L0])}<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>
+  $("hero").innerHTML=`<div><div class="eyebrow">${fl&&focus!==addDays(today,1)?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div>${vSplit(T.verdict[L0],focus===addDays(today,1)?T.tomorrow:"")}${focus===addDays(today,1)&&oFresh&&nl>L0?nowWarn(T,nl,dv):""}<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>
    <div class="side">${has?`<div class="rn eyebrow">${T.rightNow}</div>`:""}<div class="disc" style="background:var(--b${nl})"><span class="u">${has&&(!oFresh||OBS.slice(0,10)===today)?T.pmNow:"PM2.5"}</span><span class="v">${Math.round(dv)}</span><span class="l">${T.band[nl]}</span></div><div class="nowline"><span class="nl1">${oFresh?T.stHere+" · "+(OBS.slice(0,10)===today?"":T.yest+" ")+OBS.slice(11)+(lang==="th"?" น.":""):has?T.now+" · "+T.modelTag:nk.slice(11,16)}</span>${oFresh?`<span class="nl0">${T.oneHour}</span>`:""}${AP?`<span class="ap"><b>${T.apM[AP.m]}</b></span><span class="ap">${T.apVis(AP.km)}${AP.wx?" · "+T.apWx[AP.wx]:""}</span><span class="ap"><span class="num">${dual(AP.temp)}</span>${AP.wind==null?"":" · "+T.apWind[AP.wind<2?0:AP.wind<12?1:AP.wind<30?2:3]}</span><span class="ap aps">${T.apSrc(AP.ck)}</span>`:nw?`<span class="sep1"> · </span><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div></div>`;
   {const rg=document.querySelector("svg.ridge");if(rg)rg.style.opacity=AP?[1,.6,.3][AP.m]:1}
   const ph=[[6,9],[11,14],[17,19]];
