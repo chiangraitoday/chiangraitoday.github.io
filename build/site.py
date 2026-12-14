@@ -17,9 +17,10 @@ home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
 app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F3F6F5"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
 og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
 doc = f'''<!doctype html>
-<html lang="th">
+<html lang="th" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="{desc}">
 {'' if cfg.get('index') else '<meta name="robots" content="noindex">'}
