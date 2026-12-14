@@ -175,7 +175,7 @@ en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:
  noRain:"No rain expected",someRain:p=>`Small chance of rain (${p}%)`,rain:p=>`Rain likely (${p}%). Take an umbrella`,rainAir:m=>`About ${m} mm of rain expected. Rain usually clears the air`,
  upd:"updated",temps:(lo,hi)=>`${lo} at dawn, up to ${hi} in the afternoon`,cold:"Cool morning. Bring a jacket if you ride",fog:"Morning fog possible. Ride with lights on",
  now:"now",parts:["Morning","Midday","Evening"],partH:["06–09","11–14","17–19"],rainS:"rain",
- hStrip:"Air quality, hour by hour",sStrip:"Today and the next 2 days. Left of the \"now\" line: measured at the city station. Right of it: our forecast. Touch or drag to read any hour.",tagM:"measured",tagF:"forecast",bestH:"Cleanest 3 hours in daylight",bestNone:"daylight is over",
+ hStrip:"Air quality, hour by hour",sStrip:"Today and the next 2 days. Measured at the city station up to its latest published hour, usually 1 to 2 hours ago. After that, including \"now\": our forecast. Touch or drag to read any hour.",nowF:"now (forecast)",lastM:(h,v)=>`last measured ${h}: <b class="num">${v}</b>`,tagM:"measured",tagF:"forecast",bestH:"Cleanest 3 hours in daylight",bestNone:"daylight is over",
  hSt:"Station 24-hour averages",sSt:t=>`The official figure for each station, published at ${t}.`,measAt:"measured",measY:"measured yesterday",modelTag:"forecast",
  stCap:"Source: Air4Thai, Pollution Control Department. These are averages over the last 24 hours, so they move more slowly than the hourly figure at the top of the page.",
  hScore:"Can you trust this forecast?",sScore:n=>`We checked the last ${n} days. Was the forecast for the next day's air level right?`,scOurs:"This page",scModel:"Worldwide computer forecast",scOf:(a,b)=>`${a} of ${b} days`,
@@ -259,7 +259,7 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  noRain:"ไม่มีฝน",someRain:p=>`มีโอกาสฝนเล็กน้อย (${p}%)`,rain:p=>`มีโอกาสฝนตกสูง (${p}%) ควรพกร่ม`,rainAir:m=>`คาดว่าจะมีฝนประมาณ ${m} มม. ฝนมักช่วยให้ฝุ่นลดลง`,
  upd:"อัปเดต",temps:(lo,hi)=>`เช้ามืด ${lo} ช่วงบ่ายสูงสุด ${hi}`,cold:"เช้าอากาศเย็น ขี่รถควรใส่เสื้อกันหนาว",fog:"อาจมีหมอกตอนเช้า ขับขี่ควรเปิดไฟ",
  now:"ตอนนี้",parts:["เช้า","กลางวัน","เย็น"],partH:["06–09 น.","11–14 น.","17–19 น."],rainS:"ฝน",
- hStrip:"ฝุ่นรายชั่วโมง",sStrip:"วันนี้และอีก 2 วัน ด้านซ้ายของเส้น \"ตอนนี้\" คือค่าที่วัดได้จากสถานีในตัวเมือง ด้านขวาคือค่าพยากรณ์ แตะหรือลากเพื่อดูค่าแต่ละชั่วโมง",tagM:"ค่าที่วัดได้",tagF:"ค่าพยากรณ์",bestH:"ช่วง 3 ชั่วโมงที่อากาศดีที่สุดในเวลากลางวัน",bestNone:"หมดช่วงกลางวันแล้ว",
+ hStrip:"ฝุ่นรายชั่วโมง",sStrip:"วันนี้และอีก 2 วัน ค่าที่วัดได้จากสถานีในตัวเมืองแสดงถึงชั่วโมงล่าสุดที่เผยแพร่ ซึ่งมักช้าไป 1–2 ชั่วโมง หลังจากนั้นรวมถึง \"ตอนนี้\" คือค่าพยากรณ์ แตะหรือลากเพื่อดูค่าแต่ละชั่วโมง",nowF:"ตอนนี้ (พยากรณ์)",lastM:(h,v)=>`วัดได้ล่าสุด ${h} น.: <b class="num">${v}</b>`,tagM:"ค่าที่วัดได้",tagF:"ค่าพยากรณ์",bestH:"ช่วง 3 ชั่วโมงที่อากาศดีที่สุดในเวลากลางวัน",bestNone:"หมดช่วงกลางวันแล้ว",
  hSt:"ค่าเฉลี่ย 24 ชั่วโมงของสถานี",sSt:t=>`ค่าทางการของแต่ละสถานี เผยแพร่เมื่อ ${t}`,measAt:"วัดได้เมื่อ",measY:"วัดได้เมื่อวานนี้เวลา",modelTag:"ค่าพยากรณ์",
  stCap:"ที่มา: Air4Thai กรมควบคุมมลพิษ ค่าเหล่านี้เป็นค่าเฉลี่ย 24 ชั่วโมงที่ผ่านมา จึงเปลี่ยนแปลงช้ากว่าค่ารายชั่วโมงที่ด้านบนของหน้า",
  hScore:"พยากรณ์นี้เชื่อถือได้แค่ไหน",sScore:n=>`ตรวจสอบย้อนหลัง ${n} วัน พยากรณ์ระดับฝุ่นของวันถัดไปถูกต้องหรือไม่`,scOurs:"หน้านี้",scModel:"พยากรณ์คอมพิวเตอร์ระดับโลก",scOf:(a,b)=>`${a} จาก ${b} วัน`,
@@ -379,7 +379,7 @@ let AIR=null;const OBS=D.aq.obsUntil||"";
 function readout(k){const T=L[lang],el=$("readout");const d=k.slice(0,10),h=k.slice(11,16);
   if(!(k in AQ)){el.textContent=T.nodata;return}
   const l=lvl(AQ[k]),w=WX[k];
-  el.innerHTML=`<b>${wd(d,{weekday:"short"})} ${h}</b><span>${sw(l)} PM2.5 <b class="num">${Math.round(AQ[k])}</b> · ${T.band[l]}</span><span>${OBS&&k<=OBS?T.tagM:T.tagF}</span>`+(w?`<span class="num">${dual(w.t)}</span><span>${T.rainS} <span class="num">${w.p||0}%</span></span>`:"")}
+  el.innerHTML=`<b>${wd(d,{weekday:"short"})} ${h}</b><span>${sw(l)} PM2.5 <b class="num">${Math.round(AQ[k])}</b> · ${T.band[l]}</span><span>${OBS&&k<=OBS?T.tagM:T.tagF}</span>${k===nowKey&&OBS&&OBS<k&&OBS.slice(0,10)===today&&(OBS in AQ)?`<span>${sw(lvl(AQ[OBS]))} ${T.lastM(OBS.slice(11,16),Math.round(AQ[OBS]))}</span>`:""}`+(w?`<span class="num">${dual(w.t)}</span><span>${T.rainS} <span class="num">${w.p||0}%</span></span>`:"")}
 function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.time[D.aq.time.length-1].slice(0,10),base=has?today:addDays(last,-2),ks=[];
   for(let n=0;n<3;n++){const d=addDays(base,n);if(d>last)break;for(let h=0;h<24;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)ks.push(k)}}
   const n=ks.length;if(n<2){box.textContent=T.nodata;return}
@@ -394,7 +394,7 @@ function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.tim
   ks.forEach((k,i)=>{const h=+k.slice(11,13),d=k.slice(0,10);if(h===0&&i>0)s+=`<line class="dv" x1="${f(x(i))}" x2="${f(x(i))}" y1="${t}" y2="${yb+30}"/>`;
     if(h===6||h===12||h===18)s+=`<text class="ht" text-anchor="middle" x="${f(x(i))}" y="${yb+13}">${pad(h)}</text>`;
     if(h===12)s+=`<text class="dt" text-anchor="middle" x="${f(x(i))}" y="${yb+31}">${d===today?T.today:wd(d,{weekday:"short",day:"numeric"})}</text>`});
-  if(now>=0){const xn=x(now),end=xn>W-80;s+=`<line class="nowl" x1="${f(xn)}" x2="${f(xn)}" y1="${t-6}" y2="${yb}"/><circle class="nowd" cx="${f(xn)}" cy="${f(y(vs[now]))}" r="4.5"/><text class="nowt" text-anchor="${end?"end":"start"}" x="${f(xn+(end?-6:6))}" y="${t}">${T.now}</text>`}
+  if(now>=0){const xn=x(now),nf=!(OBS&&nowKey<=OBS),end=xn>W-(nf?120:80);s+=`<line class="nowl" x1="${f(xn)}" x2="${f(xn)}" y1="${t-6}" y2="${yb}"/><circle class="nowd" cx="${f(xn)}" cy="${f(y(vs[now]))}" r="4.5"/><text class="nowt" text-anchor="${end?"end":"start"}" x="${f(xn+(end?-6:6))}" y="${t}">${nf?T.nowF:T.now}</text>`}
   s+=`<g id="scrub" visibility="hidden"><line class="scl" y1="${t}" y2="${yb}"/><circle class="scd" r="5"/></g>`;
   box.innerHTML=`<svg class="airchart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.hStrip}">${s}</svg>`;
   AIR={ks,vs,x,y,l,pw,n,W};readout(sel&&ks.includes(sel)?sel:(has?nowKey:ks[n-1]));
