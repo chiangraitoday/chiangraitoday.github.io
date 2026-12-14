@@ -5,7 +5,7 @@ cfg = json.load(open('../site.json'))
 s = open('index.html').read()
 i = s.index('<div class="wrap">'); head, body = s[:i], s[i:]
 head = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
-desc = "ฝุ่น อากาศ จุดความร้อน และระดับน้ำของเชียงราย หน้าชุมชน ใช้ฟรี · Air, weather, fires and rivers for Chiang Rai. A free community page."
+desc = "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย ในหน้าเดียว ใช้ฟรี · Air quality, fires, weather, rivers and earthquakes for Chiang Rai. Free, no ads."
 icon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234E7D'/%3E%3Cpath d='M3 24l7-9 4 5 6-10 9 14z' fill='%23EDF2F1'/%3E%3C/svg%3E"
 code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # visit counter, off when empty
 gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
@@ -24,6 +24,7 @@ doc = f'''<!doctype html>
 <meta name="description" content="{desc}">
 {'' if cfg.get('index') else '<meta name="robots" content="noindex">'}
 <link rel="canonical" href="{cfg['url']}">
+<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "Chiang Rai Today", "alternateName": ["เชียงรายวันนี้", "chiangraitoday.org"], "url": cfg["url"], "inLanguage": ["th", "en"]}, ensure_ascii=False)}</script>
 <meta property="og:title" content="Chiang Rai Today · เชียงรายวันนี้">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
