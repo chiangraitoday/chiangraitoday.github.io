@@ -20,7 +20,7 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 5
     outputs:
       go: ${{ steps.age.outputs.go }}
     steps:
@@ -41,6 +41,19 @@ jobs:
             fi
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
+      # The air alert runs here, on every timer slot (about every 10 minutes), so it does not wait for the hourly build.
+      - uses: actions/checkout@v6
+      - name: LINE alert when the measured air changes level (build/alert.py; never fails the run)
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+        run: cd build && python3 alert.py
+      - name: Keep the alert state
+        run: |
+          if [ -n "$(git status --porcelain data/alert.json)" ]; then
+            git config user.name "Chiang Rai Today"
+            git config user.email "chiangraitoday@users.noreply.github.com"
+            git add data/alert.json && git commit -q -m "alert state $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Alert state not saved this time."
+          fi
   refresh:
     needs: gate
     if: needs.gate.outputs.go == 'yes'
@@ -85,15 +98,11 @@ jobs:
         run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4
-      - name: LINE alert when the measured air changes level (build/alert.py; never fails the run)
-        env:
-          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
-        run: cd build && ../.venv/bin/python alert.py
       - name: Keep the forecast log and the sensor log
         run: |
           cp build/log.json data/log.json
           if [ -n "$(git status --porcelain data)" ]; then
             git config user.name "Chiang Rai Today"
             git config user.email "chiangraitoday@users.noreply.github.com"
-            git add data && git commit -q -m "data log $(TZ=Asia/Bangkok date '+%F %H:%M')" && git push -q || echo "Log not saved this time. The next build tries again."
+            git add data && git commit -q -m "data log $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Log not saved this time. The next build tries again."
           fi

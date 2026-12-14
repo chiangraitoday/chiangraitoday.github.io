@@ -1,5 +1,7 @@
 # Sends a LINE message when the air measured at the city station changes level in a way that matters.
-# Runs after each build. Reads the page data (index.html) and the last alert state (../data/alert.json).
+# Runs in the workflow's gate job, about every 10 minutes, apart from the hourly build. It fetches the station's
+# hourly readings itself (Air4Thai history feed, like obs_fetch.py) and falls back to the built page (index.html).
+# The last alert state is ../data/alert.json.
 # Needs the repo secret LINE_TOKEN (channel access token). Without it, it does nothing.
 # Sends by broadcast: everyone who has added the account as a LINE friend gets it. Each follower counts
 # against the monthly quota (free plan: 300), so check the follower count before sharing the QR code widely.
@@ -37,6 +39,29 @@ def strings():
     adv_en = [v.split(". ", 1)[1] if ". " in v else "" for v in verd[0]]
     adv_th = [v.split(" ", 1)[1] if " " in v else "" for v in verd[1]]
     return band[0], band[1], adv_en, adv_th
+
+
+def reading_live():
+    """Latest hourly PM2.5 for the city station (57t), straight from Air4Thai. None if it fails."""
+    import ssl
+    try:
+        ctx = ssl.create_default_context()
+        ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+        ctx.load_verify_locations(os.path.join(HERE, "le-chain.pem"))
+        today = datetime.now(BKK).date()
+        u = ("https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID=57t&param=PM25&type=hr"
+             f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
+        req = urllib.request.Request(u, headers={"User-Agent": "ChiangRaiToday community page"})
+        rows = json.load(urllib.request.urlopen(req, timeout=30, context=ctx))["stations"][0]["data"]
+        good = [r for r in rows if r.get("PM25") is not None and 0 <= r["PM25"] < 1000]
+        if not good:
+            return None
+        r = max(good, key=lambda r: r["DATETIMEDATA"])
+        at = datetime.fromisoformat(r["DATETIMEDATA"][:16].replace(" ", "T")).replace(tzinfo=BKK)
+        return float(r["PM25"]), at
+    except Exception as e:
+        print("alert: station fetch failed,", type(e).__name__)
+        return None
 
 
 def reading(page):
@@ -103,7 +128,8 @@ def main():
     if not dry and not token:
         print("alert: no LINE secrets, nothing sent")
         return
-    r = reading(os.path.join(HERE, "index.html"))
+    page = os.path.join(HERE, "index.html")
+    r = reading_live() or (reading(page) if os.path.exists(page) else None)
     if not r:
         print("alert: no measured reading in the page")
         return
