@@ -88,7 +88,6 @@ jobs:
       - name: LINE alert when the measured air changes level (build/alert.py; never fails the run)
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
-          LINE_TO: ${{ secrets.LINE_TO }}
         run: cd build && ../.venv/bin/python alert.py
       - name: Keep the forecast log and the sensor log
         run: |

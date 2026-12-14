@@ -1,6 +1,8 @@
 # Sends a LINE message when the air measured at the city station changes level in a way that matters.
 # Runs after each build. Reads the page data (index.html) and the last alert state (../data/alert.json).
-# Needs two repo secrets: LINE_TOKEN (channel access token) and LINE_TO (who gets it). Without them it does nothing.
+# Needs the repo secret LINE_TOKEN (channel access token). Without it, it does nothing.
+# Sends by broadcast: everyone who has added the account as a LINE friend gets it. Each follower counts
+# against the monthly quota (free plan: 300), so check the follower count before sharing the QR code widely.
 # Never fails the build: every problem is printed and the script exits 0.
 #
 # Rule:
@@ -65,12 +67,13 @@ def message(kind, v, at, B):
     else:
         en = f"Air quality got better: {ben[l].lower()} (PM2.5 {n}, city station, {hm}). {aen[l]}"
         th = f"คุณภาพอากาศดีขึ้น: {bth[l]} (PM2.5 {n} สถานีในเมือง {hm} น.) {ath[l]}"
-    return f"{en}\n\n{th}\n\nchiangraitoday.org"
+    dot = "🔵🟢🟡🟠🔴"[l]   # the page's colours: blue, green, yellow, orange, red
+    return f"{dot} {en}\n\n{th}\n\nchiangraitoday.org"
 
 
-def send(text, token, to):
-    body = json.dumps({"to": to, "messages": [{"type": "text", "text": text}]}).encode()
-    req = urllib.request.Request("https://api.line.me/v2/bot/message/push", data=body, method="POST",
+def send(text, token):
+    body = json.dumps({"messages": [{"type": "text", "text": text}]}).encode()
+    req = urllib.request.Request("https://api.line.me/v2/bot/message/broadcast", data=body, method="POST",
                                  headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.status
@@ -96,8 +99,8 @@ def decide(v, at, now, st):
 
 
 def main():
-    token, to, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("LINE_TO", ""), os.environ.get("ALERT_DRY") == "1"
-    if not dry and not (token and to):
+    token, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("ALERT_DRY") == "1"
+    if not dry and not token:
         print("alert: no LINE secrets, nothing sent")
         return
     r = reading(os.path.join(HERE, "index.html"))
@@ -115,7 +118,7 @@ def main():
             print(text)
             return
         try:
-            print("alert: LINE answered", send(text, token, to))
+            print("alert: LINE answered", send(text, token))
         except Exception as e:
             print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", ""))
             return
