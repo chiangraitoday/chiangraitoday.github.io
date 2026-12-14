@@ -101,7 +101,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 #hlLead .ic{color:var(--ink2);width:1.25em;height:1.25em;margin-right:.4em}
 .rlead{margin:0 0 8px;font:600 16px/1.5 var(--f-b)}.radv{margin:0 0 12px;padding-left:20px;font-size:14px;color:var(--ink2)}.radv li{margin:5px 0}.panel.rv{position:relative;overflow:hidden;padding-bottom:56px}.rvw{position:absolute;left:0;bottom:0;width:100%;height:46px;display:block}
 .week{display:flex;flex-direction:column}
-.wr{display:grid;grid-template-columns:62px 26px minmax(0,1fr) 58px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
+.wr{display:grid;grid-template-columns:62px 36px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft)}
 .wr:last-child{border-bottom:0}
 .wr .d{font-weight:600;font-size:14px;line-height:1.2}.wr .d small{display:block;font-weight:400;font-size:12px;color:var(--ink3)}
 .wr svg{width:24px;height:24px;color:var(--ink2)}
@@ -109,7 +109,7 @@ h2{font:600 20px/1.3 var(--f-d);margin:0 0 4px}
 .rng .lo{color:var(--ink3);text-align:right}.track{height:8px;border-radius:4px;background:var(--soft);position:relative}
 .track i{position:absolute;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,var(--b0),var(--b2),var(--b3))}
 .sky{font-size:12px;color:var(--ink3);grid-column:3;margin-top:-6px}
-.rain{font-size:13px;text-align:right;color:var(--ink2)}.rain.wet{color:var(--accent);font-weight:600}
+.rain{font-size:13px;text-align:right;color:var(--ink2)}.wic{display:flex;flex-direction:column;align-items:center;gap:1px}.wic .wp{font:600 11.5px/1 var(--f-b);color:var(--ink3);font-variant-numeric:tabular-nums}.wic .wp.wet{color:var(--accent)}.track .now{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px var(--surface),0 1px 3px rgba(0,0,0,.35)}.rain.wet{color:var(--accent);font-weight:600}
 .trend{display:flex;align-items:flex-end;gap:6px;height:170px}
 .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
 .tb .bv{font:400 12px var(--f-m);color:var(--ink2)}
@@ -240,7 +240,7 @@ en:{title:"Chiang Rai Today",where:"A free community page for Chiang Rai",today:
  cCap:' Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.',
  hRiver:"Kok River water",rLead:"Arsenic has tested above Thailand's limit in the Kok River.",rAdv:["Do not drink untreated river water or cook with it.","Avoid river shellfish. Follow Fisheries Department notices on fish.","Skin irritation after river contact: call the disease control hotline, 1422."],rMore:"Latest test and sources",
  rRound:(r,w)=>r.text_en?r.text_en:r.n?`Latest official round we could confirm: ${w}, ${r.lo} to ${r.hi} mg/L at ${r.n} points (limit ${r.limit}).`:`Latest official round we could confirm: ${w}. Every Kok River point tested within the limit (${r.limit} mg/L).`,rSrc:"Source: Pollution Control Department, as reported by ",rSrcO:"Source: Pollution Control Department, ",rMap:"Area-by-area guidance: the universities' risk map (not an official announcement).",rChecked:d=>`Last checked: ${d}.`,rOld:m=>`This round is ${m} months old. Newer results may exist: check the <a href="https://www.pcd.go.th" target="_blank" rel="noopener">Pollution Control Department</a>.`,
- hWeek:"The week ahead",sWeek:"Low and high temperature, and the chance of rain.",
+ hWeek:"The week ahead",sWeek:"Bars run from the night's low to the day's high. White dot: the temperature now. Under each icon: the chance of rain.",wNow:t=>`Now ${t}°`,wRain:p=>`${p}% chance of rain`,wMaybe:"Showers possible",
  hTrend:"Is the air getting better or worse?",sTrend:"Daily average PM2.5. Solid bars were measured at the city station. Faded bars are forecasts.",
  sunrise:"Sunrise",sunset:"Sunset",uv:"UV index",uvL:["Low","Moderate","High","Very high","Extreme"],uvS:"at midday",
  hScale:"What the colours mean",scaleNote:["The colours follow Thailand's official PM2.5 scale, in micrograms per cubic metre (µg/m³).","The official scale is for a 24-hour average. Here it is applied to each hour, so a single hour can look worse or better than the day."],
@@ -324,7 +324,7 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  cCap:' แผนที่: © ผู้ร่วมจัดทำ <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
  hRiver:"น้ำในแม่น้ำกก",rLead:"ตรวจพบสารหนูในแม่น้ำกกเกินค่ามาตรฐานของประเทศไทย",rAdv:["ไม่ควรดื่มหรือใช้น้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัดในการประกอบอาหาร","หลีกเลี่ยงหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา","หากมีอาการระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทรสายด่วนกรมควบคุมโรค 1422"],rMore:"ผลตรวจล่าสุดและแหล่งข้อมูล",
  rRound:(r,w)=>r.text_th?r.text_th:r.n?`ผลตรวจทางการรอบล่าสุดที่ยืนยันได้: ${w} พบ ${r.lo} ถึง ${r.hi} มก./ล. ใน ${r.n} จุด (ค่ามาตรฐาน ${r.limit})`:`ผลตรวจทางการรอบล่าสุดที่ยืนยันได้: ${w} ทุกจุดตรวจวัดในแม่น้ำกกอยู่ในเกณฑ์มาตรฐาน (${r.limit} มก./ล.)`,rSrc:"ที่มา: กรมควบคุมมลพิษ ตามรายงานของ ",rSrcO:"ที่มา: กรมควบคุมมลพิษ ",rMap:"คำแนะนำรายพื้นที่: แผนที่ความเสี่ยงของมหาวิทยาลัย (ไม่ใช่ประกาศทางราชการ)",rChecked:d=>`ตรวจสอบล่าสุด: ${d}`,rOld:m=>`ผลตรวจรอบนี้ผ่านมาแล้ว ${m} เดือน อาจมีผลตรวจที่ใหม่กว่า โปรดตรวจสอบจาก<a href="https://www.pcd.go.th" target="_blank" rel="noopener">กรมควบคุมมลพิษ</a>`,
- hWeek:"7 วันข้างหน้า",sWeek:"อุณหภูมิต่ำสุด สูงสุด และโอกาสฝน",
+ hWeek:"7 วันข้างหน้า",sWeek:"แถบแสดงอุณหภูมิต่ำสุดตอนกลางคืนถึงสูงสุดตอนกลางวัน จุดสีขาวคืออุณหภูมิตอนนี้ ตัวเลขใต้ไอคอนคือโอกาสฝนตก",wNow:t=>`ตอนนี้ ${t}°`,wRain:p=>`โอกาสฝนตก ${p}%`,wMaybe:"อาจมีฝนเล็กน้อย",
  hTrend:"ฝุ่นกำลังดีขึ้นหรือแย่ลง",sTrend:"ค่าเฉลี่ย PM2.5 รายวัน แท่งสีเข้มคือค่าที่วัดได้จากสถานีในตัวเมือง แท่งสีจางคือค่าพยากรณ์",
  sunrise:"พระอาทิตย์ขึ้น",sunset:"พระอาทิตย์ตก",uv:"ดัชนียูวี",uvL:["ต่ำ","ปานกลาง","สูง","สูงมาก","สูงจัด"],uvS:"ช่วงเที่ยง",
  hScale:"ความหมายของสี",scaleNote:["สีอ้างอิงตามเกณฑ์ PM2.5 ของประเทศไทย หน่วยไมโครกรัมต่อลูกบาศก์เมตร (มคก./ลบ.ม.)","เกณฑ์ทางการใช้กับค่าเฉลี่ย 24 ชั่วโมง ในหน้านี้นำมาใช้กับค่ารายชั่วโมง บางชั่วโมงจึงอาจดูดีหรือแย่กว่าค่าเฉลี่ยทั้งวัน"],
@@ -667,8 +667,9 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     $("kg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("kg").querySelectorAll("button[aria-pressed=true]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed","true");kgP=+b.dataset.i;kgR=+b.dataset.j;draw();gc("tap-kok-grid")}}}
   $("hWeek").textContent=T.hWeek;$("sWeek").textContent=T.sWeek;
   const mn=Math.min(...D.day.tmin),mx=Math.max(...D.day.tmax),sp=Math.max(1,mx-mn);
-  $("week").innerHTML=D.day.time.map((d,i)=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kind(D.day.code[i]);
-    return `<div class="wr"><div class="d">${d===today?T.today:wd(d,{weekday:"short"})}<small class="num">${wd(d,{day:"numeric",month:"short"})}</small></div>${glyph(k)}<div class="rng"><span class="lo num">${Math.round(lo)}°</span><span class="track"><i style="left:${(lo-mn)/sp*100}%;right:${(mx-hi)/sp*100}%"></i></span><span class="num">${Math.round(hi)}°</span></div><div class="rain num${p>=50?" wet":""}">${p}%</div><div class="sky">${T.sky[k]}${lang==="en"?` · <span class="num">${toF(lo)}–${toF(hi)}°F</span>`:""}</div></div>`}).join("");
+  const tNow=(()=>{const ap=D.ap;if(ap&&ap.temp!=null&&Date.now()-Date.parse(ap.at)<3*36e5)return ap.temp;const h=new Date(Date.now()+7*36e5).toISOString().slice(0,13)+":00",j=D.wx.time.indexOf(h);return j>=0?D.wx.temp[j]:null})();
+  $("week").innerHTML=D.day.time.map((d,i)=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kind(D.day.code[i]),nowDot=d===today&&tNow!=null?`<b class="now" role="img" aria-label="${T.wNow(Math.round(tNow))}" style="left:${Math.min(100,Math.max(0,(tNow-mn)/sp*100))}%"></b>`:"",sky=k==="rain"&&p<50?T.wMaybe:T.sky[k];
+    return `<div class="wr"><div class="d">${d===today?T.today:wd(d,{weekday:"short"})}<small class="num">${wd(d,{day:"numeric",month:"short"})}</small></div><div class="wic">${glyph(k)}${p>=10?`<span class="wp${p>=50?" wet":""}" aria-label="${T.wRain(p)}">${p}%</span>`:""}</div><div class="rng"><span class="lo num">${Math.round(lo)}°</span><span class="track"><i style="left:${(lo-mn)/sp*100}%;right:${(mx-hi)/sp*100}%"></i>${nowDot}</span><span class="num">${Math.round(hi)}°</span></div><div class="sky">${sky}${lang==="en"?` · <span class="num">${toF(lo)}–${toF(hi)}°F</span>`:""}</div></div>`}).join("");
   {const S=D.race,Y=D.year,sec=$("raceSec");let ok=false;
    if(S&&Y&&S.past[S.y-1]){const P=S.past,LS=P[S.y-1],N=LS.pm.length,off=Math.round((Date.UTC(S.y,0,1)-new Date(Y.d0+"T00:00:00Z"))/864e5),k=Math.min(N,Y.pm.length-off);
     if(off>=0&&k>=0){ok=true;const offS=today>S.y+"-06-30";const th=lang==="th",loc=th?"th-TH":"en-GB",ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13,nf=v=>v.toLocaleString(th?"th-TH":"en-US"),done=k>=N,yl=y=>th?y+543:y,f=v=>v.toFixed(1),W=705;
