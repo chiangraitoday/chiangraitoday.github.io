@@ -807,6 +807,6 @@ if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"en
  $("cmap").addEventListener("click",()=>{if(csel!=null)gc("tap-river-map")});$("cleg").addEventListener("click",()=>gc("tap-river-map"));
  $("strip").addEventListener("pointerup",()=>gc("tap-air-chart"));
  document.addEventListener("toggle",e=>{const d=e.target;if(d&&d.tagName==="DETAILS"&&d.open){const m=d.querySelector("summary");gc("open-"+(d.id||(m&&m.id)||"fold"))}},true);
- if(window.IntersectionObserver){const tm={},io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id;const ok=e.isIntersecting&&(e.intersectionRatio>=.6||e.intersectionRect.height>=innerHeight*.5);if(!ok){clearTimeout(tm[k]);tm[k]=0}else if(!tm[k])tm[k]=setTimeout(()=>gc("seen-"+nm[k]),1500)}),{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
-  Object.keys(nm).forEach(k=>{if($(k)&&!$(k).hidden)io.observe($(k))})}}
+ if(window.IntersectionObserver){const tm={},tl={},io=new IntersectionObserver(es=>es.forEach(e=>{const k=e.target.id;const ok=e.isIntersecting&&(e.intersectionRatio>=.6||e.intersectionRect.height>=innerHeight*.5);if(!ok){clearTimeout(tm[k]);tm[k]=0;clearTimeout(tl[k]);tl[k]=0}else{if(!tm[k])tm[k]=setTimeout(()=>gc("seen-"+nm[k]),1500);if(!tl[k])tl[k]=setTimeout(()=>gc("linger-"+nm[k]),5000)}}),{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]});
+  Object.keys(nm).forEach(k=>{if($(k))io.observe($(k))})}}
 </script>
