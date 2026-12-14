@@ -800,6 +800,8 @@ if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"en
  const nm={stSec:"stations",airSec:"air",nbSec:"neighbourhood",fireSec:"fires",wlSec:"rivers",rvSec:"kok-water",weekSec:"week",trendSec:"trend",yPane:"year",raceSec:"season",hillSec:"hills",scoreSec:"score",uvSec:"uv",eqSec:"quakes"};
  $("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(a)gc("jump-"+(nm[a.getAttribute("href").slice(1)]||"x"))});
  $("toTop").addEventListener("click",()=>gc("tap-top"));
+ // In-page links (shortcut bar, back to top) scroll without changing the address. A hash change counts as a navigation in Chrome on iPhone, which then offers to translate the page again.
+ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;const id=a.getAttribute("href").slice(1);if(!id||id==="th"||id==="en")return;const t=document.getElementById(id);if(!t)return;e.preventDefault();const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;if(id==="top")scrollTo({top:0,behavior:rm?"auto":"smooth"});else t.scrollIntoView({behavior:rm?"auto":"smooth",block:"start"})});
   {const J=$("jump"),W=J.parentElement,mb=parseFloat(getComputedStyle(J).marginBottom)||0;let on=false,busy=0;
    const prev=()=>{let e=J.previousElementSibling;while(e&&!e.getClientRects().length)e=e.previousElementSibling;return e};
    let act=null;
