@@ -81,20 +81,20 @@ def reading(page):
 
 
 def message(kind, v, at, B):
+    # Short on purpose (15 Dec): one headline and one line of advice per language, then a link to the air card.
     ben, bth, aen, ath = B
     l, hm = lvl(v), at.strftime("%H:%M")
     n = round(v)
-    if kind == "on":
-        en = f"Chiang Rai Today air alerts are on. Now: {ben[l].lower()} (PM2.5 {n}, city station, {hm})."
-        th = f"เปิดการแจ้งเตือนคุณภาพอากาศแล้ว ตอนนี้: {bth[l]} (PM2.5 {n} สถานีในเมือง {hm} น.)"
-    elif kind == "up":
-        en = f"Air quality got worse: {ben[l].lower()} (PM2.5 {n}, city station, {hm}). {aen[l]}"
-        th = f"คุณภาพอากาศแย่ลง: {bth[l]} (PM2.5 {n} สถานีในเมือง {hm} น.) {ath[l]}"
-    else:
-        en = f"Air quality got better: {ben[l].lower()} (PM2.5 {n}, city station, {hm}). {aen[l]}"
-        th = f"คุณภาพอากาศดีขึ้น: {bth[l]} (PM2.5 {n} สถานีในเมือง {hm} น.) {ath[l]}"
     dot = "🔵🟢🟡🟠🔴"[l]   # the page's colours: blue, green, yellow, orange, red
-    return f"{dot} {en}\n\n{th}\n\nchiangraitoday.org"
+    if kind == "on":
+        en, th = "Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"
+    elif kind == "up":
+        en, th = "Air got worse", "ฝุ่นแย่ลง"
+    else:
+        en, th = "Air got better", "ฝุ่นดีขึ้น"
+    en = f"{dot} {en} · PM2.5 {n} at {hm}\n{aen[l]}"
+    th = f"{th} · PM2.5 {n} เวลา {hm} น.\n{ath[l]}"
+    return f"{en}\n\n{th}\n\nhttps://chiangraitoday.org/s/air/"
 
 
 def send(text, token):
