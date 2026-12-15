@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 BKK = ZoneInfo("Asia/Bangkok")
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "..", "data", "alert.json")
+LOG = os.path.join(HERE, "..", "data", "alerts_log.jsonl")   # running history for the desk: one line per send, failure or first hold
 COOL = timedelta(hours=3)
 QUIET = (23, 6)
 
@@ -123,6 +124,23 @@ def decide(v, at, now, st):
     return ("up" if l > last else "down"), {"band": l, "sent": now.isoformat()}
 
 
+def held_reason(v, at, now, st):
+    """Why a change worth a message was not sent this run, or None."""
+    if not st: return None
+    l, last = lvl(v), st["band"]
+    if l == last or (l <= 1 and last <= 1): return None
+    if now - at > timedelta(hours=3) or at - now > timedelta(hours=1): return "stale"
+    if now.hour >= QUIET[0] or now.hour < QUIET[1]: return "quiet"
+    return "cooldown"
+
+
+def log(entry):
+    try:
+        with open(LOG, "a") as f: f.write(json.dumps(entry, separators=(",", ":")) + "\n")
+    except Exception as e:
+        print("alert: log not written,", type(e).__name__)
+
+
 def main():
     token, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("ALERT_DRY") == "1"
     if not dry and not token:
@@ -143,11 +161,26 @@ def main():
         if dry:
             print(text)
             return
+        base = {"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": kind, "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+                "to": lvl(v), "from": st["band"] if st else None}
         try:
-            print("alert: LINE answered", send(text, token))
+            code = send(text, token)
+            print("alert: LINE answered", code)
+            log({**base, "status": "sent"})
         except Exception as e:
             print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", ""))
+            key = f"{lvl(v)}:failed"
+            if st and st.get("held") != key:      # a failing send retries every run; log it once
+                log({**base, "status": "failed", "detail": f"{type(e).__name__} {getattr(e, 'code', '')}".strip()})
+                json.dump({**st, "held": key}, open(STATE, "w"))
             return
+    elif st and not dry:
+        why = held_reason(v, at, now, st)
+        key = f"{lvl(v)}:{why}" if why else None
+        if why and st.get("held") != key:          # log a hold once, not every 10 minutes
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "up" if lvl(v) > st["band"] else "down",
+                 "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"), "to": lvl(v), "from": st["band"], "status": "held", "detail": why})
+            json.dump({**st, "held": key}, open(STATE, "w"))
     if new and not dry:
         json.dump(new, open(STATE, "w"))
 
