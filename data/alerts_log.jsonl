@@ -5,3 +5,4 @@
 {"t":"2026-12-15T15:38+07:00","rule":"line-air","kind":"down","pm":24,"at":"2026-12-15T14:00","to":1,"from":3,"status":"held","detail":"cooldown"}
 {"t":"2026-12-15T16:53+07:00","rule":"line-air","kind":"down","pm":23,"at":"2026-12-15T15:00","to":1,"from":3,"status":"sent","ch":{"tg":"failed","line":"sent"}}
 {"t":"2026-12-15T17:06+07:00","rule":"line-air","kind":"up","pm":28,"at":"2026-12-15T16:00","to":2,"from":1,"status":"held","detail":"cooldown"}
+{"t":"2026-12-15T17:12+07:00","rule":"line-air","kind":"on","pm":28,"at":"2026-12-15T16:00","to":2,"from":null,"status":"sent","ch":{"tg":"sent"}}
