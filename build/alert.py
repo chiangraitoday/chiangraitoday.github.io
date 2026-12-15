@@ -15,7 +15,7 @@
 #     except a rise to level 4, which always goes out. A change held back is looked at again next run.
 #   - The first run with secrets sends one "alerts are on" message with the current reading.
 # ALERT_DRY=1 prints the message instead of sending it, and does not save the state.
-import json, os, re, sys, urllib.request
+import json, os, re, sys, urllib.request, urllib.error
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -97,12 +97,46 @@ def message(kind, v, at, B):
     return f"{en}\n\n{th}\n\nhttps://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"   # a new link each hour, so LINE and Telegram fetch a fresh preview picture
 
 
-def send(text, token):
-    body = json.dumps({"messages": [{"type": "text", "text": text}]}).encode()
-    req = urllib.request.Request("https://api.line.me/v2/bot/message/broadcast", data=body, method="POST",
-                                 headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return r.status
+def card(kind, v, at, B):
+    """LINE Flex card (15 Dec 2026): the air card's share picture on top, the alert in both languages, and an Open button.
+    LINE counts messages per follower reached, not per message object, so this costs the same as plain text."""
+    ben, bth, aen, ath = B
+    l, hm, n = lvl(v), at.strftime("%H:%M"), round(v)
+    head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
+    col = ["#3BA7E0", "#45A862", "#F0C030", "#EE8A2B", "#E5574B"][l]
+    url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
+    t = lambda x, **k: {"type": "text", "text": x, "wrap": True, **k}
+    body = [{"type": "box", "layout": "vertical", "height": "6px", "backgroundColor": col, "cornerRadius": "3px", "contents": [{"type": "filler"}]},
+            t(f"{'🔵🟢🟡🟠🔴'[l]} {head[0]}", weight="bold", size="lg", margin="md", color="#10202F"),
+            t(f"PM2.5 {n} at {hm} · {ben[l]}", size="sm", color="#5A6978"),
+            t(aen[l], size="md", margin="sm", color="#10202F"),
+            {"type": "separator", "margin": "lg"},
+            t(f"{head[1]} · PM2.5 {n} เวลา {hm} น.", weight="bold", size="md", margin="lg", color="#10202F"),
+            t(ath[l], size="md", margin="sm", color="#10202F")]
+    bubble = {"type": "bubble",
+              "hero": {"type": "image", "url": f"https://chiangraitoday.org/s/air/og-en.png?v={at:%y%m%d%H}", "size": "full", "aspectRatio": "1200:630",
+                       "aspectMode": "cover", "action": {"type": "uri", "uri": url}},
+              "body": {"type": "box", "layout": "vertical", "spacing": "xs", "contents": body},
+              "footer": {"type": "box", "layout": "vertical", "contents": [{"type": "button", "style": "primary", "color": "#234E7D", "height": "sm",
+                         "action": {"type": "uri", "label": "Open · เปิดดู", "uri": url}}]}}
+    return {"type": "flex", "altText": f"{head[0]} · PM2.5 {n} at {hm}", "contents": bubble}
+
+
+def send(text, token, flex=None):
+    """Broadcast to LINE. Sends the card when given; if LINE rejects the card (HTTP 400), sends the plain text instead."""
+    def post(msgs):
+        body = json.dumps({"messages": msgs}).encode()
+        req = urllib.request.Request("https://api.line.me/v2/bot/message/broadcast", data=body, method="POST",
+                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status
+    if flex:
+        try:
+            return post([flex])
+        except urllib.error.HTTPError as e:
+            if e.code != 400: raise
+            print("alert: LINE refused the card, sending text instead")
+    return post([{"type": "text", "text": text}])
 
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
@@ -122,12 +156,28 @@ def tg_token(raw):
     return ""
 
 
-def send_tg(text, token):
-    body = json.dumps({"chat_id": TG_CHAT, "text": text}).encode()
-    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body, method="POST",
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return r.status
+def send_tg(text, token, kind=None, v=None, at=None):
+    """Post to the channel. With the alert details it posts the air card's picture with a short caption and an Open button,
+    like the LINE card; if Telegram refuses that (HTTP 400), it posts the plain text instead."""
+    def post(method, payload):
+        req = urllib.request.Request(f"https://api.telegram.org/bot{token}/{method}", data=json.dumps(payload).encode(), method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status
+    if kind and v is not None and at is not None:
+        ben, bth, aen, ath = strings()
+        l, hm, n = lvl(v), at.strftime("%H:%M"), round(v)
+        head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
+        url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
+        cap = (f"<b>{'🔵🟢🟡🟠🔴'[l]} {head[0]}</b>\nPM2.5 {n} at {hm} · {ben[l]}\n{aen[l]}\n\n"
+               f"<b>{head[1]} · PM2.5 {n} เวลา {hm} น.</b>\n{ath[l]}")
+        try:
+            return post("sendPhoto", {"chat_id": TG_CHAT, "photo": f"https://chiangraitoday.org/s/air/og-en.png?v={at:%y%m%d%H}", "caption": cap,
+                                      "parse_mode": "HTML", "reply_markup": {"inline_keyboard": [[{"text": "Open · เปิดดู", "url": url}]]}})
+        except urllib.error.HTTPError as e:
+            if e.code != 400: raise
+            print("alert: Telegram refused the picture post, sending text instead")
+    return post("sendMessage", {"chat_id": TG_CHAT, "text": text})
 
 
 def line_room(token):
@@ -202,7 +252,7 @@ def main():
     # Telegram joined on 15 Dec 2026 while LINE was already running: post the current level to the channel once, so it is not empty.
     if tg and st and not st.get("tg_on") and not kind and not dry:
         try:
-            send_tg(message("on", v, at, strings()), tg)
+            send_tg(message("on", v, at, strings()), tg, "on", v, at)
             print("alert: Telegram channel started")
             log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "on", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                  "to": lvl(v), "from": None, "status": "sent", "ch": {"tg": "sent"}})
@@ -220,7 +270,7 @@ def main():
         ch = {}
         if tg:
             try:
-                print("alert: Telegram answered", send_tg(text, tg)); ch["tg"] = "sent"
+                print("alert: Telegram answered", send_tg(text, tg, kind, v, at)); ch["tg"] = "sent"
             except Exception as e:
                 print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
         if token:
@@ -229,7 +279,7 @@ def main():
                 print(f"alert: LINE held, {left} messages left this month for {fol} followers"); ch["line"] = "held: quota"
             else:
                 try:
-                    print("alert: LINE answered", send(text, token)); ch["line"] = "sent"
+                    print("alert: LINE answered", send(text, token, card(kind, v, at, strings()))); ch["line"] = "sent"
                 except Exception as e:
                     print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", "")); ch["line"] = "failed"
         if "sent" not in ch.values():

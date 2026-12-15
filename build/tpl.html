@@ -960,6 +960,17 @@ if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"en
      cur();if(st===on)return;const h0=J.offsetHeight;on=st;J.classList.toggle("stuck",st);if(st){J.style.marginBottom=(mb+h0-J.offsetHeight)+"px"}else{J.style.marginBottom="";J.scrollLeft=0}};
    addEventListener("scroll",()=>{if(!busy){busy=1;requestAnimationFrame(chk)}},{passive:true});addEventListener("resize",chk);chk()}
  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a");if(a&&FB&&a.href===FB)gc("open-feedback")});
+ // Share with the card's picture (15 Dec 2026): on phones that can share files, the share sheet gets the card's picture
+ // (the same one the share link previews) plus the text and link, so chats show the big picture, as the alerts do.
+ // Pictures are fetched only for cards that have been on screen for a second, or when the button is pressed. The share
+ // never waits for a download (phones cancel a share that is not started straight from the tap): if the picture is not
+ // in hand yet, the link is shared as before.
+ const SHF=(()=>{try{return !!(navigator.canShare&&navigator.canShare({files:[new File([""],"t.png",{type:"image/png"})]}))}catch(e){return false}})(),SHIMG=new Map(),SHOK=new Map();
+ function shPic(slug){const v=(D.gen||"").replace(/[^0-9]/g,"").slice(2,10),k=slug+lang;if(!SHIMG.has(k))SHIMG.set(k,fetch(`/s/${slug}/og-${lang}.png?v=${v}`).then(r=>r.ok?r.blob():null).then(b=>{const f=b&&b.size?new File([b],`chiang-rai-today-${slug}.png`,{type:"image/png"}):null;if(f)SHOK.set(k,f);return f}).catch(()=>null));return SHIMG.get(k)}
+ if(SHF&&window.IntersectionObserver){const tm=new Map(),io=new IntersectionObserver(es=>es.forEach(en=>{const b=en.target.querySelector("[data-card]"),sl=b&&(SHSLUG[b.dataset.card]||"page");if(!b)return;
+   if(en.isIntersecting)tm.set(en.target,setTimeout(()=>shPic(sl),1000));else clearTimeout(tm.get(en.target))}),{threshold:.3});
+  document.querySelectorAll("section").forEach(sec=>{if(sec.querySelector("[data-card]"))io.observe(sec)})}
+ document.addEventListener("pointerdown",e=>{const b=SHF&&e.target.closest&&e.target.closest("[data-card]");if(b&&b.matches(".share,.cshare"))shPic(SHSLUG[b.dataset.card]||"page")},true);
  // Share: the phone's own share sheet (LINE, Messages, WhatsApp...). The hero shares the measured reading; each card shares its
  // current signal. The link goes to a small page per card (/s/<card>/) whose preview picture is that card, redrawn every build;
  // it then forwards to the card here. On a computer, the text and link are copied instead.
@@ -967,7 +978,9 @@ if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"en
   const T=L[lang],id=b.dataset.card,slug=SHSLUG[id]||"page",S=SHARE||{},h=b.closest("section"),ttl=(id==="hero")?"":((h&&[...h.querySelectorAll("h2")].find(x=>!x.hidden)||{}).textContent||"").trim(),sg=SIGS[id];
   const sb=D.score&&D.score.back,sgt=sg?sg[1]:(id==="scoreSec"&&sb&&sb.n?T.scSig(Math.round(sb.hit/sb.n*100),Math.round(sb.mhit/sb.n*100)):""),text=id==="hero"?(S.fresh?T.shareNow(S.v,T.band[S.l]):T.shareGen):T.shareCard(ttl,sgt);
   const v=(D.gen||"").replace(/[^0-9]/g,"").slice(2,10),url=`https://chiangraitoday.org/s/${slug}/${lang==="th"?"th/":""}?v=${v}`;gc("share-tap-"+slug);
-  if(navigator.share){try{await navigator.share({title:"Chiang Rai Today",text,url});gc("share-sent-"+slug)}catch(x){}return}
+  if(navigator.share){const f=SHF&&SHOK.get(slug+lang);if(SHF&&!f)shPic(slug);
+   if(f){try{await navigator.share({files:[f],text:text+"\n"+url});gc("share-sent-"+slug);gc("share-pic-"+slug);return}catch(x){if(x&&x.name==="AbortError")return}}
+   try{await navigator.share({title:"Chiang Rai Today",text,url});gc("share-sent-"+slug)}catch(x){}return}
   try{await navigator.clipboard.writeText(text+" "+url);const sp=b.querySelector("span");if(sp&&sp.offsetParent){const o=sp.textContent;sp.textContent=T.shareDone;setTimeout(()=>{sp.textContent=o},2200)}b.classList.add("done");setTimeout(()=>b.classList.remove("done"),2200);gc("share-copied-"+slug)}catch(x){window.open("https://social-plugins.line.me/lineit/share?url="+encodeURIComponent(url),"_blank","noopener")}},true);
  $("fmap").addEventListener("click",()=>{if(fsel!=null)gc("tap-fire-map")});
  $("cmap").addEventListener("click",()=>{if(csel!=null)gc("tap-river-map")});$("cleg").addEventListener("click",()=>gc("tap-river-map"));
