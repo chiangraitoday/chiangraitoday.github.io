@@ -803,10 +803,10 @@ function shareLabels(){const T=L[lang];document.querySelectorAll(".cshare").forE
 render();shareLabels();
 // Arrived from a shared card: count it, tidy the address, then go to the card once the page has drawn.
 {const q=new URLSearchParams(location.search),f=q.get("from");if(f&&/^[a-z-]{2,20}$/.test(f)){gc("arrived-share-"+f);try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}const t=location.hash.slice(1),el=t&&document.getElementById(t);if(el&&!el.hidden){let moved=false,end=Date.now()+5000;const go=()=>{if(!moved&&Date.now()<end)el.scrollIntoView({block:"start"})};["wheel","touchstart","keydown","pointerdown"].forEach(t=>addEventListener(t,()=>{moved=true},{once:true,passive:true}));go();if(window.ResizeObserver){const ro=new ResizeObserver(go);ro.observe(document.body);setTimeout(()=>ro.disconnect(),5000)}else[300,1000,2500].forEach(ms=>setTimeout(go,ms))}}}
-// Preview mode for the share pictures (build only, never in normal use): ?og=<section id> shows just that card.
+// Preview mode for the share pictures (build only, never in normal use): ?og=<section id> shows just that card, in the dark theme.
 {const o=new URLSearchParams(location.search).get("og");if(o&&(o==="hero"||SHSLUG[o])&&$(o)){const sc=$(o);sc.hidden=false;if(sc.tagName==="DETAILS")sc.open=true;const w=document.createElement("div");w.className="ogwrap";
   w.innerHTML=`<div class="ogbar"><b>Chiang Rai Today</b><span>${wd(today,{day:"numeric",month:"short"})} · ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(D.gen))}${lang==="th"?" น.":""}</span></div>`;
-  w.appendChild(sc);document.body.replaceChildren(w);document.documentElement.classList.add("ogm")}}
+  w.appendChild(sc);document.body.replaceChildren(w);document.documentElement.classList.add("ogm");document.documentElement.dataset.theme="dark"}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".ftip");if(!t)return;e.stopPropagation();e.preventDefault();if(SHUT[t.id])SHUT[t.id]();else t.hidden=true},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
 // Opened from the home screen, the page can sit for hours, and a phone may hand back a stored copy. So on opening, and on every return, ask the small health file
