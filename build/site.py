@@ -6,7 +6,7 @@ s = open('index.html').read()
 i = s.index('<div class="wrap">'); head, body = s[:i], s[i:]
 head = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
 desc = "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย ในหน้าเดียว ใช้ฟรี · Air quality (AQI, PM2.5), smoke, fires, weather, rivers and earthquakes for Chiang Rai. Free, no ads."
-icon = "data:image/svg+xml," + "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23234E7D'/%3E%3Cpath d='M3 24l7-9 4 5 6-10 9 14z' fill='%23EDF2F1'/%3E%3C/svg%3E"
+icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3CclipPath id='c'%3E%3Crect width='64' height='64' rx='14'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Crect width='64' height='64' fill='%23234E7D'/%3E%3Ccircle cx='40' cy='23' r='6.5' fill='%23E8B64A'/%3E%3Cpath d='M4 50 20 31.8l7.2 8.2 11-16.2L60 50Z' fill='%23EDF2F1'/%3E%3Cpath d='M0 45.2c12-2.4 22-.4 32-1.6 11-1.4 20 .4 32 2v20H0Z' fill='%236CB4EA'/%3E%3Cpath d='M0 50c13-2.2 23-.2 33-1.4 10-1.2 20 .2 31 1.8V64H0Z' fill='%234F86C6'/%3E%3Cpath d='M0 55.2c14-1.8 24-.2 34-1.2 10-1 20 .2 30 1.6V64H0Z' fill='%232B5C91'/%3E%3C/g%3E%3C/svg%3E"   # 15 Dec 2026: the sun, mountains and river logo
 code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # visit counter, off when empty
 gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
 fb = str(cfg.get('feedback') or '')
@@ -14,7 +14,7 @@ fb = f'<meta name="crt-feedback" content="{fb}">' if re.fullmatch(r'https://[A-Z
 img = cfg['url'] + 'share.png?v=dark1' if os.path.exists('../assets/share.png') else ''   # change v when the picture changes, so chat apps fetch it again
 # Home screen: icons and a manifest, so the page can be added to a phone's home screen and open like an app. No offline copy: old air data is worse than none.
 home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
-app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#E8EEEC"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
+app = '<link rel="apple-touch-icon" href="/icon-180.png?v=2"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#E8EEEC"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
 og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
 doc = f'''<!doctype html>
 <html>
@@ -52,7 +52,7 @@ open('../_site/.nojekyll', 'w').write('')
 if home:
     for n in (180, 192, 512): open(f'../_site/icon-{n}.png', 'wb').write(open(f'../assets/icon-{n}.png', 'rb').read())
     json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#E8EEEC", "theme_color": "#E8EEEC",
-               "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
+               "icons": [{"src": f"/icon-{n}.png?v=2", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
 if os.path.exists('sat.jpg') and os.path.exists('sat.json'): open('../_site/sat.jpg', 'wb').write(open('sat.jpg', 'rb').read())   # the day's photo from space, shown on the fire map's Satellite view
 if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and strong quakes since 1976: fetched by the page, so they do not add to its size
     json.dump({'map': json.load(open('eqmap.json')), 'hist': json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None}, open('../_site/eq_static.json', 'w'), separators=(',', ':'))

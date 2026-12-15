@@ -23,7 +23,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-b);-w
 .wrap{max-width:860px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
 .num{font-variant-numeric:tabular-nums}.disc .v,.fcount .v,.wlrow .sv,.strow .sv,.sc2 .v,.sun .v,.tb .bv,.ub .n{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.top h1{font:600 26px/1.2 var(--f-d);margin:0;flex:1}
+.top h1{font:600 26px/1.2 var(--f-d);margin:0;flex:1}.top h1 .lgo{display:none}@media(min-width:561px){.top h1{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.top h1 .lgo{display:block;grid-row:span 2;width:46px;height:46px}.top h1 #tTitle,.top h1 .where{grid-column:2}}
 .top .where{display:block;font:400 13px/1.4 var(--f-b);color:var(--ink3)}
 .lang{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
 .lang button{font:600 13px var(--f-b);color:var(--ink2);background:none;border:0;padding:9px 14px;min-height:40px;cursor:pointer}
@@ -142,7 +142,7 @@ a{color:var(--accent)}
 </style>
 <div class="wrap">
   <header class="top" id="top">
-    <h1><span id="tTitle">Chiang Rai Today</span><span class="where" id="tWhere"></span></h1>
+    <h1><svg class="lgo" viewBox="0 0 64 64" aria-hidden="true"><defs><clipPath id="lgc"><rect width="64" height="64" rx="15"/></clipPath></defs><g clip-path="url(#lgc)"><rect width="64" height="64" fill="#234E7D"/><circle cx="40" cy="23" r="6.5" fill="#E8B64A"/><path d="M4 50 20 31.8l7.2 8.2 11-16.2L60 50Z" fill="#EDF2F1"/><path d="M0 45.2c12-2.4 22-.4 32-1.6 11-1.4 20 .4 32 2v20H0Z" fill="#6CB4EA"/><path d="M0 50c13-2.2 23-.2 33-1.4 10-1.2 20 .2 31 1.8V64H0Z" fill="#4F86C6"/><path d="M0 55.2c14-1.8 24-.2 34-1.2 10-1 20 .2 30 1.6V64H0Z" fill="#2B5C91"/></g></svg><span id="tTitle">Chiang Rai Today</span><span class="where" id="tWhere"></span></h1>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" id="btnTh" aria-pressed="false">ไทย</button>
       <button type="button" id="btnEn" aria-pressed="true">EN</button>
