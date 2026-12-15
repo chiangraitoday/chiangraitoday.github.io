@@ -179,7 +179,7 @@ try:
     _lf = json.load(open('../data/line_stats.json'))['followers']['followers']
 except Exception:
     _lf = None
-D['subs'] = {"line": "@237xfkrz", "lineOpen": _lf is None or _lf < 40, "tg": "chiangraitoday"}
+D['subs'] = {"line": "@469kypvq", "lineOpen": _lf is None or _lf < 40, "tg": "chiangraitoday"}
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
