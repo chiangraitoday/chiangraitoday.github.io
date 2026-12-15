@@ -14,7 +14,7 @@ fb = f'<meta name="crt-feedback" content="{fb}">' if re.fullmatch(r'https://[A-Z
 img = cfg['url'] + 'share.png?v=dark1' if os.path.exists('../assets/share.png') else ''   # change v when the picture changes, so chat apps fetch it again
 # Home screen: icons and a manifest, so the page can be added to a phone's home screen and open like an app. No offline copy: old air data is worse than none.
 home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
-app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F3F6F5"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
+app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#E8EEEC"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
 og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
 doc = f'''<!doctype html>
 <html>
@@ -51,7 +51,7 @@ if cfg.get('index'): open('../_site/sitemap.xml', 'w').write(f'<?xml version="1.
 open('../_site/.nojekyll', 'w').write('')
 if home:
     for n in (180, 192, 512): open(f'../_site/icon-{n}.png', 'wb').write(open(f'../assets/icon-{n}.png', 'rb').read())
-    json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#F3F6F5", "theme_color": "#F3F6F5",
+    json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#E8EEEC", "theme_color": "#E8EEEC",
                "icons": [{"src": f"/icon-{n}.png", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
 if os.path.exists('sat.jpg') and os.path.exists('sat.json'): open('../_site/sat.jpg', 'wb').write(open('sat.jpg', 'rb').read())   # the day's photo from space, shown on the fire map's Satellite view
 if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and strong quakes since 1976: fetched by the page, so they do not add to its size
