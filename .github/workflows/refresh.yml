@@ -43,17 +43,17 @@ jobs:
           echo "go=$go" >> "$GITHUB_OUTPUT"
       # The air alert runs here, on every timer slot (about every 10 minutes), so it does not wait for the hourly build.
       - uses: actions/checkout@v6
-      - name: LINE and Telegram alert when the measured air changes level (build/alert.py; never fails the run)
+      - name: LINE and Telegram alerts when the measured air changes level (build/alert.py) or a new Kok River arsenic round is on the live page (build/kok_alert.py); never fail the run
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: cd build && python3 alert.py && python3 line_stats.py
+        run: cd build && python3 alert.py && python3 kok_alert.py && python3 line_stats.py
       - name: Keep the alert state
         run: |
-          if [ -n "$(git status --porcelain data/alert.json data/alerts_log.jsonl data/line_stats.json)" ]; then
+          if [ -n "$(git status --porcelain data/alert.json data/kok_alert.json data/alerts_log.jsonl data/line_stats.json)" ]; then
             git config user.name "Chiang Rai Today"
             git config user.email "chiangraitoday@users.noreply.github.com"
-            for f in data/alert.json data/alerts_log.jsonl data/line_stats.json; do [ -e "$f" ] && git add "$f"; done; git commit -q -m "alert state $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Alert state not saved this time."
+            for f in data/alert.json data/kok_alert.json data/alerts_log.jsonl data/line_stats.json; do [ -e "$f" ] && git add "$f"; done; git commit -q -m "alert state $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Alert state not saved this time."
           fi
   refresh:
     needs: gate
