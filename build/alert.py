@@ -105,6 +105,36 @@ def send(text, token):
         return r.status
 
 
+TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
+LINE_CAP_RED_ONLY = True       # when this month's LINE messages would run out, only a rise to red still goes to LINE
+
+
+def send_tg(text, token):
+    body = json.dumps({"chat_id": TG_CHAT, "text": text}).encode()
+    req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body, method="POST",
+                                 headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        return r.status
+
+
+def line_room(token):
+    """(messages left this month, followers) for the LINE account, or (None, None) if LINE does not say."""
+    try:
+        def get(path):
+            q = urllib.request.Request("https://api.line.me" + path, headers={"Authorization": "Bearer " + token})
+            with urllib.request.urlopen(q, timeout=20) as r: return json.load(r)
+        quota, used = get("/v2/bot/message/quota"), get("/v2/bot/message/quota/consumption")
+        if quota.get("type") != "limited": return None, None
+        left = quota["value"] - used["totalUsage"]
+        try:
+            f = json.load(open(os.path.join(HERE, "..", "data", "line_stats.json")))["followers"]["followers"]
+        except Exception:
+            f = None
+        return left, f
+    except Exception:
+        return None, None
+
+
 def decide(v, at, now, st):
     """Returns (kind or None, new state or None). Pure, so it can be tested."""
     l = lvl(v)
@@ -142,9 +172,9 @@ def log(entry):
 
 
 def main():
-    token, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("ALERT_DRY") == "1"
-    if not dry and not token:
-        print("alert: no LINE secrets, nothing sent")
+    token, tg, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("TELEGRAM_TOKEN", ""), os.environ.get("ALERT_DRY") == "1"
+    if not dry and not token and not tg:
+        print("alert: no LINE or Telegram secrets, nothing sent")
         return
     page = os.path.join(HERE, "index.html")
     r = reading_live() or (reading(page) if os.path.exists(page) else None)
@@ -156,6 +186,17 @@ def main():
     st = json.load(open(STATE)) if os.path.exists(STATE) else None
     kind, new = decide(v, at, now, st)
     print(f"alert: PM2.5 {v} at {at:%H:%M}, level {lvl(v)}, last level {st['band'] if st else '-'}: {kind or 'no message'}")
+    # Telegram joined on 15 Dec 2026 while LINE was already running: post the current level to the channel once, so it is not empty.
+    if tg and st and not st.get("tg_on") and not kind and not dry:
+        try:
+            send_tg(message("on", v, at, strings()), tg)
+            print("alert: Telegram channel started")
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "on", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+                 "to": lvl(v), "from": None, "status": "sent", "ch": {"tg": "sent"}})
+            st = {**st, "tg_on": 1}
+            json.dump(st, open(STATE, "w"))
+        except Exception as e:
+            print("alert: Telegram start failed:", type(e).__name__, getattr(e, "code", ""))
     if kind:
         text = message(kind, v, at, strings())
         if dry:
@@ -163,17 +204,29 @@ def main():
             return
         base = {"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": kind, "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                 "to": lvl(v), "from": st["band"] if st else None}
-        try:
-            code = send(text, token)
-            print("alert: LINE answered", code)
-            log({**base, "status": "sent"})
-        except Exception as e:
-            print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", ""))
+        ch = {}
+        if tg:
+            try:
+                print("alert: Telegram answered", send_tg(text, tg)); ch["tg"] = "sent"
+            except Exception as e:
+                print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
+        if token:
+            left, fol = line_room(token)
+            if left is not None and left < max(1, fol or 1) and not (LINE_CAP_RED_ONLY and lvl(v) == 4 and kind == "up"):
+                print(f"alert: LINE held, {left} messages left this month for {fol} followers"); ch["line"] = "held: quota"
+            else:
+                try:
+                    print("alert: LINE answered", send(text, token)); ch["line"] = "sent"
+                except Exception as e:
+                    print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", "")); ch["line"] = "failed"
+        if "sent" not in ch.values():
             key = f"{lvl(v)}:failed"
             if st and st.get("held") != key:      # a failing send retries every run; log it once
-                log({**base, "status": "failed", "detail": f"{type(e).__name__} {getattr(e, 'code', '')}".strip()})
+                log({**base, "status": "failed", "detail": ", ".join(f"{k} {x}" for k, x in ch.items()), "ch": ch})
                 json.dump({**st, "held": key}, open(STATE, "w"))
             return
+        log({**base, "status": "sent", "ch": ch})
+        if ch.get("tg") == "sent" and new: new["tg_on"] = 1
     elif st and not dry:
         why = held_reason(v, at, now, st)
         key = f"{lvl(v)}:{why}" if why else None
@@ -185,6 +238,7 @@ def main():
         if not kind and st and new.get("band") != st.get("band"):   # blue and green swap: no message, but keep it in the history
             log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "silent", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                  "to": lvl(v), "from": st["band"], "status": "silent"})
+        if st and st.get("tg_on"): new["tg_on"] = 1
         json.dump(new, open(STATE, "w"))
 
 

@@ -43,9 +43,10 @@ jobs:
           echo "go=$go" >> "$GITHUB_OUTPUT"
       # The air alert runs here, on every timer slot (about every 10 minutes), so it does not wait for the hourly build.
       - uses: actions/checkout@v6
-      - name: LINE alert when the measured air changes level (build/alert.py; never fails the run)
+      - name: LINE and Telegram alert when the measured air changes level (build/alert.py; never fails the run)
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
         run: cd build && python3 alert.py && python3 line_stats.py
       - name: Keep the alert state
         run: |
