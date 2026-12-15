@@ -9,7 +9,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath('../_site')
 CARDS = [("now", "hero", None), ("air", "airSec", "hStrip"), ("neighbourhood", "nbSec", "hNb"), ("fires", "fireSec", "hFire"),
          ("quakes", "eqSec", "hEq"), ("rivers", "wlSec", "hWl"), ("kok-water", "rvSec", "hRiver"), ("week", "weekSec", "hWeek"),
-         ("hills", "hillSec", "hHill"), ("trend", "trendSec", "hTrend"), ("season", "raceSec", "hRace"), ("score", "scoreSec", "hScore")]
+         ("hills", "hillSec", "hHill"), ("trend", "airSec", "hStrip"), ("season", "raceSec", "hRace"), ("score", "scoreSec", "hScore")]
 NOW = {"en": "Chiang Rai air right now", "th": "ฝุ่นเชียงรายตอนนี้"}
 DESC = {"en": "Live air quality, fires, rivers and weather for Chiang Rai. Free, updated every hour.",
         "th": "ค่าฝุ่น ไฟป่า ระดับน้ำ และสภาพอากาศเชียงราย ใช้ฟรี อัปเดตทุกชั่วโมง"}
