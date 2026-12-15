@@ -12,6 +12,26 @@ WANT = {479230:  (["Kok River", "Chiang Rai city, Mae Fah Luang Bridge"], ["แ�
         547:     (["Kok River", "Chiang Saen, near the Mekong"], ["แม่น้ำกก", "เชียงแสน ใกล้แม่น้ำโขง"])}
 # For scale: the highest level ThaiWater recorded at the city gauge in the September 2024 flood (its own history, read 11 Dec 2026).
 PEAK = {479230: {"msl": 395.61, "date": "2024-09-12"}}
+GRAPH = "https://api-v3.thaiwater.net/api/v1/thaiwater30/public/waterlevel_graph?station_type=tele_waterlevel&station_id={}&start_date={}&end_date={}"
+def steady(rows, msl, at):
+    """A gauge sometimes reports one wild reading for ten minutes (Ing at Thoeng, 15 Dec 2026 15:30: 2.56 m up, then straight back,
+    which raised the page's high-river bar). The latest reading is used if it is within 1 m of the reading before it, or of the
+    middle of the three before it (so one bad reading cannot block the good ones after it), or if the reading before it had already
+    moved the same way (a rise under way). Otherwise the earlier reading nearest that middle value is used, so a sudden real rise
+    shows one reading (10 minutes) late.
+    rows: the gauge's [datetime, value] list, oldest first. Returns (msl, at, note)."""
+    v = [(t.replace(" ", "T"), x) for t, x in rows if x is not None and t.replace(" ", "T") <= at]
+    if len(v) < 4 or v[-1][0] != at or abs(v[-1][1] - msl) > 0.01: return msl, at, None
+    x1, prev = v[-1][1], v[-4:-1]
+    mid = sorted(x for _, x in prev)[1]
+    p1 = prev[-1][1]
+    if abs(x1 - p1) <= 1.0 or abs(x1 - mid) <= 1.0 or (x1 - mid) * (p1 - mid) > 0 and abs(p1 - mid) > 0.3: return msl, at, None   # close, or a rise or fall already under way
+    t0, x0 = min(reversed(prev), key=lambda p: abs(p[1] - mid))
+    return x0, t0, f"ignored a jump of {x1 - mid:+.2f} m at {at[11:16]}"
+def graph(sid, now):
+    d0, d1 = (now - datetime.timedelta(days=1)).strftime("%Y-%m-%d"), now.strftime("%Y-%m-%d")
+    req = urllib.request.Request(GRAPH.format(sid, d0, d1), headers={"User-Agent": "chiangraitoday.org community page"})
+    return [(r["datetime"], r["value"]) for r in json.load(urllib.request.urlopen(req, timeout=30))["data"]["graph_data"]]
 def num(v):
     try: return float(v)
     except (TypeError, ValueError): return None
@@ -28,6 +48,9 @@ try:
         if msl is None or bank is None or ground is None or bank <= ground or not at: continue
         age = (now.replace(tzinfo=None) - datetime.datetime.fromisoformat(at)).total_seconds() / 3600
         if not -1 <= age <= 6: continue                      # a gauge that stopped reporting is left out
+        try: msl, at, note = steady(graph(sid, now), msl, at)
+        except Exception: note = None              # the history call failing is no reason to drop the gauge
+        if note: print(f"wl: {WANT[sid][0][0]} at {WANT[sid][0][1]}: {note}")
         en, th = WANT[sid]
         rawbank[sid] = bank
         out[sid] = {"id": sid, "en": en, "th": th, "at": at, "msl": round(msl, 2), "bank": round(bank, 2),
