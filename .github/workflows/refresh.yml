@@ -92,6 +92,7 @@ jobs:
           n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 700000 ] || { echo "page size $n out of range"; exit 1; }
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
           ../.venv/bin/python site.py
+          ../.venv/bin/python og_make.py || true   # share pages /s/<card>/ and their preview pictures (headless Chrome); never stops the build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
