@@ -172,7 +172,7 @@ def log(entry):
 
 
 def main():
-    token, tg, dry = os.environ.get("LINE_TOKEN", ""), os.environ.get("TELEGRAM_TOKEN", ""), os.environ.get("ALERT_DRY") == "1"
+    token, tg, dry = os.environ.get("LINE_TOKEN", "").strip(), "".join(os.environ.get("TELEGRAM_TOKEN", "").split()), os.environ.get("ALERT_DRY") == "1"   # a pasted secret can carry a space or line break
     if not dry and not token and not tg:
         print("alert: no LINE or Telegram secrets, nothing sent")
         return
