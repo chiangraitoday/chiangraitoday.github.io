@@ -59,15 +59,15 @@ if adj and not any(e['d'] == today for e in log):
 log = log[-120:]; json.dump(log, open('log.json', 'w'))
 live = [(e['f'][x], e['m'].get(x), Od[x]) for e in log for x in [(datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).isoformat()] if x in e['f'] and x in Od and x < today]
 # Backtest on the station days we hold: yesterday's station level plus half the model's expected change.
-bt = []
+bt = []; btd = []   # btd: the date of each backtest row, for the scorecard's day strip
 for x in sorted(Od):
     b = (datetime.date.fromisoformat(x) - datetime.timedelta(days=1)).isoformat()
-    if x < today and b in Od and b in Md and x in Md: bt.append((max(1.0, Od[b] + 0.5 * (Md[x] - Md[b])), Md[x], Od[x]))
+    if x < today and b in Od and b in Md and x in Md: bt.append((max(1.0, Od[b] + 0.5 * (Md[x] - Md[b])), Md[x], Od[x])); btd.append(x)
 def tally(rows):
     if not rows: return None
     return {"n": len(rows), "hit": sum(lvl(f) == lvl(o) for f, m, o in rows), "mae": round(mean([abs(f - o) for f, m, o in rows]), 1),
             "mhit": sum(lvl(m) == lvl(o) for f, m, o in rows if m is not None), "mmae": round(mean([abs(m - o) for f, m, o in rows if m is not None] or [0]), 1)}
-score = {"live": tally(live), "back": tally(bt), "since": log[0]['d'] if log else None,
+score = {"live": tally(live), "back": tally(bt), "days": [[d, round(f, 1), round(m, 1), round(o, 1)] for d, (f, m, o) in zip(btd, bt)], "since": log[0]['d'] if log else None,
          "season": json.load(open('season_test.json')) if os.path.exists('season_test.json') else None}
 
 # River levels (wl.json, from ThaiWater). The change per hour comes from the reading the last published page carried.
