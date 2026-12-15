@@ -109,6 +109,19 @@ TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an adm
 LINE_CAP_RED_ONLY = True       # when this month's LINE messages would run out, only a rise to red still goes to LINE
 
 
+def tg_token(raw):
+    """The bot token out of whatever was pasted into the secret (quotes, spaces, a "bot" prefix or a whole URL around it).
+    If none is found, print only its shape, never the characters, because the run log is public."""
+    import unicodedata
+    if not raw: return ""
+    raw = "".join(c for c in unicodedata.normalize("NFKC", raw) if unicodedata.category(c)[0] not in "CZ")   # drops spaces, line breaks and invisible characters
+    m = re.search(r"\d{6,12}:[A-Za-z0-9_-]{30,}", raw)
+    if m: return m.group(0)
+    odd = sorted({unicodedata.name(c, hex(ord(c))) for c in raw if not (c.isascii() and (c.isalnum() or c in ":_-"))})
+    print(f"alert: Telegram token not recognised: {len(raw)} characters, colon at {raw.find(':')}, other characters: {', '.join(odd) or 'none'}")
+    return ""
+
+
 def send_tg(text, token):
     body = json.dumps({"chat_id": TG_CHAT, "text": text}).encode()
     req = urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage", data=body, method="POST",
@@ -172,7 +185,7 @@ def log(entry):
 
 
 def main():
-    token, tg, dry = os.environ.get("LINE_TOKEN", "").strip(), "".join(os.environ.get("TELEGRAM_TOKEN", "").split()), os.environ.get("ALERT_DRY") == "1"   # a pasted secret can carry a space or line break
+    token, tg, dry = os.environ.get("LINE_TOKEN", "").strip(), tg_token(os.environ.get("TELEGRAM_TOKEN", "")), os.environ.get("ALERT_DRY") == "1"   # a pasted secret can carry a space or line break
     if not dry and not token and not tg:
         print("alert: no LINE or Telegram secrets, nothing sent")
         return
