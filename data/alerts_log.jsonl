@@ -1,2 +1,3 @@
 {"t":"2026-12-15T10:47+07:00","rule":"line-air","kind":"up","pm":26,"at":"2026-12-15T09:00","to":2,"from":1,"status":"sent"}
 {"t":"2026-12-15T12:58+07:00","rule":"line-air","kind":"up","pm":39,"at":"2026-12-15T11:00","to":3,"from":2,"status":"held","detail":"cooldown"}
+{"t":"2026-12-15T13:51+07:00","rule":"line-air","kind":"up","pm":38,"at":"2026-12-15T12:00","to":3,"from":2,"status":"sent"}
