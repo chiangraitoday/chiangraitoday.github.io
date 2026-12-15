@@ -182,6 +182,9 @@ def main():
                  "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"), "to": lvl(v), "from": st["band"], "status": "held", "detail": why})
             json.dump({**st, "held": key}, open(STATE, "w"))
     if new and not dry:
+        if not kind and st and new.get("band") != st.get("band"):   # blue and green swap: no message, but keep it in the history
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "silent", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+                 "to": lvl(v), "from": st["band"], "status": "silent"})
         json.dump(new, open(STATE, "w"))
 
 
