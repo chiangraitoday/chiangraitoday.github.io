@@ -94,7 +94,7 @@ def message(kind, v, at, B):
         en, th = "Air got better", "ฝุ่นดีขึ้น"
     en = f"{dot} {en} · PM2.5 {n} at {hm}\n{aen[l]}"
     th = f"{th} · PM2.5 {n} เวลา {hm} น.\n{ath[l]}"
-    return f"{en}\n\n{th}\n\nhttps://chiangraitoday.org/s/air/"
+    return f"{en}\n\n{th}\n\nhttps://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"   # a new link each hour, so LINE and Telegram fetch a fresh preview picture
 
 
 def send(text, token):
