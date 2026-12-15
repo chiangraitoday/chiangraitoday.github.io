@@ -102,6 +102,11 @@ jobs:
         run: sleep 15
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: LINE and Telegram alert for a quake likely felt in the city (build/eq_alert.py; runs after publishing so the link is current; never fails the run)
+        env:
+          LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: cd build && python3 eq_alert.py
       - name: Keep the forecast log and the sensor log
         run: |
           cp build/log.json data/log.json
