@@ -3,3 +3,4 @@
 {"t":"2026-12-15T13:51+07:00","rule":"line-air","kind":"up","pm":38,"at":"2026-12-15T12:00","to":3,"from":2,"status":"sent"}
 {"t":"2026-12-15T14:15+07:00","rule":"line-air","kind":"down","pm":28,"at":"2026-12-15T13:00","to":2,"from":3,"status":"held","detail":"cooldown"}
 {"t":"2026-12-15T15:38+07:00","rule":"line-air","kind":"down","pm":24,"at":"2026-12-15T14:00","to":1,"from":3,"status":"held","detail":"cooldown"}
+{"t":"2026-12-15T16:53+07:00","rule":"line-air","kind":"down","pm":23,"at":"2026-12-15T15:00","to":1,"from":3,"status":"sent","ch":{"tg":"failed","line":"sent"}}
