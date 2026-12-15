@@ -11,7 +11,7 @@ code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # 
 gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
 fb = str(cfg.get('feedback') or '')
 fb = f'<meta name="crt-feedback" content="{fb}">' if re.fullmatch(r'https://[A-Za-z0-9./?=&_%-]+', fb) else ''          # feedback form link, off when empty
-img = cfg['url'] + 'share.png' if os.path.exists('../assets/share.png') else ''
+img = cfg['url'] + 'share.png?v=dark1' if os.path.exists('../assets/share.png') else ''   # change v when the picture changes, so chat apps fetch it again
 # Home screen: icons and a manifest, so the page can be added to a phone's home screen and open like an app. No offline copy: old air data is worse than none.
 home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
 app = '<link rel="apple-touch-icon" href="/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#F3F6F5"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
