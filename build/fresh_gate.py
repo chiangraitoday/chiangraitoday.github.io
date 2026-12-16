@@ -1,12 +1,13 @@
 """Should the timer build now? Run by the workflow's gate job, about every 10 minutes. Prints go=yes or go=no.
 Builds when:
   1. the live page is 45 minutes old or more (the old rule, kept as the fallback), or
-  2. Air4Thai already has a newer hour for the city station (57t) than the live page shows, and the page is at least
-     15 minutes old (so a build that is still being published is not started twice).
-Rule 2 puts the new reading on the page within about 10 to 20 minutes of Air4Thai posting it, instead of whenever the
-45-minute clock happens to run out. The station posts once an hour, so this does not call the sources more often.
+  2. Air4Thai already has a newer reading for the city station (57t) than the live page shows, in either feed, and the
+     page is at least 15 minutes old (so a build that is still being published is not started twice):
+       - the 24-hour feed (getAQI_JSON, the page's headline number; posts about 20 minutes after the hour), or
+       - the hourly record (history API; at night often posts 50 to 60 minutes after the hour).
+Rule 2 puts a new reading on the page soon after Air4Thai posts it, instead of whenever the 45-minute clock runs out.
 If the live page cannot be read, it builds. If Air4Thai cannot be reached, only rule 1 applies. Never fails the job.
-Added 16 Dec 2026."""
+Added 16 Dec 2026; the 24-hour feed added 17 Dec, after the first night showed the hourly feed alone posts too late."""
 import json, os, ssl, sys, urllib.request
 from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,36 +22,56 @@ def live_page():
     D = json.JSONDecoder().raw_decode(s[s.index('const D=') + 8:])[0]
     gen = datetime.fromisoformat(D['gen'])
     until = (D.get('aq') or {}).get('obsUntil')                     # newest measured hour on the page, Bangkok time
-    return gen, (datetime.fromisoformat(until).replace(tzinfo=BKK) if until else None)
+    st = (D.get('st') or {}).get('time')                            # time of the 24-hour reading on the page
+    f = lambda t: datetime.fromisoformat(t[:16]).replace(tzinfo=BKK) if t else None
+    return gen, f(until), f(st)
+
+
+def ctx():
+    c = ssl.create_default_context()                                # verification stays on; le-chain.pem supplies the
+    c.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN                # helper certificates Air4Thai's server leaves out
+    c.load_verify_locations(os.path.join(HERE, 'le-chain.pem'))
+    return c
+
+
+def day_newest():
+    """Time of the newest 24-hour reading for 57t in Air4Thai's app feed."""
+    u = "https://air4thai.pcd.go.th/forappV2/getAQI_JSON.php"
+    st = {s["stationID"]: s for s in json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40, context=ctx()))["stations"]}
+    last = st["57t"]["AQILast"]
+    return datetime.fromisoformat(f'{last["date"]}T{last["time"][:5]}').replace(tzinfo=BKK)
 
 
 def station_newest():
-    ctx = ssl.create_default_context()                              # verification stays on; le-chain.pem supplies the
-    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN              # helper certificates Air4Thai's server leaves out
-    ctx.load_verify_locations(os.path.join(HERE, 'le-chain.pem'))
     today = datetime.now(BKK).date()
     u = ("https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID=57t&param=PM25&type=hr"
          f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
-    rows = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30, context=ctx))["stations"][0]["data"]
+    rows = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30, context=ctx()))["stations"][0]["data"]
     good = [r["DATETIMEDATA"] for r in rows if r.get("PM25") is not None and 0 <= r["PM25"] < 1000]
     return datetime.fromisoformat(max(good)[:16].replace(" ", "T")).replace(tzinfo=BKK) if good else None
 
 
 def decide():
     try:
-        gen, shown = live_page()
+        gen, shown, shown_day = live_page()
     except Exception as e:
         return 'yes', f"could not read the live page ({type(e).__name__}); building"
     age = (datetime.now(timezone.utc) - gen).total_seconds() / 60
     if age >= OLD:
         return 'yes', f"live page is {age:.0f} min old"
-    try:
-        newest = station_newest()
-    except Exception as e:
-        return 'no', f"live page is {age:.0f} min old; Air4Thai not reachable ({type(e).__name__}), waiting for the {OLD}-min rule"
-    if newest and shown and newest > shown and age >= MIN_NEW:
-        return 'yes', f"Air4Thai has {newest:%H:%M}, the page shows {shown:%H:%M}; page {age:.0f} min old"
-    return 'no', f"live page is {age:.0f} min old and shows {shown:%H:%M} (Air4Thai newest {newest:%H:%M})" if newest and shown else f"live page is {age:.0f} min old"
+    notes = [f"live page is {age:.0f} min old"]
+    for name, fetch, have in (("24-hour", day_newest, shown_day), ("hourly", station_newest, shown)):
+        try:
+            newest = fetch()
+        except Exception as e:
+            notes.append(f"{name} feed not reachable ({type(e).__name__})"); continue
+        if newest and have and newest > have:
+            if age >= MIN_NEW:
+                return 'yes', f"Air4Thai {name} feed has {newest:%H:%M}, the page shows {have:%H:%M}; page {age:.0f} min old"
+            notes.append(f"{name} feed has {newest:%H:%M}, waiting until the page is {MIN_NEW} min old")
+        elif newest and have:
+            notes.append(f"{name}: page {have:%H:%M}, Air4Thai {newest:%H:%M}")
+    return 'no', "; ".join(notes)
 
 
 if __name__ == '__main__':
