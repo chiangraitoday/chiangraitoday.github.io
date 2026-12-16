@@ -177,7 +177,7 @@ fy = None
 if os.path.exists('../data/fire_years.json'):
     try:
         _f = json.load(open('../data/fire_years.json'))
-        _y = {k: {c: sum(v[c]) for c in ('TH', 'MM', 'LA', 'CN')} | {"nrt": 'NRT' in v.get('src', ''), "empty": v.get('empty', 0)} for k, v in sorted(_f.get('years', {}).items())}
+        _y = {k: {c: sum(v[c]) for c in ('TH', 'MM', 'LA', 'CN')} | {"nrt": 'NRT' in v.get('src', ''), "empty": v.get('empty', 0), "gap": sum(1 for i in range(31, 120) if not any(v[c][i] for c in ('TH', 'MM', 'LA', 'CN')))} for k, v in sorted(_f.get('years', {}).items())}
         fy = {"y": _y} if len(_y) >= 3 else None
     except Exception as e:
         print('fire years not read:', e)
