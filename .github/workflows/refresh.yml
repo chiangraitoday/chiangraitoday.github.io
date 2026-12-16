@@ -24,25 +24,21 @@ jobs:
     outputs:
       go: ${{ steps.age.outputs.go }}
     steps:
-      - name: Is the live page old enough to rebuild?
+      - uses: actions/checkout@v6
+      - name: Is there something new to show? (build/fresh_gate.py)
         id: age
         env:
           EVENT: ${{ github.event_name }}
         run: |
           go=yes
           if [ "$EVENT" = "schedule" ]; then
-            gen=$(curl -fsS -m 30 https://chiangraitoday.org/ | grep -o '"gen":"[^"]*"' | head -1 | cut -d'"' -f4) || gen=""
-            if [ -n "$gen" ]; then
-              age=$(( ( $(date -u +%s) - $(date -u -d "$gen" +%s) ) / 60 ))
-              echo "The live page is $age minutes old."
-              if [ "$age" -lt 45 ]; then go=no; echo "Fresh enough. Nothing to do."; fi
-            else
-              echo "Could not read the live page's age. Building."
-            fi
+            out=$(python3 build/fresh_gate.py) || out="go=yes"
+            echo "$out"
+            go=$(echo "$out" | grep '^go=' | cut -d= -f2)
+            [ -n "$go" ] || go=yes
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
       # The air alert runs here, on every timer slot (about every 10 minutes), so it does not wait for the hourly build.
-      - uses: actions/checkout@v6
       - name: LINE and Telegram alerts when the measured air changes level (build/alert.py) or a new Kok River arsenic round is on the live page (build/kok_alert.py); never fail the run
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
