@@ -42,6 +42,14 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 - Add half of the change the global model expects.
 - Tested on 355 burning-season days (2023 to 2026): right on the next day's level 67% of the time. The raw global model: 30%.
 - Weakest on days when the level changes.
+- Hour by hour (since 16 Dec 2026), the forecast follows the city station's own typical day over the last 35 days, such as the rise in the evening after sunset. Tested on 20 Oct to 15 Dec 2026: hourly error 6.0 to 4.6, and 23 of 78 orange hours forecast as orange, against none before.
+
+## Using this work
+
+- Code: MIT License (see `LICENSE`). Use it, change it, run it for your own town. Keep the copyright line.
+- Our own records in `data/` (forecast logs, hour-by-hour scores, frozen forecasts, alert and warning-bar history): Creative Commons Attribution 4.0 (CC BY 4.0).
+- Please credit "Chiang Rai Today (chiangraitoday.org)" wherever you show or build on it.
+- Other people's data keeps its own terms and is not ours to license: Air4Thai, Open-Meteo and CAMS, NASA FIRMS and Worldview, ThaiWater, GISTDA, the Thai Meteorological Department, the US Geological Survey, OpenStreetMap, the Royal Thai Survey Department, and the DustBoy readings in `data/dustboy.csv` (credit CCDC, Chiang Mai University).
 
 ## Running it yourself
 
