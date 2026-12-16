@@ -268,13 +268,240 @@ def quakes(D, hist, L):
     return title, desc, h1, lead, live, body, faq, ('eqSec', btn)
 
 
+# ---------- pictures: static SVG drawn at build time (no script, readable by search engines); colors are the page's own tokens ----------
+VW = 400                                                   # viewBox width; the picture scales to the column, max 600 px
+
+
+def svg(h, inner, label):
+    return f'<svg class="viz" viewBox="0 0 {VW} {h}" role="img" aria-label="{e(label)}">{inner}</svg>'
+
+
+def stripes(seasons, L, cur=None):
+    """One row per season, one sliver per day from 1 Jan to 15 May, in the air colors; 'Typical' on top."""
+    ys = sorted(seasons, reverse=True)
+    n = min(len(seasons[y]['pm']) for y in ys)
+    med = []
+    for i in range(n):
+        v = [seasons[y]['pm'][j] for y in ys for j in range(max(0, i - 3), min(n, i + 4)) if seasons[y]['pm'][j] is not None]
+        med.append(S.median(v) if v else None)
+    rows = [("Typical" if L == 'en' else "ปกติ", med, True)] + [(y if L == 'en' else str(int(y) + 543), seasons[y]['pm'], False) for y in ys]
+    x0, w, rh, gap, top = 44, VW - 48, 14, 3, 16
+    dw = w / n
+    out = []
+    d0 = dt.date(2025, 1, 1)
+    for m in range(5):                                     # month ticks
+        i = (dt.date(2025, m + 1, 1) - d0).days
+        out.append(f'<text class="ax" x="{x0 + i * dw + 2:.1f}" y="10">{MON[L][m]}</text><line class="gr" x1="{x0 + i * dw:.1f}" x2="{x0 + i * dw:.1f}" y1="12" y2="{top + len(rows) * (rh + gap) + (6 if True else 0)}"/>')
+    y = top
+    for k, (name, pm, typ) in enumerate(rows):
+        out.append(f'<text class="lb{" b" if typ else ""}" x="{x0 - 6}" y="{y + rh - 3}" text-anchor="end">{e(name)}</text>')
+        for i in range(n):
+            v = pm[i] if i < len(pm) else None
+            dd = d0 + dt.timedelta(i)
+            tip = f"{name} · {day(dd, L, 0)}: " + (f"{v:.0f}" if v is not None else ("no data" if L == 'en' else "ไม่มีข้อมูล"))
+            fill = f"var(--b{lvl(v)})" if v is not None else "var(--soft)"
+            out.append(f'<rect x="{x0 + i * dw:.2f}" y="{y}" width="{dw + .3:.2f}" height="{rh}" style="fill:{fill}"><title>{e(tip)}</title></rect>')
+        y += rh + gap + (6 if typ else 0)
+    h = y + 2
+    return svg(h, "".join(out), "Daily PM2.5, 1 January to 15 May, each season" if L == 'en' else "ค่าฝุ่นรายวัน 1 ม.ค. ถึง 15 พ.ค. แต่ละฤดู")
+
+
+def key(L):
+    return '<p class="key">' + "".join(f'<span><i style="background:var(--b{i})"></i>{e(BAND[L][i])}</span>' for i in range(5)) + '</p>'
+
+
+def fy_lines(fy, L):
+    """Fires per season by country, three lines, direct labels at the right end."""
+    ys = sorted(fy)
+    C = [("MM", "Myanmar" if L == 'en' else "เมียนมา", "--cMM"), ("TH", "Thailand" if L == 'en' else "ไทย", "--cTH"), ("LA", "Laos" if L == 'en' else "ลาว", "--cLA")]
+    mx = max(fy[y][c] for y in ys for c, _, _ in C)
+    mx = (int(mx / 10000) + 1) * 10000
+    x0, x1, y0, y1 = 40, VW - 70, 10, 150
+    X = lambda i: x0 + (x1 - x0) * i / (len(ys) - 1)
+    Y = lambda v: y1 - (y1 - y0) * v / mx
+    out = []
+    for t in range(0, mx + 1, 10000):
+        out.append(f'<line class="gr" x1="{x0}" x2="{x1}" y1="{Y(t):.1f}" y2="{Y(t):.1f}"/><text class="ax" x="{x0 - 4}" y="{Y(t) + 4:.1f}" text-anchor="end">{t // 1000}k</text>')
+    for i, y in enumerate(ys):
+        if i % 2 == 0 or i == len(ys) - 1: out.append(f'<text class="ax" x="{X(i):.1f}" y="{y1 + 14}" text-anchor="middle">{y if L == "en" else int(y) + 543}</text>')
+    ends = []
+    for c, name, col in C:
+        pts = " ".join(f"{X(i):.1f},{Y(fy[y][c]):.1f}" for i, y in enumerate(ys))
+        out.append(f'<polyline points="{pts}" style="fill:none;stroke:var({col});stroke-width:2;stroke-linejoin:round"/>')
+        for i, y in enumerate(ys):
+            out.append(f'<circle cx="{X(i):.1f}" cy="{Y(fy[y][c]):.1f}" r="3" style="fill:var({col});stroke:var(--surface);stroke-width:1.5"><title>{e(name)} {y if L == "en" else int(y) + 543}: {fy[y][c]:,}</title></circle>')
+        ends.append([Y(fy[ys[-1]][c]), name, col])
+    ends.sort()
+    for k in range(1, len(ends)):                          # keep end labels at least 13 px apart
+        ends[k][0] = max(ends[k][0], ends[k - 1][0] + 13)
+    for yy, name, col in ends:
+        out.append(f'<text class="lb" x="{x1 + 8}" y="{yy + 4:.1f}">{e(name)}</text>')
+    return svg(y1 + 20, "".join(out), "Fires seen by satellite each season, by country" if L == 'en' else "จุดความร้อนแต่ละฤดู แยกประเทศ")
+
+
+def fc_chart(D, L):
+    """Last 21 days measured (dots in their air color on a line) and the next 3 days forecast: this page and the world model."""
+    yr, lg = D.get('year') or {}, (D.get('log') or [])
+    if not yr.get('pm') or not lg: return ""
+    d0 = dt.date.fromisoformat(yr['d0'])
+    meas = [(d0 + dt.timedelta(i), v) for i, v in enumerate(yr['pm']) if v is not None][-21:]
+    last = lg[-1]
+    fc = sorted((dt.date.fromisoformat(k), v) for k, v in last['f'].items())
+    wm = sorted((dt.date.fromisoformat(k), v) for k, v in (last.get('m') or {}).items())
+    days = [d for d, _ in meas] + [d for d, _ in fc]
+    a, b = min(days), max(days)
+    span = (b - a).days or 1
+    vals = [v for _, v in meas + fc + wm]
+    mx = max(50, (int(max(vals) / 25) + 1) * 25)
+    x0, x1, y0, y1 = 30, VW - 74, 8, 160
+    X = lambda d: x0 + (x1 - x0) * (d - a).days / span
+    Y = lambda v: y1 - (y1 - y0) * min(v, mx) / mx
+    out = []
+    for lo, hi, k in ((0, 15, 0), (15, 25, 1), (25, 37.5, 2), (37.5, 75, 3), (75, 999, 4)):   # faint air-color bands behind
+        if lo >= mx: break
+        out.append(f'<rect x="{x0}" y="{Y(min(hi, mx)):.1f}" width="{x1 - x0}" height="{Y(lo) - Y(min(hi, mx)):.1f}" style="fill:var(--b{k});opacity:.13"/>')
+    for t in (15, 25, 37.5, 75):
+        if t < mx: out.append(f'<text class="ax" x="{x0 - 4}" y="{Y(t) + 4:.1f}" text-anchor="end">{t:g}</text>')
+    today = meas[-1][0]
+    out.append(f'<line class="gr" x1="{X(today):.1f}" x2="{X(today):.1f}" y1="{y0}" y2="{y1}" style="stroke-dasharray:2 3"/>')
+    out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in meas)}" style="fill:none;stroke:var(--ink2);stroke-width:2"/>')
+    for d, v in meas:
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3.5" style="fill:var(--b{lvl(v)});stroke:var(--surface);stroke-width:1.5"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+    j = [(today, meas[-1][1])]
+    out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in j + wm)}" style="fill:none;stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:3 3"/>')
+    out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in j + fc)}" style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 4"/>')
+    for d, v in fc:
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="4.5" style="fill:var(--b{lvl(v)});stroke:var(--accent);stroke-width:2"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+    for d, v in wm:
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3" style="fill:var(--surface);stroke:var(--ink3);stroke-width:1.5"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+    lab = [[Y(fc[-1][1]), "This page" if L == 'en' else "หน้านี้", "lb b"], [Y(wm[-1][1]) if wm else 0, "World model" if L == 'en' else "แบบจำลองโลก", "lb m"]]
+    if not wm: lab = lab[:1]
+    lab.sort()
+    for k in range(1, len(lab)): lab[k][0] = max(lab[k][0], lab[k - 1][0] + 13)
+    for yy, t, c in lab: out.append(f'<text class="{c}" x="{x1 + 8}" y="{yy + 4:.1f}">{e(t)}</text>')
+    out.append(f'<text class="ax" x="{X(a):.1f}" y="{y1 + 14}">{e(day(a,L,0))}</text><text class="ax" x="{X(today):.1f}" y="{y1 + 14}" text-anchor="middle">{"today" if L == "en" else "วันนี้"}</text><text class="ax" x="{X(b):.1f}" y="{y1 + 14}" text-anchor="end">{e(day(b,L,0))}</text>')
+    return svg(y1 + 20, "".join(out), "PM2.5, last three weeks measured and the next three days forecast" if L == 'en' else "ค่าฝุ่น 3 สัปดาห์ที่วัดได้ และพยากรณ์ 3 วันข้างหน้า")
+
+
+def acc_bars(se, L):
+    """Next day's color right, smoke seasons: this page, same as yesterday, world model."""
+    if not se.get('n'): return ""
+    R = [("This page" if L == 'en' else "หน้านี้", se['hit'], "var(--accent)"), ("Same as yesterday" if L == 'en' else "เท่ากับเมื่อวาน", se['phit'], "var(--ink3)"),
+         ("World model" if L == 'en' else "แบบจำลองโลก", se['mhit'], "var(--ink3)")]
+    x0, x1, rh = 128, VW - 40, 22
+    out = []
+    for k, (name, hit, col) in enumerate(R):
+        y = 4 + k * (rh + 10); p = pct(hit, se['n']); w = (x1 - x0) * p / 100
+        out.append(f'<text class="lb{" b" if k == 0 else ""}" x="{x0 - 8}" y="{y + 15}" text-anchor="end">{e(name)}</text>'
+                   f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="{rh}" rx="4" style="fill:var(--soft)"/>'
+                   f'<rect x="{x0}" y="{y}" width="{w:.1f}" height="{rh}" rx="4" style="fill:{col}"><title>{e(name)}: {hit} of {se["n"]}</title></rect>'
+                   f'<text class="lb b" x="{x0 + w + 6:.1f}" y="{y + 15}">{p}%</text>')
+    return svg(4 + 3 * (rh + 10), "".join(out), "Share of days with the next day's air color right" if L == 'en' else "สัดส่วนวันที่ทายสีวันถัดไปถูก")
+
+
+def kok_grid(rp, L):
+    """Every official round (rows, newest on top) at each Kok River point (columns, upstream to downstream): over the limit, at it, under it, or not sampled."""
+    pts, rounds = rp.get('pts') or [], rp.get('rounds') or []
+    if not pts or not rounds: return "", ""
+    lim = float(rp.get('limit') or 0.010)
+    codes = [p['c'] for p in pts]
+    x0, cw, rh, top = 70, (VW - 84) / len(codes), 11, 26
+    out = []
+    for j, p in enumerate(pts):
+        cx = x0 + j * cw + cw / 2
+        out.append(f'<text class="ax{" b" if p.get("city") else ""}" x="{cx:.1f}" y="24" text-anchor="middle">{j + 1}</text>')
+    cj = [j for j, p in enumerate(pts) if p.get('city')]
+    if cj:                                                 # one bracket over the city's points
+        a, b = x0 + cj[0] * cw + 2, x0 + (cj[-1] + 1) * cw - 2
+        out.append(f'<path class="gr" d="M{a:.1f} 14V11H{b:.1f}V14" style="fill:none"/><text class="ax b" x="{(a + b) / 2:.1f}" y="8" text-anchor="middle">{"city" if L == "en" else "ตัวเมือง"}</text>')
+    for i, r in enumerate(reversed(rounds)):
+        y = top + 4 + i * (rh + 2)
+        out.append(f'<text class="ax" x="{x0 - 6}" y="{y + 9}" text-anchor="end">{int(r["a"][8:10])} {e(MON[L][int(r["a"][5:7]) - 1])} {(int(r["a"][:4]) + (543 if L == "th" else 0)) % 100:02d}</text>')
+        for j, c in enumerate(codes):
+            v = (r.get('v') or {}).get(c)
+            if v and re.fullmatch(r'[0-9.]+', v):
+                f = float(v); k = 4 if f > lim else 2
+            elif v and v.startswith('<'): k = 1
+            else: k = None
+            name = pts[j]['en' if L == 'en' else 'th']
+            tip = f"{name} · {day(r['b'], L)}: " + (v if v and k else ("not sampled" if L == 'en' else "ไม่ได้เก็บตัวอย่าง"))
+            fill = f"var(--b{k})" if k is not None else "var(--soft)"
+            out.append(f'<rect x="{x0 + j * cw + 1:.1f}" y="{y}" width="{cw - 2:.1f}" height="{rh}" rx="2" style="fill:{fill}"><title>{e(tip)}</title></rect>')
+    h = top + 4 + len(rounds) * (rh + 2) + 2
+    flow = "→ flows downstream" if L == 'en' else "→ ไหลไปท้ายน้ำ"
+    out.append(f'<text class="ax" x="{VW - 6}" y="{h + 10}" text-anchor="end">{flow}</text>')
+    pic = svg(h + 14, "".join(out), "Arsenic test results at each Kok River point, every round" if L == 'en' else "ผลตรวจสารหนูแต่ละจุดในแม่น้ำกก ทุกรอบ")
+    kk = '<p class="key">' + "".join(f'<span><i style="background:var(--b{k})"></i>{e(t)}</span>' for k, t in ((4, "over the limit" if L == 'en' else "เกินมาตรฐาน"), (2, "at the limit" if L == 'en' else "เท่ากับค่ามาตรฐาน"), (1, "under the limit" if L == 'en' else "ต่ำกว่ามาตรฐาน"))) + \
+         f'<span><i style="background:var(--soft)"></i>{"not sampled" if L == "en" else "ไม่ได้เก็บตัวอย่าง"}</span></p>'
+    names = '<ol class="pts">' + "".join(f'<li>{e(p["en" if L == "en" else "th"])}</li>' for p in pts) + '</ol>'
+    return pic + kk, names
+
+
+def eq_scatter(hist, L):
+    """Strong quakes (5.5+) since 1976: year across, distance from the city down; filled = likely felt in the city."""
+    hv = (hist or {}).get('ev') or []
+    if not hv: return ""
+    y0y, y1y = int(hv[0][0][:4]), 2027
+    mxk = 700
+    x0, x1, t, b = 34, VW - 8, 8, 200
+    X = lambda d: x0 + (x1 - x0) * ((int(d[:4]) + (int(d[5:7]) - .5) / 12) - y0y) / (y1y - y0y)
+    Y = lambda k: t + (b - t) * min(k, mxk) / mxk
+    out = []
+    for k in (0, 100, 200, 400, 700):
+        out.append(f'<line class="gr" x1="{x0}" x2="{x1}" y1="{Y(k):.1f}" y2="{Y(k):.1f}"/><text class="ax" x="{x0 - 4}" y="{Y(k) + 4:.1f}" text-anchor="end">{k}</text>')
+    for yy in range(1980, y1y, 10):
+        out.append(f'<text class="ax" x="{X(f"{yy}-01"):.1f}" y="{b + 14}" text-anchor="middle">{yy if L == "en" else yy + 543}</text>')
+    out.append(f'<text class="ax" x="{x0 + 4}" y="{Y(0) + 12:.1f}">{"Chiang Rai · km away ↓" if L == "en" else "เชียงราย · ระยะทาง (กม.) ↓"}</text>')
+    for x in sorted(hv, key=lambda x: x[1]):
+        f = felt(x[1], x[4]) == 2
+        r = max(2.5, 1.6 ** (x[1] - 3.5))
+        tip = f"{day(x[0], L)}: " + (f"magnitude {x[1]}, {x[4]} km {DIRS[L][x[5]]}" if L == 'en' else f"ขนาด {x[1]} ห่าง {x[4]} กม. ทางทิศ{DIRS[L][x[5]]}") + ((" · likely felt" if L == 'en' else " · น่าจะรู้สึกได้") if f else "")
+        st = "fill:var(--fire);fill-opacity:.85;stroke:var(--surface);stroke-width:1.5" if f else "fill:none;stroke:var(--ink3);stroke-width:1.2"
+        out.append(f'<circle cx="{X(x[0]):.1f}" cy="{Y(x[4]):.1f}" r="{r:.1f}" style="{st}"><title>{e(tip)}</title></circle>')
+    pic = svg(b + 20, "".join(out), "Strong earthquakes since 1976 by year and distance from Chiang Rai" if L == 'en' else "แผ่นดินไหวรุนแรงตั้งแต่ปี 2519 ตามปีและระยะห่างจากเชียงราย")
+    kk = f'<p class="key"><span><i class="c" style="background:var(--fire)"></i>{"likely felt in the city" if L == "en" else "น่าจะรู้สึกได้ในตัวเมือง"}</span><span><i class="c o"></i>{"not felt" if L == "en" else "ไม่น่าจะรู้สึกได้"}</span><span>{"bigger circle = stronger quake" if L == "en" else "วงใหญ่ = แรงกว่า"}</span></p>'
+    return pic + kk
+
+
+def pics(slug, D, seasons, hist, L):
+    """The pictures for each page: (heading, picture html, short caption)."""
+    en = L == 'en'
+    if slug == 'smoke-season':
+        out = [("Every day of every smoke season" if en else "ทุกวันของทุกฤดูหมอกควัน", stripes(seasons, L) + key(L),
+                "Each sliver is one day at the city station (24-hour average). The top row is a typical season." if en else "แต่ละแถบคือหนึ่งวันที่สถานีในตัวเมือง (ค่าเฉลี่ย 24 ชั่วโมง) แถวบนสุดคือฤดูปกติ")]
+        fy = (D.get('fy') or {}).get('y')
+        if fy: out.append(("Fires each season, by country" if en else "จุดความร้อนแต่ละฤดู แยกประเทศ", fy_lines(fy, L),
+                           "Satellite fire counts in the map area, 1 Jan to 15 May. Weather drives big swings from year to year." if en else "จำนวนจุดความร้อนจากดาวเทียมในพื้นที่แผนที่ 1 ม.ค. ถึง 15 พ.ค. สภาพอากาศทำให้แต่ละปีต่างกันมาก"))
+        return out
+    if slug == 'air-quality-forecast':
+        se = (D.get('score') or {}).get('season') or {}
+        return [x for x in [
+            ("Last three weeks and the next three days" if en else "3 สัปดาห์ที่ผ่านมาและ 3 วันข้างหน้า", fc_chart(D, L) + key(L),
+             "Dots: measured 24-hour PM2.5. Dashed: forecasts. Faint bands: the Thai air colors." if en else "จุด: ค่าฝุ่นเฉลี่ย 24 ชั่วโมงที่วัดได้ เส้นประ: พยากรณ์ แถบจาง: สีคุณภาพอากาศของไทย"),
+            (f"Next day's color right, smoke seasons {se.get('years','')}" if en else f"ทายสีวันถัดไปถูก ฤดูหมอกควัน {se.get('years','')}", acc_bars(se, L),
+             f"{se.get('n','')} days. In smoke season \"same as yesterday\" is about as good for tomorrow; this page does better two and three days ahead." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน \"เท่ากับเมื่อวาน\" ทายพรุ่งนี้ได้ใกล้เคียงกัน หน้านี้ทำได้ดีกว่าเมื่อทาย 2 และ 3 วันข้างหน้า")] if x[1]]
+    if slug == 'kok-river-arsenic':
+        pic, names = kok_grid(D.get('riverPts') or {}, L)
+        if not pic: return []
+        return [("Every official round at every point" if en else "ทุกรอบตรวจที่ทุกจุด", pic + f'<details class="pn"><summary>{"Which point is which" if en else "จุดตรวจแต่ละหมายเลข"}</summary>{names}</details>',
+                 "Columns run from the Myanmar border (1) down to where the Kok meets the Mekong. Tap a square for the value." if en else "คอลัมน์เรียงจากชายแดนเมียนมา (1) ไปถึงจุดที่แม่น้ำกกไหลลงแม่น้ำโขง แตะช่องเพื่อดูค่า")]
+    if slug == 'earthquakes':
+        pic = eq_scatter(hist, L)
+        return [("Strong quakes since 1976" if en else "แผ่นดินไหวรุนแรงตั้งแต่ปี 2519", pic,
+                 "Magnitude 5.5 or more within about 700 km. Filled circles were likely felt in the city." if en else "ขนาด 5.5 ขึ้นไป ในระยะประมาณ 700 กม. วงทึบคือครั้งที่น่าจะรู้สึกได้ในตัวเมือง")] if pic else []
+    return []
+
+
+OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set()}   # body sections left open; the rest fold behind a tap
+
+
 # ---------- page shell ----------
 NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes"},
        'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว"}}
 UI = {'en': {'home': "Chiang Rai Today", 'live': "Live now", 'upd': "Updated", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
       'th': {'home': "เชียงรายวันนี้", 'live': "ตอนนี้", 'upd': "อัปเดต", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
-CSS = """:root{color-scheme:light;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--accent:#8DB8E8;--accent-bg:#1B2E42;--sh:none;--b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A}}
+CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--accent:#8DB8E8;--accent-bg:#1B2E42;--sh:none;--soft:#1F2D3A;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A}}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 56px}
 a{color:var(--accent)}.top{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:14px}.top a{text-decoration:none;font-weight:600}
@@ -284,17 +511,25 @@ h1{font:600 28px/1.25 "Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;margin
 ul{margin:0;padding-left:20px}li{margin:3px 0}table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--rule)}th{font-weight:600;color:var(--ink3);font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 4px;vertical-align:baseline}
 .btn{display:inline-block;background:var(--accent);color:var(--surface);padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:600;margin:4px 8px 4px 0}.btn.alt{background:var(--surface);color:var(--accent);border:1px solid var(--rule)}
-details summary{cursor:pointer;font-weight:600}.foot{font-size:13px;color:var(--ink3);margin-top:22px}.nav a{margin-right:12px;white-space:nowrap}"""
+details summary{cursor:pointer;font-weight:600}.foot{font-size:13px;color:var(--ink3);margin-top:22px}
+.viz{display:block;width:100%;max-width:600px;height:auto;margin:8px 0 4px;overflow:visible}.viz text{font:12px "IBM Plex Sans Thai","Anuphan",system-ui,sans-serif}
+.viz .ax{fill:var(--ink3);font-size:11px}.viz .lb{fill:var(--ink2)}.viz .b{font-weight:600;fill:var(--ink)}.viz .m{fill:var(--ink3)}.viz .gr{stroke:var(--rule);stroke-width:1}
+.viz rect:hover,.viz circle:hover{opacity:.75}.cap{font-size:13px;color:var(--ink3);margin:6px 0 0}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ink2);margin:6px 0 0}.key span{display:inline-flex;align-items:center;gap:6px}.key i{width:12px;height:12px;border-radius:3px;display:inline-block}.key i.c{border-radius:50%}.key i.o{border:1.5px solid var(--ink3)}
+.pn{margin-top:8px;font-size:14px}.pn ol{margin:6px 0 0;padding-left:22px}details.card summary{font:600 17px/1.4 "Anuphan","IBM Plex Sans Thai",system-ui,sans-serif}details.card[open] summary{margin-bottom:6px}
+.nav a{margin-right:12px;white-space:nowrap}"""
 
 
-def page(cfg, slug, L, parts, gen, gc):
+def page(cfg, slug, L, parts, gen, gc, pix=()):
     title, desc, h1, lead, live, body, faq, (sec, btn) = parts
     base = cfg['url']
     url = f"{base}{'th/' if L == 'th' else ''}{slug}/"
     alt = f"{base}{'' if L == 'th' else 'th/'}{slug}/"
     en, th = f"{base}{slug}/", f"{base}th/{slug}/"
     home = f"/?from=g-{slug}#{L}"
-    secs = "".join(f'<section class="card"><h2>{e(h)}</h2><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></section>' for h, xs in body if xs)
+    secs = "".join((f'<section class="card"><h2>{e(h)}</h2><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></section>' if k in OPEN.get(slug, ()) else
+                    f'<details class="card"><summary>{e(h)}</summary><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></details>') for k, (h, xs) in enumerate(body) if xs)
+    figs = "".join(f'<section class="card fig"><h2>{e(h)}</h2>{p}<p class="cap">{e(c)}</p></section>' for h, p, c in pix if p)
     q = "".join(f"<details class=\"card\"><summary>{e(a)}</summary><p>{e(b)}</p></details>" for a, b in faq)
     ld = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": L,
           "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in faq]}
@@ -324,6 +559,7 @@ def page(cfg, slug, L, parts, gen, gc):
 <h1>{e(h1)}</h1>
 <p class="lead">{lead}</p>
 {f'<section class="card live"><p class="k">{e(UI[L]["live"])} · {e(UI[L]["upd"])} {e(day(upd.date(),L))} {upd:%H:%M}</p>{live}</section>' if live else ''}
+{figs}
 <p><a class="btn" href="/?from=g-{slug}#{sec}">{e(btn)}</a></p>
 {secs}
 {q}
@@ -353,7 +589,11 @@ def main():
                 print(f"guides: {slug} {L} skipped ({type(x).__name__}: {x})"); continue
             d = os.path.join(SITE, *(['th'] if L == 'th' else []), slug)
             os.makedirs(d, exist_ok=True)
-            open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(cfg, slug, L, parts, D['gen'], gc))
+            try:
+                pix = pics(slug, D, seasons, hist, L)
+            except Exception as x:
+                print(f"guides: pictures for {slug} {L} skipped ({type(x).__name__}: {x})"); pix = []
+            open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page(cfg, slug, L, parts, D['gen'], gc, pix))
             made.append((L, slug))
     if cfg.get('index'):                                   # sitemap: the main page plus each guide with its language pair
         b = cfg['url']
