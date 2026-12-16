@@ -66,7 +66,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Python packages
-        run: python3 -m venv .venv && .venv/bin/pip install -q shapely
+        run: python3 -m venv .venv && .venv/bin/pip install -q shapely && (.venv/bin/pip install -q numcodecs || echo "numcodecs not installed; NASA log skipped")
       - name: Last published page (holds the forecast to reuse if a source refuses)
         run: curl -fsS -m 30 -o build/live.html "$(python3 -c "import json;print(json.load(open('site.json'))['url'])")" || echo "no earlier page"
       - name: Fetch
@@ -90,6 +90,7 @@ jobs:
           ../.venv/bin/python hours_log.py || true   # hour-by-hour check and spike log, data/hours.csv; never stops the build
           ../.venv/bin/python fc_snap.py || true     # freezes each morning's 48-hour forecasts, ours and CAMS, data/fcsnap.jsonl
           ../.venv/bin/python bars_log.py || true    # records when each warning bar at the top of the page appears and clears, data/bars_log.jsonl
+          ../.venv/bin/python nasa_log.py || true    # logs NASA's free 5-day forecast (GEOS-CF) for later testing, data/nasa_cf.csv; nothing reaches the page
           if grep -q "$FIRMS_KEY" index.html; then echo "key found in page, not published"; exit 1; fi
           n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 700000 ] || { echo "page size $n out of range"; exit 1; }
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
