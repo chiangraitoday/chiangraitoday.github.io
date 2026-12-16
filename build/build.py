@@ -1,7 +1,7 @@
 """Build index.html from tpl.html and the fetched data.
 Forecast method (tested 11 Dec 2026 on 64 days, see GUIDE.md): start from what the city station measured over
 its last 24 hours, then add half of the change the global model expects. Past hours show station readings."""
-import json, csv, datetime, os, re
+import json, csv, datetime, os, re, math, statistics
 from shapely.geometry import shape, Point
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 now = datetime.datetime.now(datetime.timezone.utc)
@@ -34,9 +34,33 @@ if Oh:
     if len(pairs) >= 18 and fresh:
         O24, M24 = mean([p[0] for p in pairs]), mean([p[1] for p in pairs])
         adj = {"off": round(O24 - M24, 1), "o24": round(O24, 1), "m24": round(M24, 1), "n": len(pairs)}
+# Hour-by-hour shape (16 Dec 2026, GUIDE 6h): the city station's own typical day over the last 35 days, each hour
+# against its day's mean (median, scaled to average 1). The world model's hourly shape misses the evening rise.
+# Tested 20 Oct to 15 Dec, shape learned only from earlier days: hourly error 6.0 to 4.6, colour right 54% to 61%,
+# orange-or-worse hours forecast 0 of 78 to 23 (false orange 12 to 27). The day level is the same as before.
+P = None
+if Oh:
+    g = {}
+    for k, v in Oh.items(): g.setdefault(k[:10], {})[int(k[11:13])] = v
+    sd = [x for x, hs in g.items() if day(-35) <= x < today and len(hs) >= 20 and mean(list(hs.values())) > 0]
+    r = {}
+    for x in sd:
+        m_ = mean(list(g[x].values()))
+        for hh, v in g[x].items(): r.setdefault(hh, []).append(v / m_)
+    if len(sd) >= 14 and len(r) == 24:
+        med = {hh: statistics.median(v) for hh, v in r.items()}; s_ = mean(list(med.values()))
+        P = {hh: v / s_ for hh, v in med.items()}
+    if adj: adj["shape"] = len(sd) if P else 0
+def lv(k):                                    # the forecast's day level: station's last 24 h plus half the model's change
+    return max(1.0, adj["o24"] + 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
 def fc(k):                                    # forecast for one future hour
     if not adj: return Mh[k]
-    return max(1.0, adj["o24"] + (Mh[k] - adj["m24"]) - 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
+    if not P: return max(1.0, adj["o24"] + (Mh[k] - adj["m24"]) - 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
+    v = lv(k) * P[int(k[11:13])]
+    if T in Oh:                               # the first hours start from the last measured hour, fading in 3 h
+        hrs = (datetime.datetime.fromisoformat(k) - datetime.datetime.fromisoformat(T)).total_seconds() / 3600
+        v += (Oh[T] - lv(T) * P[int(T[11:13])]) * math.exp(-hrs / 3)
+    return max(1.0, v)
 t_from = day(-7) + 'T00:00'
 times = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
 pm = [Oh[t] if (T and t <= T and t in Oh) else (round(fc(t), 1) if (not T or t > T) else round(Mh[t] + (adj["off"] if adj else 0), 1)) for t in times]
@@ -162,7 +186,8 @@ cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px
 mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
 D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "mdl": {"t": mt, "v": [Mh[t] for t in mt], "md": {k: round(v, 3) for k, v in sorted(Md.items())[-45:]}},
-     "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index')},
+     "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index'),
+            "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa')},   # spike log only
      "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),

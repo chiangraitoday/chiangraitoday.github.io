@@ -5,6 +5,9 @@ conditions at that hour, so spikes can be explained and, over a season, turned i
   lead      hours between the old page's last measured hour and that hour (how far ahead of the data it was)
   spike     1 when the measured colour is worse than the forecast colour, or measured is 15 or more above it
   ws, wd    model wind at that hour, km/h and the direction it blows from
+  blh       model mixing height at that hour, m: the evening 'lid' (added 16 Dec 2026)
+  cc        model cloud cover, %
+  inv       model temperature at 850 hPa minus at 2 m, degrees C: higher means a stronger lid
   fires_up  fires in the last 24 h within 150 km, inside 45 degrees either side of where the wind comes from
   fires_50  fires in the last 24 h within 50 km, any direction
   sens_up   DustBoy sensors that rose 10 or more over the 3 hours before; sens_n sensors with both readings
@@ -15,7 +18,7 @@ from datetime import datetime, timedelta
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.environ.get('HOURS_OUT', '../data/hours.csv')
 DB = os.environ.get('DB_LOG', '../data/dustboy.csv')
-HEAD = ['hour', 'forecast', 'measured', 'lead', 'spike', 'ws', 'wd', 'fires_up', 'fires_50', 'sens_up', 'sens_n']
+HEAD = ['hour', 'forecast', 'measured', 'lead', 'spike', 'ws', 'wd', 'fires_up', 'fires_50', 'sens_up', 'sens_n', 'blh', 'cc', 'inv']
 PX_KM = 1.5            # the fire map: 225 px = 150 km
 
 
@@ -98,12 +101,19 @@ def main():
         i = wi.get(h)
         ws = wx['ws'][i] if i is not None else None
         wd = wx['wd'][i] if i is not None else None
+        g = lambda key: (wx.get(key) or [None] * (i + 1))[i] if i is not None and i < len(wx.get(key) or []) else None
+        blh, cc, t850, t2 = g('blh'), g('cc'), g('t850'), g('temp')
+        inv = round(t850 - t2, 1) if t850 is not None and t2 is not None else None
         up, n50 = fires(new, wd)
         su, sn = sensors(h)
         spike = 1 if lvl(m) > lvl(f) or m - f >= 15 else 0
         add.append({'hour': h, 'forecast': round(f, 1), 'measured': round(m, 1), 'lead': lead, 'spike': spike,
                     'ws': '' if ws is None else ws, 'wd': '' if wd is None else wd,
-                    'fires_up': up, 'fires_50': n50, 'sens_up': su, 'sens_n': sn})
+                    'fires_up': up, 'fires_50': n50, 'sens_up': su, 'sens_n': sn,
+                    'blh': '' if blh is None else blh, 'cc': '' if cc is None else cc, 'inv': '' if inv is None else inv})
+    if rows and list(rows[0].keys()) != HEAD:          # older file: rewrite once with the new columns (blank for old rows)
+        with open(OUT, 'w', newline='') as fh:
+            w = csv.DictWriter(fh, fieldnames=HEAD, restval='', extrasaction='ignore'); w.writeheader(); w.writerows(rows)
     if add:
         new_file = not os.path.exists(OUT)
         with open(OUT, 'a', newline='') as fh:

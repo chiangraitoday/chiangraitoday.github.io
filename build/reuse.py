@@ -18,7 +18,8 @@ try:
         cut = lambda a, k: a[k:] if a else a
         out = {"reused": at,
                "hourly": {"time": w['time'][i:], "temperature_2m": w['temp'][i:], "precipitation_probability": w['pp'][i:], "weather_code": w['code'][i:],
-                          "wind_speed_10m": w['ws'][i:], "wind_direction_10m": w['wd'][i:], "uv_index": cut(w.get('uv'), i)},
+                          "wind_speed_10m": w['ws'][i:], "wind_direction_10m": w['wd'][i:], "uv_index": cut(w.get('uv'), i),
+                          "boundary_layer_height": cut(w.get('blh'), i), "cloud_cover": cut(w.get('cc'), i), "temperature_850hPa": cut(w.get('t850'), i)},
                "daily": {"time": d['time'][j:], "temperature_2m_max": d['tmax'][j:], "temperature_2m_min": d['tmin'][j:], "precipitation_probability_max": d['pp'][j:],
                          "precipitation_sum": cut(d.get('rs'), j), "weather_code": d['code'][j:], "uv_index_max": d['uv'][j:], "sunrise": d['rise'][j:], "sunset": d['set'][j:]}}
     else:
