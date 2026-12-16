@@ -86,6 +86,7 @@ jobs:
           FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
         run: |
           cd build
+          ../.venv/bin/python fire_years.py || true  # fills past seasons' fires by country, data/fire_years.json, a few seasons per run, then does nothing
           ../.venv/bin/python build.py
           ../.venv/bin/python hours_log.py || true   # hour-by-hour check and spike log, data/hours.csv; never stops the build
           ../.venv/bin/python fc_snap.py || true     # freezes each morning's 48-hour forecasts, ours and CAMS, data/fcsnap.jsonl

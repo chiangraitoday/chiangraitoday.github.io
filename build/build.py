@@ -172,6 +172,15 @@ if yr:
 # Season card: past smoke seasons, kept in seasons.json (season_make.py adds each finished one). This season is read from the one-year record above.
 ss = json.load(open('seasons.json')) if os.path.exists('seasons.json') else {}
 sy = int(today[:4]); race = {"y": sy, "past": {k: v for k, v in ss.items() if int(k) < sy}} if str(sy - 1) in ss else None
+# Fires by country, season by season (fire_years.py fills ../data/fire_years.json from one satellite, Suomi-NPP). Totals only reach the page.
+fy = None
+if os.path.exists('../data/fire_years.json'):
+    try:
+        _f = json.load(open('../data/fire_years.json'))
+        _y = {k: {c: sum(v[c]) for c in ('TH', 'MM', 'LA', 'CN')} | {"nrt": 'NRT' in v.get('src', ''), "empty": v.get('empty', 0)} for k, v in sorted(_f.get('years', {}).items())}
+        fy = {"y": _y} if len(_y) >= 3 else None
+    except Exception as e:
+        print('fire years not read:', e)
 # Hill spots (hills.json): where each sits on the fire map, and how many fires were seen within 20 km in the last 24 hours.
 hills = json.load(open('hills.json', encoding='utf-8')) if os.path.exists('hills.json') else None
 if hills:
@@ -193,7 +202,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
-     "year": year, "race": race, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
+     "year": year, "race": race, "fy": fy, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 # The airport's hourly report (metar_fetch.py): measured visibility, temperature and wind for the "Right now" lines.
 ap = json.load(open('metar.json')) if os.path.exists('metar.json') else None
 D['ap'] = ap and {k: ap[k] for k in ('at', 'vis', 'wind', 'temp', 'wx')}
