@@ -110,12 +110,14 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           timeout: 1200000   # 20 minutes (default 10); a slow GitHub night stopped one publish at 10 (14 Dec)
-      - name: LINE and Telegram alert for a quake likely felt in the city (build/eq_alert.py; runs after publishing so the link is current; never fails the run)
+      - name: After publishing (link is current; never fails the run) - quake alert (eq_alert.py), private evening note (eve_ping.py), daily smoke card on the Facebook Page (fb_post.py)
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TG_ME: ${{ secrets.TG_ME }}
-        run: cd build && python3 eq_alert.py; python3 eve_ping.py || true
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_FORCE: ${{ github.event.inputs.source == 'fbtest' && '1' || '' }}
+        run: cd build && python3 eq_alert.py; python3 eve_ping.py || true; python3 fb_post.py || true
       - name: Keep the forecast log and the sensor log
         run: |
           cp build/log.json data/log.json
