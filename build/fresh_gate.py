@@ -1,4 +1,6 @@
-"""Should the timer build now? Run by the workflow's gate job, about every 10 minutes. Prints go=yes or go=no.
+"""Should this run build? Run by the workflow's gate job. Prints go=yes or go=no.
+Judges two kinds of run: the Google outside timer's runs marked source=timer (tools/outside_timer.gs, every 10 minutes,
+the real driver) and GitHub's own schedule runs (rarely fire). Pushes, manual runs and the timer's quake runs always build.
 Builds when:
   1. the live page is 45 minutes old or more (the old rule, kept as the fallback), or
   2. Air4Thai already has a newer reading for the city station (57t) than the live page shows, in either feed, and the
