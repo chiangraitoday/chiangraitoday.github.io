@@ -58,6 +58,8 @@ if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and s
     json.dump({'map': json.load(open('eqmap.json')), 'hist': json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None}, open('../_site/eq_static.json', 'w'), separators=(',', ':'))
 if os.path.exists('health.json'): open('../_site/health.json', 'w').write(open('health.json').read())
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
+if os.path.exists('../assets/privacy.html'):   # /privacy/, required by Meta for the app that posts the daily card to our Page
+    os.makedirs('../_site/privacy', exist_ok=True); open('../_site/privacy/index.html', 'w').write(open('../assets/privacy.html').read())
 try:                                     # topic pages /<slug>/ and /th/<slug>/ for search engines; also rewrites sitemap.xml with them. Never stops the build.
     import guides; guides.main()
 except Exception as x:
