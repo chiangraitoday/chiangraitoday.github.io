@@ -73,6 +73,16 @@ def main():
             open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
             made += 1
     print(f"og: {made} share pages, {shot} pictures" + ("" if exe else " (no Chrome found, general picture used)"))
+    # The daily smoke card for the Page and partners (launch task t20): /today.png, 1080x1350, drawn from this page's own numbers (?card=daily in tpl.html).
+    if exe:
+        out = os.path.join(SITE, 'today.png')
+        url = 'file://' + os.path.join(SITE, 'index.html') + '?card=daily#en'
+        cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
+               '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
+        if not ok and os.path.exists(out): os.remove(out)
+        print('og: daily card', 'made' if ok else 'not made')
 
 
 if __name__ == '__main__':
