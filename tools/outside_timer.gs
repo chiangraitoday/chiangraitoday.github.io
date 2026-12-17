@@ -27,6 +27,7 @@ const STALE_MIN = 50;          // the page counts as stale (for the alarm) from 
 const ASK_MIN = 15;            // from this age, ask GitHub for a "timer" run on every tick; its gate decides whether to rebuild
 const RETRY_MIN = 9;           // wait at least this long between requests (one per 10-minute tick)
 const BLIND_RETRY_MIN = 60;    // and this long when the page's age cannot be read at all
+const NET_FAIL_MIN = 60;       // email about failed requests (no connection, or GitHub 5xx) only after this long
 const ALARM_MIN = 180;         // email the owner when the page is this old...
 const TRYING_MIN = 60;         // ...and this script has already been asking for rebuilds for this long
 const ALARM_EVERY_MIN = 360;   // at most one email in this many minutes
@@ -63,9 +64,18 @@ function tick() {
     const code = token ? dispatch_(token, age === null || props.getProperty('QUAKE_PENDING') ? '' : 'timer') : 0;   // a plain run always builds: page age unknown, or a quake to show
     props.setProperty('LAST_DISPATCH', String(now));
     note += ' Asked GitHub to rebuild. Reply: ' + (code || 'no token set') + '.';
-    if (code !== 204) {
+    if (code === 204) props.deleteProperty('NET_FAIL_SINCE');
+    else if (code === -1 || code >= 500) {
+      // Not a refusal: Google could not reach GitHub (-1), or GitHub had a server error (5xx). The next tick retries.
+      // Email only if it keeps happening for an hour (17 Dec 2026: one -1 at 19:49 sent a misleading "token" email).
+      if (!props.getProperty('NET_FAIL_SINCE')) props.setProperty('NET_FAIL_SINCE', String(now));
+      const failing = (now - Number(props.getProperty('NET_FAIL_SINCE'))) / 60000;
+      if (failing >= NET_FAIL_MIN) problem = 'Could not reach GitHub to ask for a rebuild for ' + Math.round(failing) + ' minutes (last reply: '
+        + (code === -1 ? 'no connection' : 'HTTP ' + code) + '). Usually a Google or GitHub outage; check githubstatus.com.';
+    } else {
       problem = code === 0 ? 'No GitHub token is set in Script Properties (GITHUB_TOKEN).'
-        : 'GitHub refused the rebuild request (HTTP ' + code + '). The token may have expired or lost its permission.';
+        : (code === 401 ? 'GitHub refused the rebuild request (HTTP 401): the token has expired or was revoked. Make a new token and paste it into Script Properties (GITHUB_TOKEN).'
+        : 'GitHub refused the rebuild request (HTTP ' + code + '). The token may have lost its permission, or the workflow file changed.');
     }
   }
   if (props.getProperty('QUAKE_PENDING')) {
