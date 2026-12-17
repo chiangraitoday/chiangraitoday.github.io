@@ -41,4 +41,8 @@ if __name__ == '__main__':
         main()
     except Exception as e:
         print('snap: skipped,', type(e).__name__, str(e)[:80])
+    try:                                       # step 46 silent trial (eve_trial.py), here so the workflow needs no change
+        import eve_trial; eve_trial.run()
+    except Exception as e:
+        print('eve trial: not run,', type(e).__name__, str(e)[:80])
     sys.exit(0)

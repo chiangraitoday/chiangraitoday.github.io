@@ -36,8 +36,9 @@ if Oh:
         adj = {"off": round(O24 - M24, 1), "o24": round(O24, 1), "m24": round(M24, 1), "n": len(pairs)}
 # Hour-by-hour shape (16 Dec 2026, GUIDE 6h): the city station's own typical day over the last 35 days, each hour
 # against its day's mean (median, scaled to average 1). The world model's hourly shape misses the evening rise.
-# Tested 20 Oct to 15 Dec, shape learned only from earlier days: hourly error 6.0 to 4.6, colour right 54% to 61%,
-# orange-or-worse hours forecast 0 of 78 to 23 (false orange 12 to 27). The day level is the same as before.
+# Tested as live (tests/m4_roll.py, rolling 35 days, 57 mornings 20 Oct to 15 Dec) and checked independently on 17 Dec
+# (tests/m4_check.py): hourly error 6.0 to 4.5, colour right 55% to 60%, orange-or-worse hours caught 0 to 12 of 39
+# (false 4 to 10). The day level is the same as before.
 P = None
 if Oh:
     g = {}
