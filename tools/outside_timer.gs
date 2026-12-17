@@ -2,8 +2,11 @@
  * Chiang Rai Today: outside timer.
  *
  * GitHub's own timer skips most of its slots. This script is the backup that does not.
- * Every 10 minutes Google runs tick(). It reads the live page's age. If the page is 50 minutes old
- * or more, it asks GitHub to rebuild it. If the page stays old anyway, it emails you.
+ * Every 10 minutes Google runs tick(). It reads the live page's age. Once the page is 15 minutes old it asks GitHub
+ * for a run marked "timer" on every tick; GitHub's gate (build/fresh_gate.py) then rebuilds only if Air4Thai has a newer
+ * reading than the page, or the page is 45 minutes old. So a new reading reaches the page within about 10 to 20 minutes,
+ * and the air alerts are checked every 10 minutes. If the page stays old anyway, it emails you.
+ * (Changed 17 Dec 2026. Before, it asked only at 50 minutes old, and every such run rebuilt.)
  *
  * It also reads the page's health file (health.json), which lists each data source and the time of its newest data.
  * If a source is missing from the page, or its data is older than its limit, for an hour, it emails you once.
@@ -20,8 +23,9 @@
 const SITE = 'https://chiangraitoday.org/';
 const REPO = 'chiangraitoday/chiangraitoday.github.io';
 const WORKFLOW = 'refresh.yml';
-const STALE_MIN = 50;          // ask for a rebuild when the page is this old
-const RETRY_MIN = 15;          // wait this long between rebuild requests
+const STALE_MIN = 50;          // the page counts as stale (for the alarm) from this age
+const ASK_MIN = 15;            // from this age, ask GitHub for a "timer" run on every tick; its gate decides whether to rebuild
+const RETRY_MIN = 9;           // wait at least this long between requests (one per 10-minute tick)
 const BLIND_RETRY_MIN = 60;    // and this long when the page's age cannot be read at all
 const ALARM_MIN = 180;         // email the owner when the page is this old...
 const TRYING_MIN = 60;         // ...and this script has already been asking for rebuilds for this long
@@ -40,17 +44,6 @@ function tick() {
   let note = 'Page age: ' + (age === null ? 'unknown' : Math.round(age) + ' min') + '.';
   let problem = '';
 
-  const due = age === null ? sinceLast >= BLIND_RETRY_MIN : (age >= STALE_MIN && sinceLast >= RETRY_MIN);
-  if (due) {
-    const token = props.getProperty('GITHUB_TOKEN');
-    const code = token ? dispatch_(token) : 0;
-    props.setProperty('LAST_DISPATCH', String(now));
-    note += ' Asked GitHub to rebuild. Reply: ' + (code || 'no token set') + '.';
-    if (code !== 204) {
-      problem = code === 0 ? 'No GitHub token is set in Script Properties (GITHUB_TOKEN).'
-        : 'GitHub refused the rebuild request (HTTP ' + code + '). The token may have expired or lost its permission.';
-    }
-  }
   // Earthquakes: a new quake that could have been felt, or a nearby aftershock, gets the page rebuilt now.
   const quakes = quakeNews_(props, now);
   if (quakes.length) {
@@ -62,6 +55,17 @@ function tick() {
       mail_(props, now, 'LAST_QUAKE_MAIL', 'Chiang Rai Today: earthquake likely felt in the city',
         'Magnitude ' + top.m + ', ' + Math.round(top.km) + ' km from the city, at ' + new Date(top.t).toISOString() + ' (UTC).\n'
         + 'First seen by this timer ' + lag + ' minutes after it happened, in the list from ' + top.src + '.\nThe page is being rebuilt now.\n\nSite: ' + SITE + '#eqSec');
+    }
+  }
+  const due = age === null ? sinceLast >= BLIND_RETRY_MIN : (age >= ASK_MIN && sinceLast >= RETRY_MIN);
+  if (due) {
+    const token = props.getProperty('GITHUB_TOKEN');
+    const code = token ? dispatch_(token, age === null || props.getProperty('QUAKE_PENDING') ? '' : 'timer') : 0;   // a plain run always builds: page age unknown, or a quake to show
+    props.setProperty('LAST_DISPATCH', String(now));
+    note += ' Asked GitHub to rebuild. Reply: ' + (code || 'no token set') + '.';
+    if (code !== 204) {
+      problem = code === 0 ? 'No GitHub token is set in Script Properties (GITHUB_TOKEN).'
+        : 'GitHub refused the rebuild request (HTTP ' + code + '). The token may have expired or lost its permission.';
     }
   }
   if (props.getProperty('QUAKE_PENDING')) {
@@ -217,13 +221,14 @@ function pageAgeMinutes_(now) {
 }
 
 /** Asks GitHub to run the workflow. Returns the HTTP status: 204 means accepted. */
-function dispatch_(token) {
+/** Starts a run of the workflow. source 'timer' lets the gate decide whether to rebuild; '' (quakes, unknown age) always builds. */
+function dispatch_(token, source) {
   try {
     const r = UrlFetchApp.fetch('https://api.github.com/repos/' + REPO + '/actions/workflows/' + WORKFLOW + '/dispatches', {
       method: 'post',
       contentType: 'application/json',
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
-      payload: JSON.stringify({ ref: 'main' }),
+      payload: JSON.stringify(source ? { ref: 'main', inputs: { source: source } } : { ref: 'main' }),
       muteHttpExceptions: true
     });
     return r.getResponseCode();
