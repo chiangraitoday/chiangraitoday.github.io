@@ -62,7 +62,7 @@ jobs:
     needs: gate
     if: needs.gate.outputs.go == 'yes'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -100,14 +100,16 @@ jobs:
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
           ../.venv/bin/python site.py
           ../.venv/bin/python og_make.py || true   # share pages /s/<card>/ and their preview pictures (headless Chrome); never stops the build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - name: Give GitHub a moment to list the upload
         run: sleep 15
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+        with:
+          timeout: 1200000   # 20 minutes (default 10); a slow GitHub night stopped one publish at 10 (14 Dec)
       - name: LINE and Telegram alert for a quake likely felt in the city (build/eq_alert.py; runs after publishing so the link is current; never fails the run)
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
