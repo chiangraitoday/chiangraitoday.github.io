@@ -112,7 +112,8 @@ jobs:
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: cd build && python3 eq_alert.py
+          TG_ME: ${{ secrets.TG_ME }}
+        run: cd build && python3 eq_alert.py; python3 eve_ping.py || true
       - name: Keep the forecast log and the sensor log
         run: |
           cp build/log.json data/log.json
