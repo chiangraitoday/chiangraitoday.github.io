@@ -17,3 +17,4 @@
 {"t":"2026-12-17T01:58+07:00","rule":"line-air","kind":"down","pm":11,"at":"2026-12-17T00:00","to":0,"from":2,"status":"held","detail":"quiet"}
 {"t":"2026-12-17T06:48+07:00","rule":"line-air","kind":"down","pm":10,"at":"2026-12-17T05:00","to":0,"from":2,"status":"sent","ch":{"tg":"sent","line":"sent"}}
 {"t":"2026-12-17T09:19+07:00","rule":"line-air","kind":"silent","pm":16,"at":"2026-12-17T08:00","to":1,"from":0,"status":"silent"}
+{"t":"2026-12-17T15:18+07:00","rule":"line-air","kind":"silent","pm":10,"at":"2026-12-17T14:00","to":0,"from":1,"status":"silent"}
