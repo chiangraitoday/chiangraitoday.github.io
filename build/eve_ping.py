@@ -28,7 +28,12 @@ def send(text):
 def peak(vals): i = max(range(len(vals)), key=lambda j: vals[j]); return vals[i], 17 + i
 
 
+HELLO = '../data/eve_ping_hello.txt'   # one-time test: proves the secret and the chat work end to end
+
+
 def main():
+    if not os.path.exists(HELLO) and send('Private evening smoke alerts are on. You will hear from me around 15:00 on evenings the forecast passes 35, and the next morning when there is something to learn. (Test message, sent once.)'):
+        open(HELLO, 'w').write(datetime.now(BKK).isoformat(timespec='minutes') + '\n')
     if not os.path.exists(OUT): return
     now = datetime.fromisoformat(os.environ['ALERT_NOW']) if os.environ.get('ALERT_NOW') else datetime.now(BKK)
     recs = [json.loads(l) for l in open(OUT).read().splitlines() if l.strip()]; changed = False
