@@ -247,19 +247,42 @@ function dispatch_(token, source) {
   }
 }
 
-/** Emails the owner of this script, at most once every ALARM_EVERY_MIN minutes. */
+/** Tells the owner (Telegram, else email), at most once every ALARM_EVERY_MIN minutes. */
 function alarm_(props, now, problem) {
   return mail_(props, now, 'LAST_ALARM', 'Chiang Rai Today: the page is not refreshing', problem + '\n\nSite: ' + SITE + '\nRuns: https://github.com/' + REPO + '/actions');
 }
 
-/** Sends one email, unless one with the same key went out in the last ALARM_EVERY_MIN minutes. */
+/** Sends one note, unless one with the same key went out in the last ALARM_EVERY_MIN minutes.
+ * Since 19 Dec 2026 it goes to Sree's private Telegram chat (Script Properties TELEGRAM_TOKEN and TG_ME, pasted by Sree, never in this code),
+ * in the same shape as the site's other private notes. If those are not set or Telegram fails, it falls back to email, so nothing is lost. */
 function mail_(props, now, key, subject, body) {
   const sinceLast = (now - Number(props.getProperty(key) || 0)) / 60000;
   if (sinceLast < ALARM_EVERY_MIN) return false;
   props.setProperty(key, String(now));
-  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject,
-    body + '\n\nSent by the outside timer in Google Apps Script. At most one email of this kind every ' + (ALARM_EVERY_MIN / 60) + ' hours.');
+  const foot = 'Sent by the outside timer in Google Apps Script. At most one note of this kind every ' + (ALARM_EVERY_MIN / 60) + ' hours.';
+  if (telegram_(props, '\u26a0\ufe0f ' + subject.replace(/^Chiang Rai Today: /, 'Chiang Rai Today \u00b7 Outside timer: ') + '\n' + body + '\n\n' + foot)) return true;
+  MailApp.sendEmail(Session.getEffectiveUser().getEmail(), subject, body + '\n\n' + foot);
   return true;
+}
+
+/** One private Telegram message. True only when Telegram says it was delivered. */
+function telegram_(props, text) {
+  const tok = String(props.getProperty('TELEGRAM_TOKEN') || '').trim().replace(/^bot/, ''), me = String(props.getProperty('TG_ME') || '').trim();
+  if (!tok || !me) return false;
+  try {
+    const r = UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', {method: 'post', contentType: 'application/json',
+      payload: JSON.stringify({chat_id: me, text: text, disable_web_page_preview: true}), muteHttpExceptions: true});
+    return r.getResponseCode() === 200 && JSON.parse(r.getContentText()).ok === true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/** Run by hand once after adding TELEGRAM_TOKEN and TG_ME: sends a test note. Changes nothing else. */
+function testTelegram() {
+  const ok = telegram_(PropertiesService.getScriptProperties(), '\u2705 Chiang Rai Today \u00b7 Outside timer: test note. Problem notes from this timer now come here.');
+  console.log(ok ? 'Telegram test sent.' : 'Telegram test NOT sent: check TELEGRAM_TOKEN and TG_ME in Script Properties.');
+  return ok;
 }
 
 /** Run once. Removes any old timers of this script and starts one every 10 minutes. */
@@ -275,6 +298,7 @@ function status() {
   const age = pageAgeMinutes_(Date.now());
   const last = Number(props.getProperty('LAST_DISPATCH') || 0);
   const s = 'Page age: ' + (age === null ? 'unknown' : Math.round(age) + ' min') + '. Token set: ' + (props.getProperty('GITHUB_TOKEN') ? 'yes' : 'NO')
+    + '. Telegram set: ' + (props.getProperty('TELEGRAM_TOKEN') && props.getProperty('TG_ME') ? 'yes' : 'no (notes go by email)')
     + '. Last rebuild request: ' + (last ? new Date(last).toISOString() : 'never') + '. Timers: ' + ScriptApp.getProjectTriggers().length + '.';
   console.log(s);
   return s;
