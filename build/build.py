@@ -218,7 +218,7 @@ D['subs'] = {"line": "@469kypvq", "lineOpen": _lf is None or _lf < 40, "tg": "ch
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
-    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev')}      # the map outlines and the history are not put in the page: site.py publishes them as eq_static.json and the page fetches that
+    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev', 'got') if k in eq}      # the map outlines and the history are not put in the page: site.py publishes them as eq_static.json and the page fetches that
 # Health file, read by the outside timer. One entry per source: "at" is the time of its newest data (UTC), "limit" is how old
 # that may get, in minutes, before the timer emails the owner. A source with no data at all has "at": null.
 def _utc(t):          # times on the page are Chiang Rai clock time unless they carry a zone
@@ -239,6 +239,8 @@ health = {"gen": D['gen'], "src": {
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
 D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'), ('eq', 'earthquake list'))}   # the page's own "how fresh" list
 D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault
+fat = [open(f'fat_{S}.txt').read().strip() for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT') if os.path.exists(f'fat_{S}.txt')]
+if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 1800: D['fresh']['fire'].append(min(fat))   # a reused list: when NASA was last really asked
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
 print('health:', ', '.join(k + (' MISSING' if not v['at'] else '') for k, v in health['src'].items()))

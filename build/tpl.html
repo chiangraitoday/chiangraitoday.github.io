@@ -904,8 +904,8 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
       one=(k,sub,right)=>{const at=F[k][0],lim=F[k][1];if(!at)return row(T.frN[k],T.frNone,"–",1);const ms=Date.parse(at),late=(nowMs-ms)/6e4>lim;return row(T.frN[k],sub(ms)+(late?" · "+T.frLate:""),right?right(ms):ago(ms),late)};
      // two groups: sources that report through the day, and those that only change when something happens
      $("fresh").innerHTML=`<li class="frg">${T.frG[0]}</li>`+["ap","st","obs","fc","wl","nb","hills"].filter(k=>k in F).map(k=>one(k,ms=>T.frRep(tm(ms)))).join("")+`<li class="frg">${T.frG[1]}</li>`
-      +("sat" in F?one("sat",ms=>T.frPhoto(tm(ms))):"")+("eq" in F?one("eq",ms=>T.frQuake(tm(ms)),()=>T.frChk(ago(gms))):"")
-      +(F.fire?row(T.frFire,F.fire[0]?T.frFireAt(tm(Date.parse(F.fire[0]))):T.frFireNone,T.frChk(ago(gms))):"")
+      +("sat" in F?one("sat",ms=>T.frPhoto(tm(ms))):"")+("eq" in F?one("eq",ms=>T.frQuake(tm(ms)),()=>T.frChk(ago(D.eq&&D.eq.got?Date.parse(D.eq.got):gms))):"")
+      +(F.fire?row(T.frFire,F.fire[0]?T.frFireAt(tm(Date.parse(F.fire[0]))):T.frFireNone,T.frChk(ago(F.fire[2]?Date.parse(F.fire[2]):gms))):"")
       +(D.river&&D.river.round?row(T.frKok,T.frKokAt(lang==="th"?D.river.round.when_th:D.river.round.when_en),T.frHand):"")}}}
   
 $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.who.concat(T.about,D.year?T.yAbout:[],(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?[]:[T.addHome],GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[]).map(x=>`<li>${x}</li>`).join("");

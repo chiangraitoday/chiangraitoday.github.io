@@ -59,4 +59,10 @@ if src:
     print('earthquakes', src, len(ev), 'newest in the feed', newest.isoformat(timespec='minutes'))
 else:
     if os.path.exists('eq.json'): os.remove('eq.json')
-    print('earthquake list not available')
+    try:                                                   # both lists down: keep the last page's list for up to 24 hours (19 Dec 2026)
+        s0 = open('live.html', encoding='utf-8').read(); P = json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0].get('eq')
+        got = datetime.datetime.fromisoformat(P['got'])
+        if (now - got).total_seconds() > 86400: raise ValueError('older than 24 h')
+        json.dump({**P, "reused": True}, open('eq.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+        print('earthquakes reused from the last page, fetched', P['got'])
+    except Exception as e: print('earthquake list not available', type(e).__name__)

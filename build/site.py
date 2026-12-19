@@ -57,6 +57,10 @@ if os.path.exists('sat.jpg') and os.path.exists('sat.json'): open('../_site/sat.
 if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and strong quakes since 1976: fetched by the page, so they do not add to its size
     json.dump({'map': json.load(open('eqmap.json')), 'hist': json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None}, open('../_site/eq_static.json', 'w'), separators=(',', ':'))
 if os.path.exists('health.json'): open('../_site/health.json', 'w').write(open('health.json').read())
+for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):   # raw NASA fire lists and when they were fetched: the next build reuses them if NASA does not answer (fetch.sh)
+    if os.path.exists(f'f_{S}.csv') and os.path.exists(f'fat_{S}.txt'):
+        os.makedirs('../_site/firms', exist_ok=True)
+        open(f'../_site/firms/f_{S}.csv', 'w').write(open(f'f_{S}.csv').read()); open(f'../_site/firms/at_{S}.txt', 'w').write(open(f'fat_{S}.txt').read())
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
 if os.path.exists('../assets/privacy.html'):   # /privacy/, required by Meta for the app that posts the daily card to our Page
     os.makedirs('../_site/privacy', exist_ok=True); open('../_site/privacy/index.html', 'w').write(open('../assets/privacy.html').read())
