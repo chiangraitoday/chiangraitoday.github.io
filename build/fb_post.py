@@ -14,6 +14,16 @@ TH_DAY = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหั
 TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 
+def tell(day, happened):
+    """Private Telegram note to Sree, once a day (notify.py)."""
+    try:
+        from notify import notify
+        notify(f'fb-{day}', 'Daily Facebook post', happened + ' Today\'s card was not posted.',
+               'Say "Post today\'s card to Facebook now." in the Chiang Rai Today chat; Claude posts it by hand and looks at the cause.',
+               'GitHub Actions log, line \'fb post\'')
+    except Exception as e: print('fb post: note not sent,', type(e).__name__)
+
+
 def main():
     tok = os.environ.get('FB_PAGE_TOKEN', '').strip()
     cfg = json.load(open('../site.json'))
@@ -48,11 +58,11 @@ def main():
     except urllib.error.HTTPError as e:
         try: msg = json.load(e).get('error', {}).get('message', '')[:160]
         except Exception: msg = ''
-        print('fb post: refused, HTTP', e.code, msg.replace(tok, '[token]')); return
+        print('fb post: refused, HTTP', e.code, msg.replace(tok, '[token]')); tell(day, f'Facebook refused the post (HTTP {e.code}): {msg.replace(tok, "[token]")[:120]}'); return
     except Exception as e:
-        print('fb post: failed,', type(e).__name__); return
+        print('fb post: failed,', type(e).__name__); tell(day, f'Could not reach Facebook ({type(e).__name__}).'); return
     pid = r.get('post_id') or r.get('id')
-    if not pid: print('fb post: no post id in reply'); return
+    if not pid: print('fb post: no post id in reply'); tell(day, 'Facebook replied without a post id; the post may not exist.'); return
     st.update({'last': day, 'post': pid, 'at': now.isoformat(timespec='minutes'), 'img': img})
     json.dump(st, open(STATE, 'w'))
     print('fb post: posted', pid)
@@ -61,4 +71,7 @@ def main():
 if __name__ == '__main__':
     try: main()
     except Exception as e: print('fb post: skipped,', type(e).__name__)
+    try:                                       # quiet-failure checks (ops_check.py), here so the workflow needs no change
+        import ops_check; ops_check.run()
+    except Exception as e: print('ops check: skipped,', type(e).__name__)
     sys.exit(0)

@@ -1,0 +1,52 @@
+"""Quiet-failure checks, run after publishing (called at the end of fb_post.py, so the workflow needs no change). 19 Dec 2026.
+1. LINE nearing its free monthly limit (80%).  2. A public alert that failed to send.  3. The data logs not saved for 3 hours.
+Each sends one private Telegram note through notify.py. Never stops the run."""
+import json, os, subprocess
+from datetime import datetime, timedelta, timezone
+HERE = os.path.dirname(os.path.abspath(__file__))
+D = lambda p: os.path.join(HERE, '..', 'data', p)
+BKK = timezone(timedelta(hours=7))
+DESK = 'desk Now tab, What runs by itself'
+
+
+def line_quota(notify):
+    s = json.load(open(D('line_stats.json')))
+    used, lim, month = s.get('used'), s.get('limit'), s.get('month')
+    if s.get('type') == 'limited' and used is not None and lim and used >= 0.8 * lim:
+        notify(f'line80-{month}', 'LINE free limit', f'{used} of {lim} LINE messages used this month ({round(100 * used / lim)}%).',
+               'Decide whether to buy LINE Basic, or let alerts stop on LINE when it runs out (Telegram keeps going).', 'desk Alerts tab')
+
+
+def failed_alerts(notify):
+    for ln in open(D('alerts_log.jsonl'), encoding='utf-8'):
+        try: e = json.loads(ln)
+        except Exception: continue
+        if e.get('status') != 'failed': continue
+        t = e.get('t', '')
+        if t < (datetime.now(BKK) - timedelta(days=2)).isoformat()[:16]: continue      # only fresh failures
+        notify(f"alertfail-{e.get('rule', '')}-{t}", 'Gate and air alerts', f"A {e.get('rule', 'public')} alert failed to send at {t[11:16]} {t[:10]} ({e.get('detail', 'no detail')}).",
+               'Tell Claude in the Chiang Rai Today chat; it reads the run log and fixes it.', 'GitHub Actions, the run at that time; ' + DESK)
+
+
+def logs_saved(notify):
+    o = json.load(open(os.path.join(HERE, 'obs.json')))
+    newest = max(o['t'])                                    # newest measured hour in this build, like 2026-12-19T09:00
+    try: saved = subprocess.run(['git', 'show', 'HEAD:data/hours.csv'], cwd=HERE, capture_output=True, text=True, timeout=20).stdout
+    except Exception: return
+    rows = [r.split(',')[0] for r in saved.strip().splitlines()[1:] if r]
+    if not rows: return
+    lag = (datetime.fromisoformat(newest) - datetime.fromisoformat(max(rows))).total_seconds() / 3600
+    if lag >= 3:
+        notify(f'logs-{newest[:10]}', 'Site build: data logs', f'The saved hour-by-hour log stops at {max(rows)[11:16]} {max(rows)[:10]}, {int(lag)} hours behind the station.',
+               'Tell Claude in the Chiang Rai Today chat; the logs feed the forecast scores and cannot be rebuilt later.', "GitHub Actions, step 'Keep the forecast log'")
+
+
+def run():
+    from notify import notify
+    for f in (line_quota, failed_alerts, logs_saved):
+        try: f(notify)
+        except Exception as e: print('ops check:', f.__name__, 'skipped,', type(e).__name__)
+
+
+if __name__ == '__main__':
+    run()
