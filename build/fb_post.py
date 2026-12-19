@@ -14,29 +14,8 @@ TH_DAY = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหั
 TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']
 
 
-def tell(day, happened):
-    """Private Telegram note to Sree, once a day (notify.py)."""
-    try:
-        from notify import notify
-        notify(f'fb-{day}', 'Daily Facebook post', happened + ' Today\'s card was not posted.',
-               'Say "Post today\'s card to Facebook now." in the Chiang Rai Today chat; Claude posts it by hand and looks at the cause.',
-               'GitHub Actions log, line \'fb post\'')
-    except Exception as e: print('fb post: note not sent,', type(e).__name__)
-
-
-def main():
-    tok = os.environ.get('FB_PAGE_TOKEN', '').strip()
-    cfg = json.load(open('../site.json'))
-    page, base = cfg.get('fb_page'), cfg['url']
-    if not tok or not page: print('fb post: no token or page, nothing posted'); return
-    now = datetime.now(BKK); day = now.strftime('%Y-%m-%d')
-    force = os.environ.get('FB_FORCE') == '1'
-    try: st = json.load(open(STATE))
-    except Exception: st = {}
-    if not force:
-        if not (7 <= now.hour < 11): print('fb post: outside 07:00-10:59, nothing posted'); return
-        if st.get('last') == day: print('fb post: already posted today'); return
-    if not os.path.exists('../_site/today.png'): print('fb post: no card this build, nothing posted'); return
+def post_text(now, base):
+    """Picture link and bilingual caption for today's post. Also used by site.py to publish /fb_today.json for Make.com (19 Dec 2026)."""
     gen = ''
     try:
         s = open('../_site/index.html', encoding='utf-8').read()
@@ -51,6 +30,34 @@ def main():
     link_en, link_th = f"{base}?from={tag}-en", f"{base}?from={tag}-th"
     cap = (f"Chiang Rai smoke forecast for today, {en}. Live and updated every hour: {link_en}\n"
            f"พยากรณ์ฝุ่นเชียงรายวันนี้ {th} ดูข้อมูลล่าสุดทุกชั่วโมงได้ที่ {link_th}")
+    return img, cap
+
+
+def tell(day, happened):
+    """Private Telegram note to Sree, once a day (notify.py)."""
+    try:
+        from notify import notify
+        notify(f'fb-{day}', 'Daily Facebook post', happened + ' Today\'s card was not posted.',
+               'Say "Post today\'s card to Facebook now." in the Chiang Rai Today chat; Claude posts it by hand and looks at the cause.',
+               'GitHub Actions log, line \'fb post\'')
+    except Exception as e: print('fb post: note not sent,', type(e).__name__)
+
+
+def main():
+    tok = os.environ.get('FB_PAGE_TOKEN', '').strip()
+    cfg = json.load(open('../site.json'))
+    page, base = cfg.get('fb_page'), cfg['url']
+    if cfg.get('fb_route') == 'make': print('fb post: Make.com posts the daily card (site.json fb_route), nothing posted here'); return
+    if not tok or not page: print('fb post: no token or page, nothing posted'); return
+    now = datetime.now(BKK); day = now.strftime('%Y-%m-%d')
+    force = os.environ.get('FB_FORCE') == '1'
+    try: st = json.load(open(STATE))
+    except Exception: st = {}
+    if not force:
+        if not (7 <= now.hour < 11): print('fb post: outside 07:00-10:59, nothing posted'); return
+        if st.get('last') == day: print('fb post: already posted today'); return
+    if not os.path.exists('../_site/today.png'): print('fb post: no card this build, nothing posted'); return
+    img, cap = post_text(now, base)
     data = urllib.parse.urlencode({'url': img, 'caption': cap, 'access_token': tok}).encode()
     if os.environ.get('FB_DRY') == '1': print('fb post (dry):', img, '|', cap.replace('\n', ' / ')); return
     try:

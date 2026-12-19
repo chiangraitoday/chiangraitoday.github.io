@@ -46,6 +46,11 @@ doc = f'''<!doctype html>
 '''
 os.makedirs('../_site', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
+try:                                     # today's Facebook post text and picture link, for Make.com to read each morning (19 Dec 2026); never stops the build
+    import fb_post
+    _now = fb_post.datetime.now(fb_post.BKK); _img, _cap = fb_post.post_text(_now, cfg['url'])
+    json.dump({'date': _now.strftime('%Y-%m-%d'), 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
+except Exception as e: print('fb_today.json not written:', type(e).__name__)
 open('../_site/robots.txt', 'w').write('User-agent: *\n' + (f"Allow: /\nSitemap: {cfg['url']}sitemap.xml\n" if cfg.get('index') else 'Disallow: /\n'))
 if cfg.get('index'): open('../_site/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{cfg["url"]}</loc><changefreq>hourly</changefreq></url></urlset>\n')
 open('../_site/.nojekyll', 'w').write('')
