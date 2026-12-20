@@ -54,3 +54,7 @@ if __name__ == '__main__':
         main()
     except Exception as e:
         print('nasa: skipped,', type(e).__name__, e)
+    try:   # SILAM (third model, step 65, 20 Dec 2026): logged here so the workflow needs no change
+        import silam_log; silam_log.run()
+    except Exception as e:
+        print('silam: skipped,', type(e).__name__)
