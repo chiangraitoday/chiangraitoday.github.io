@@ -7,17 +7,20 @@
 :root{
   --bg:#E8EEEC;--surface:#FFFFFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--card-sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--soft:#E1E8E7;
   --accent:#234E7D;--accent-bg:#DDE8F2;--warn:#8A5A00;--warn-bg:#F7EBCF;
-  --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--on-band:#10202E;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--uvx:#8A5BD1;--ic-rain:#2E7FC2;--ic-sun:#C98A12;
+  --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--b5x:#8F5BB5;--b6x:#8A2C3E;--q0:var(--b0);--q1:var(--b1);--q2:var(--b2);--q3:var(--b3);--q4:var(--b4);--q5:var(--b4);--on-band:#10202E;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--uvx:#8A5BD1;--ic-rain:#2E7FC2;--ic-sun:#C98A12;
   --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;--f-m:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--card-sh:none;
   --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
-  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}}
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--b5x:#A27BD0;--b6x:#B85468;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}}
 :root[data-theme="dark"]{color-scheme:dark;--card-sh:none;
   --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
-  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--b5x:#A27BD0;--b6x:#B85468;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}
+:root.us{--q0:var(--b1);--q1:var(--b2);--q2:var(--b3);--q3:var(--b4);--q4:var(--b5x);--q5:var(--b6x)}
+.disc.dk,.nowwarn.dk b{color:#fff}#nbMap text.dk{fill:#fff}
+.sseg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;vertical-align:middle;margin-top:8px}.sseg button{font:600 12px var(--f-b);color:var(--ink2);background:none;border:0;padding:3px 10px;min-height:28px;cursor:pointer;white-space:nowrap}.sseg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.sseg-w{flex-basis:100%;text-align:center}.disc .u2{font-size:11px;font-weight:500;opacity:.85;margin-top:2px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-b);-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-block:18px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:26px}
@@ -180,7 +183,7 @@ a{color:var(--accent)}
 <script>
 const D=__DATA__;
 const L={
-en:{title:"Chiang Rai Today",where:"Free community page · no ads, no sponsors",today:"Today",tomorrow:"Tomorrow",share:"Share today's air",shareDone:"Link copied",shareNow:(v,b)=>`Chiang Rai air right now: PM2.5 ${v}, ${b.toLowerCase()}. Live air quality, fires and the forecast:`,shareGen:"Chiang Rai air quality, fires and the forecast, updated every hour:",shareCard:(t,s)=>`Chiang Rai Today · ${t}${s?(/[?!]$/.test(t)?" ":": ")+s:""}${/[.?!]$/.test(s||t)?"":"."} Live, updated every hour:`,scSig:(o,m)=>`Our forecast was right on ${o}% of days, the worldwide one on ${m}%`,shareCardA:t=>`Share: ${t}`,shareShort:"Share",agePre:"Data:",ageObs:"measured to",ageFc:"forecast made",ageNb:"estimates for",ageFire:"last fire seen",ageEq:"quake list",ageWl:"gauges read",ageKok:"tests sampled",ageHill:"hill data",ageLate:"late",nowW:(b,v)=>`Right now: ${b.toLowerCase()} (${v}).`,
+en:{title:"Chiang Rai Today",where:"Free community page · no ads, no sponsors",today:"Today",tomorrow:"Tomorrow",share:"Share today's air",shareDone:"Link copied",shareNow:(v,b)=>`Chiang Rai air right now: ${v}, ${b.toLowerCase()}. Live air quality, fires and the forecast:`,shareGen:"Chiang Rai air quality, fires and the forecast, updated every hour:",shareCard:(t,s)=>`Chiang Rai Today · ${t}${s?(/[?!]$/.test(t)?" ":": ")+s:""}${/[.?!]$/.test(s||t)?"":"."} Live, updated every hour:`,scSig:(o,m)=>`Our forecast was right on ${o}% of days, the worldwide one on ${m}%`,shareCardA:t=>`Share: ${t}`,shareShort:"Share",agePre:"Data:",ageObs:"measured to",ageFc:"forecast made",ageNb:"estimates for",ageFire:"last fire seen",ageEq:"quake list",ageWl:"gauges read",ageKok:"tests sampled",ageHill:"hill data",ageLate:"late",nowW:(b,v)=>`Right now: ${b.toLowerCase()} (${v}).`,
  band:["Very good","Good","Moderate","Starting to affect health","Affects health"],
  verdict:["Very good air quality. Great day to be outside.","Good air quality. Fine to be outside all day.","Moderate air quality. Fine for most; if sensitive, ease off hard exercise.","Unhealthy air quality. Wear a mask outside; keep exercise short.","Very unhealthy air quality. Stay indoors if you can."],
  worse:(p,b)=>`${p}: air quality is ${b.toLowerCase()}`,wk:"short",
@@ -273,7 +276,7 @@ en:{title:"Chiang Rai Today",where:"Free community page · no ads, no sponsors",
  mapHead:"Rivers we track",mapTap:"Tap a gauge. A sketch, not to scale.",mapMekong:"Mekong",mapNames:{ruak:"Ruak",kham:"Kham"},mapPl:{ruak:"Golden Triangle",kham:"Chiang Saen",ing:"Chiang Khong"},mapJoin:"joins",
  unitA:"Temperature unit",hlBest:n=>`clearest sky: ${n}`,alB:"Get alerts",alH:"Get alerts for Chiang Rai",alL:"Short messages, only when something changes. Free. No sign-up on this site, and you can stop any time.",alEx:"What you'll get",alUp:"Air got worse",alAt:(v,t)=>`PM2.5 ${v} at ${t}`,
  alLine:["LINE","Most used in Thailand","Add"],alTg:["Telegram","If you don't use LINE","Join"],alFull:"LINE alerts are full for now. Telegram has room for everyone.",alQuiet:"Air alerts pause 23:00 to 06:00 unless the air turns red.",alScan:"Scan with your phone camera",alClose:"Close",trV:["Getting better","About the same","Getting worse"],trD:(p,q)=>`Past 3 days about ${p}, next 3 days about ${q}.`,aqTabs:["Hour by hour","Day by day"],scOursF:"This page's forecast",scModelF:"Worldwide forecast",nbLegLm:"Landmark",alKinds:[["Air quality gets better or worse","","A few a week in smoke season"],["New arsenic results, Kok River","1 point over the limit","About once a month"],["Earthquake felt in the city","Magnitude 5.9 · 138 km north · 14:05","Rare. Day or night"]]},
-th:{title:"เชียงรายวันนี้",where:"หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน",today:"วันนี้",tomorrow:"พรุ่งนี้",share:"แชร์ค่าฝุ่นวันนี้",shareDone:"คัดลอกลิงก์แล้ว",shareNow:(v,b)=>`ฝุ่นเชียงรายตอนนี้: PM2.5 ${v} ${b} ดูค่าฝุ่น ไฟป่า และพยากรณ์:`,shareGen:"ค่าฝุ่น ไฟป่า และพยากรณ์อากาศเชียงราย อัปเดตทุกชั่วโมง:",shareCard:(t,s)=>`เชียงรายวันนี้ · ${t}${s?" "+s:""} อัปเดตทุกชั่วโมง:`,scSig:(o,m)=>`พยากรณ์ของหน้านี้ถูก ${o}% ของวัน พยากรณ์ระดับโลกถูก ${m}%`,shareCardA:t=>`แชร์: ${t}`,shareShort:"แชร์",agePre:"ข้อมูล:",ageObs:"วัดถึง",ageFc:"พยากรณ์จัดทำ",ageNb:"ค่าประมาณของ",ageFire:"พบจุดความร้อนล่าสุด",ageEq:"รายการแผ่นดินไหว",ageWl:"อ่านค่าสถานีวัด",ageKok:"เก็บตัวอย่าง",ageHill:"ข้อมูลยอดดอย",ageLate:"ล่าช้า",nowW:(b,v)=>`ตอนนี้: ${b} (${v})`,
+th:{title:"เชียงรายวันนี้",where:"หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน",today:"วันนี้",tomorrow:"พรุ่งนี้",share:"แชร์ค่าฝุ่นวันนี้",shareDone:"คัดลอกลิงก์แล้ว",shareNow:(v,b)=>`ฝุ่นเชียงรายตอนนี้: ${v} ${b} ดูค่าฝุ่น ไฟป่า และพยากรณ์:`,shareGen:"ค่าฝุ่น ไฟป่า และพยากรณ์อากาศเชียงราย อัปเดตทุกชั่วโมง:",shareCard:(t,s)=>`เชียงรายวันนี้ · ${t}${s?" "+s:""} อัปเดตทุกชั่วโมง:`,scSig:(o,m)=>`พยากรณ์ของหน้านี้ถูก ${o}% ของวัน พยากรณ์ระดับโลกถูก ${m}%`,shareCardA:t=>`แชร์: ${t}`,shareShort:"แชร์",agePre:"ข้อมูล:",ageObs:"วัดถึง",ageFc:"พยากรณ์จัดทำ",ageNb:"ค่าประมาณของ",ageFire:"พบจุดความร้อนล่าสุด",ageEq:"รายการแผ่นดินไหว",ageWl:"อ่านค่าสถานีวัด",ageKok:"เก็บตัวอย่าง",ageHill:"ข้อมูลยอดดอย",ageLate:"ล่าช้า",nowW:(b,v)=>`ตอนนี้: ${b} (${v})`,
  band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
  verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","คุณภาพอากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","คุณภาพอากาศปานกลาง คนทั่วไปทำกิจกรรมได้ปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนัก","ฝุ่นเริ่มมีผลต่อสุขภาพ สวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกาย","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
  worse:(p,b)=>`ช่วง${p}: ฝุ่นอยู่ในระดับ${b}`,wk:"narrow",
@@ -366,8 +369,41 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  mapHead:"แม่น้ำที่เราติดตาม",mapTap:"แตะที่จุดวัด ภาพร่าง ไม่ตามมาตราส่วน",mapMekong:"แม่น้ำโขง",mapNames:{ruak:"รวก",kham:"คำ"},mapPl:{ruak:"สามเหลี่ยมทองคำ",kham:"เชียงแสน",ing:"เชียงของ"},mapJoin:"ไหลลง",
  unitA:"หน่วยอุณหภูมิ",hlBest:n=>`ฟ้าเปิดที่สุด: ${n}`,alB:"รับการแจ้งเตือน",alH:"รับการแจ้งเตือนเชียงราย",alL:"ข้อความสั้น ๆ เฉพาะเมื่อมีการเปลี่ยนแปลง ใช้ฟรี ไม่ต้องสมัครกับเว็บนี้ และเลิกรับได้ทุกเมื่อ",alEx:"สิ่งที่คุณจะได้รับ",alUp:"ฝุ่นแย่ลง",alAt:(v,t)=>`PM2.5 ${v} เวลา ${t} น.`,
  alLine:["LINE","คนไทยใช้มากที่สุด","เพิ่มเพื่อน"],alTg:["Telegram","สำหรับผู้ที่ไม่ใช้ LINE","เข้าร่วม"],alFull:"การแจ้งเตือนทาง LINE เต็มแล้วในตอนนี้ ใช้ Telegram ได้ไม่จำกัด",alQuiet:"การแจ้งเตือนฝุ่นหยุดช่วง 23:00–06:00 น. ยกเว้นฝุ่นถึงระดับสีแดง",alScan:"สแกนด้วยกล้องมือถือ",alClose:"ปิด",trV:["ดีขึ้น","ทรงตัว","แย่ลง"],trD:(p,q)=>`3 วันที่ผ่านมาประมาณ ${p} อีก 3 วันข้างหน้าประมาณ ${q}`,aqTabs:["รายชั่วโมง","รายวัน"],scOursF:"พยากรณ์ของหน้านี้",scModelF:"พยากรณ์ระดับโลก",nbLegLm:"จุดสังเกต",alKinds:[["ฝุ่นดีขึ้นหรือแย่ลง","","สัปดาห์ละไม่กี่ครั้งในฤดูหมอกควัน"],["ผลตรวจสารหนูรอบใหม่ แม่น้ำกก","เกินค่ามาตรฐาน 1 จุด","ประมาณเดือนละครั้ง"],["แผ่นดินไหวที่รู้สึกได้ในเมือง","ขนาด 5.9 · ห่าง 138 กม. ทางทิศเหนือ · 14:05 น.","นาน ๆ ครั้ง ทั้งกลางวันและกลางคืน"]]}};
+const SCX={en:{band:["Good","Moderate","Unhealthy for sensitive groups","Unhealthy","Very unhealthy","Hazardous"],
+  verdict:["Good air quality. Great day to be outside.","Moderate air quality. Fine for most; if very sensitive, ease off long, hard exercise.","Unhealthy for sensitive groups. Children, older people and anyone with heart or lung disease should cut hard exercise outside.","Unhealthy air quality. Wear a mask outside; keep exercise short.","Very unhealthy air quality. Stay indoors if you can.","Hazardous air quality. Stay indoors with windows shut; run an air purifier if you have one."],
+  scaleNote:["The colors follow the US Air Quality Index (AQI), the scale most international apps use, including IQAir. The number is the AQI, worked out from PM2.5.","The US scale is stricter than Thailand's: it calls air moderate from 9.1 µg/m³, where Thailand's starts at 25.1. The WHO's 24-hour guideline is 15.","The AQI is defined for a 24-hour average. Here, as in most apps, it is applied to each hour.","Alerts on LINE and Telegram use Thailand's scale, and so did the smoke-season test of this page's forecast."],
+  pmNow:"US AQI",hlPm:"US AQI",rcKey:["Over the US 24-hour standard (35.1 to 55.4)","Over 55.4, unhealthy"],yStd:"35 US 24-hour standard",
+  yLead:(o,n,wd,wv,fd,fv)=>`${o} of ${n} measured days were over the US 24-hour standard of 35 µg/m³. The worst was ${wd}, at AQI ${wv}. Fires peaked on ${fd}, with ${fv} seen that day.`,
+  rcLead:(a,lo,hi,done,off)=>{const d=a===1?"day":"days";return off?`Last season: ${a} ${d} over the US standard. Earlier ones: ${lo} to ${hi}.`:done?`This season: ${a} ${d} over the US standard. Past ones: ${lo} to ${hi}.`:`${a} ${d} over the US standard so far. Past seasons ended with ${lo} to ${hi}.`},
+  scSeason:(n,a,b)=>`Smoke seasons 2023 to 2026, ${n} days, on Thailand's color scale: this page's method was right on ${a}%, the worldwide forecast on ${b}%.`,
+  alAd:(v,t)=>`US AQI ${v}, measured at the city station at ${t}`,scA:"Air quality scale",scB:["Thai","US AQI"]},
+ th:{band:["ดี","ปานกลาง","มีผลต่อกลุ่มเสี่ยง","มีผลต่อสุขภาพ","มีผลต่อสุขภาพมาก","อันตราย"],
+  verdict:["คุณภาพอากาศดี เหมาะกับการออกไปข้างนอก","คุณภาพอากาศปานกลาง คนทั่วไปทำกิจกรรมได้ปกติ ผู้ที่ไวต่อฝุ่นควรลดการออกกำลังกายหนักเป็นเวลานาน","มีผลต่อกลุ่มเสี่ยง เด็ก ผู้สูงอายุ และผู้ที่มีโรคหัวใจหรือโรคปอด ควรลดการออกกำลังกายหนักกลางแจ้ง","ฝุ่นมีผลต่อสุขภาพ สวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกาย","ฝุ่นมีผลต่อสุขภาพมาก ควรอยู่ในอาคารถ้าทำได้","อันตราย ควรอยู่ในอาคาร ปิดหน้าต่าง และเปิดเครื่องฟอกอากาศถ้ามี"],
+  scaleNote:["สีอ้างอิงตามดัชนีคุณภาพอากาศของสหรัฐฯ (US AQI) ซึ่งแอปต่างประเทศส่วนใหญ่ใช้ รวมถึง IQAir ตัวเลขคือค่า AQI ที่คำนวณจาก PM2.5","เกณฑ์ของสหรัฐฯ เข้มงวดกว่าของไทย โดยเริ่มเป็นระดับปานกลางที่ 9.1 มคก./ลบ.ม. ส่วนของไทยเริ่มที่ 25.1 แนวทางขององค์การอนามัยโลกสำหรับค่าเฉลี่ย 24 ชั่วโมงคือ 15","ค่า AQI กำหนดไว้สำหรับค่าเฉลี่ย 24 ชั่วโมง ในหน้านี้นำมาใช้กับค่ารายชั่วโมง เช่นเดียวกับแอปส่วนใหญ่","การแจ้งเตือนทาง LINE และ Telegram ใช้เกณฑ์ของไทย การทดสอบพยากรณ์ของหน้านี้ในฤดูหมอกควันก็ใช้เกณฑ์ของไทยเช่นกัน"],
+  pmNow:"US AQI",hlPm:"US AQI",rcKey:["เกินมาตรฐาน 24 ชั่วโมงของสหรัฐฯ (35.1 ถึง 55.4)","เกิน 55.4 มีผลต่อสุขภาพ"],yStd:"35 มาตรฐานสหรัฐฯ",
+  yLead:(o,n,wd,wv,fd,fv)=>`จาก ${n} วันที่มีค่าวัด มี ${o} วันที่เกินมาตรฐาน 24 ชั่วโมงของสหรัฐฯ 35 มคก./ลบ.ม. วันที่แย่ที่สุดคือ ${wd} ที่ AQI ${wv} จุดความร้อนสูงสุดวันที่ ${fd} พบ ${fv} จุด`,
+  rcLead:(a,lo,hi,done,off)=>off?`ฤดูที่แล้วเกินมาตรฐานสหรัฐฯ ${a} วัน ฤดูก่อนหน้านั้น ${lo} ถึง ${hi} วัน`:done?`ฤดูนี้เกินมาตรฐานสหรัฐฯ ${a} วัน ฤดูก่อน ๆ ${lo} ถึง ${hi} วัน`:`ฤดูนี้เกินมาตรฐานสหรัฐฯ แล้ว ${a} วัน ฤดูก่อน ๆ จบที่ ${lo} ถึง ${hi} วัน`,
+  scSeason:(n,a,b)=>`ฤดูหมอกควันปี 2566 ถึง 2569 รวม ${n} วัน ตามเกณฑ์สีของไทย: วิธีของหน้านี้ถูก ${a}% พยากรณ์ระดับโลกถูก ${b}%`,
+  alAd:(v,t)=>`US AQI ${v} วัดที่สถานีในตัวเมือง เวลา ${t} น.`,scA:"มาตรฐานคุณภาพอากาศ",scB:["ไทย","US AQI"]}};
+SCX.en.rcNotes=L.en.rcNotes.map(x=>/37\.5/.test(x)?"Every season here is counted against the US 24-hour standard, 35 µg/m³.":x);
+SCX.th.rcNotes=L.th.rcNotes.map(x=>/37\.5/.test(x)?"ทุกฤดูในกราฟนี้นับเทียบกับมาตรฐาน 24 ชั่วโมงของสหรัฐฯ 35 มคก./ลบ.ม.":x);
+L.en.scB=["Thai","US AQI"];L.th.scB=["ไทย","US AQI"];L.en.scA="Air quality scale";L.th.scA="มาตรฐานคุณภาพอากาศ";
+["en","th"].forEach(g=>Object.keys(SCX[g]).forEach(k=>{const base=L[g][k];if(base===undefined)return;Object.defineProperty(L[g],k,{get:()=>scale==="us"?SCX[g][k]:base,configurable:true,enumerable:true})}));
 const $=id=>document.getElementById(id);
-const lvl=v=>v<=15?0:v<=25?1:v<=37.5?2:v<=75?3:4;
+// Air quality scale (20 Dec 2026): Thai (government PM2.5 bands) or US AQI, like the °C/°F switch. Default by phone language; remembered on the device.
+// Share pictures (?og=) and the Facebook cards (?card=) always use the Thai scale. Alerts and their triggers stay on the Thai scale (alert.py).
+let scale=(()=>{if(/[?&](og|card)=/.test(location.search))return "th";try{const s=localStorage.getItem("cr-scale");if(s==="th"||s==="us")return s}catch(e){}return (navigator.language||"").toLowerCase().startsWith("th")?"th":"us"})();
+document.documentElement.classList.toggle("us",scale==="us");
+const lvl=v=>scale==="us"?(v<=9?0:v<=35.4?1:v<=55.4?2:v<=125.4?3:v<=225.4?4:5):(v<=15?0:v<=25?1:v<=37.5?2:v<=75?3:4);
+const MOD=()=>scale==="us"?1:2;                        // the "moderate" level: the first one worth a word on the page
+const STD=()=>scale==="us"?35:37.5,HIL=()=>scale==="us"?55.4:75;   // 24-hour standard, and the next line up (season and year cards)
+const DK=l=>scale==="us"&&l>=4;                        // purple and maroon need white text
+// US AQI from PM2.5 (µg/m³), EPA breakpoints as revised in 2024. Concentration truncated to 0.1 first, as the EPA does.
+const AQB=[[0,9,0,50],[9.1,35.4,51,100],[35.5,55.4,101,150],[55.5,125.4,151,200],[125.5,225.4,201,300],[225.5,325.4,301,500]];
+const aqi=v=>{const c=Math.floor(v*10)/10;if(c>325.4)return 500;const b=AQB.find(r=>c<=r[1])||AQB[0];return Math.round((b[3]-b[2])/(b[1]-b[0])*(c-b[0])+b[2])};
+const pmV=v=>scale==="us"?aqi(v):Math.round(v);       // the number shown for a PM2.5 value
+const uL=()=>scale==="us"?"US AQI":"PM2.5";            // its label
+const GL=()=>scale==="us"?[[9,50],[35.4,100],[55.4,150],[125.4,200]]:[[15,15],[25,25],[37.5,37.5],[75,75]];   // chart lines: [µg/m³ position, label]
 const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const pad=n=>String(n).padStart(2,"0");
 const AQ={},WX={};
@@ -414,12 +450,12 @@ let unit=(()=>{if(/[?&]og=/.test(location.search))return "c";try{const u=localSt
 const abt=a=>a&&a.length?`<details class="in ab"><summary>${L[lang].abtS}</summary><ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul></details>`:"";
 const wd=(d,o)=>new Intl.DateTimeFormat(L[lang].loc,Object.assign({timeZone:"UTC"},o)).format(new Date(d+"T12:00:00Z"));
 const toF=c=>Math.round(c*9/5+32),tD=c=>unit==="f"?toF(c):Math.round(c),dual=c=>`${tD(c)}°${unit==="f"?"F":"C"}`;
-const sw=l=>`<span class="sw" style="background:var(--b${l})"></span>`;
+const sw=l=>`<span class="sw" style="background:var(--q${l})"></span>`;
 let AIR=null;const OBS=D.aq.obsUntil||"";
 function readout(k){const T=L[lang],el=$("readout");const d=k.slice(0,10),h=k.slice(11,16);
   if(!(k in AQ)){el.textContent=T.nodata;return}
   const l=lvl(AQ[k]),w=WX[k];
-  el.innerHTML=`<b>${wd(d,{weekday:"short"})} ${h}</b><span>${sw(l)} PM2.5 <b class="num">${Math.round(AQ[k])}</b> · ${T.band[l]}</span><span>${OBS&&k<=OBS?T.tagM:T.tagF}</span>${k===nowKey&&OBS&&OBS<k&&OBS.slice(0,10)===today&&(OBS in AQ)?`<span>${sw(lvl(AQ[OBS]))} ${T.lastM(OBS.slice(11,16),Math.round(AQ[OBS]))}</span>`:""}`+(w?`<span class="num">${dual(w.t)}</span><span>${T.rainS} <span class="num">${w.p||0}%</span></span>`:"")}
+  el.innerHTML=`<b>${wd(d,{weekday:"short"})} ${h}</b><span>${sw(l)} ${uL()} <b class="num">${pmV(AQ[k])}</b> · ${T.band[l]}</span><span>${OBS&&k<=OBS?T.tagM:T.tagF}</span>${k===nowKey&&OBS&&OBS<k&&OBS.slice(0,10)===today&&(OBS in AQ)?`<span>${sw(lvl(AQ[OBS]))} ${T.lastM(OBS.slice(11,16),pmV(AQ[OBS]))}</span>`:""}`+(w?`<span class="num">${dual(w.t)}</span><span>${T.rainS} <span class="num">${w.p||0}%</span></span>`:"")}
 function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.time[D.aq.time.length-1].slice(0,10),base=has?today:addDays(last,-2),ks=[];
   for(let n=0;n<3;n++){const d=addDays(base,n);if(d>last)break;for(let h=0;h<24;h++){const k=d+"T"+pad(h)+":00";if(k in AQ)ks.push(k)}}
   const n=ks.length;if(n<2){box.textContent=T.nodata;return}
@@ -427,9 +463,9 @@ function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.tim
   const x=i=>l+i/(n-1)*pw,y=v=>t+(1-Math.min(v,ymax)/ymax)*ph,yb=t+ph,f=v=>v.toFixed(1);
   const line=vs.map((v,i)=>(i?"L":"M")+f(x(i))+" "+f(y(v))).join("");
   let s=`<defs><clipPath id="airclip"><path d="${line}L${f(x(n-1))} ${yb}L${l} ${yb}Z"/></clipPath></defs>`;
-  for(let i=0;i<n;i++){const x0=i?(x(i-1)+x(i))/2:l,x1=i<n-1?(x(i)+x(i+1))/2:x(n-1);s+=`<rect clip-path="url(#airclip)" x="${f(x0)}" y="${t}" width="${f(x1-x0+.6)}" height="${ph}" fill="var(--b${lvl(vs[i])})"/>`}
+  for(let i=0;i<n;i++){const x0=i?(x(i-1)+x(i))/2:l,x1=i<n-1?(x(i)+x(i+1))/2:x(n-1);s+=`<rect clip-path="url(#airclip)" x="${f(x0)}" y="${t}" width="${f(x1-x0+.6)}" height="${ph}" fill="var(--q${lvl(vs[i])})"/>`}
   if(now>0)s+=`<rect x="${l}" y="${t}" width="${f(x(now)-l)}" height="${ph}" fill="var(--surface)" opacity=".6"/>`;
-  [15,25,37.5,75].forEach(v=>{if(v<ymax)s+=`<line class="gl" x1="${l}" x2="${l+pw}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="gt" x="${l+pw+4}" y="${f(y(v)+3.5)}">${v}</text>`});
+  GL().forEach(([v,lb])=>{if(v<ymax)s+=`<line class="gl" x1="${l}" x2="${l+pw}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="gt" x="${l+pw+4}" y="${f(y(v)+3.5)}">${lb}</text>`});
   s+=`<path class="ln" d="${line}"/><line class="ax" x1="${l}" x2="${l+pw}" y1="${yb}" y2="${yb}"/>`;
   ks.forEach((k,i)=>{const h=+k.slice(11,13),d=k.slice(0,10);if(h===0&&i>0)s+=`<line class="dv" x1="${f(x(i))}" x2="${f(x(i))}" y1="${t}" y2="${yb+30}"/>`;
     if(h===6||h===12||h===18)s+=`<text class="ht" text-anchor="middle" x="${f(x(i))}" y="${yb+13}">${pad(h)}</text>`;
@@ -440,7 +476,7 @@ function drawAir(){const T=L[lang],box=$("strip"),has=nowKey in AQ,last=D.aq.tim
   AIR={ks,vs,x,y,l,pw,n,W};readout(sel&&ks.includes(sel)?sel:(has?nowKey:ks[n-1]));
   let bw="";[...new Set(ks.map(k=>k.slice(0,10)))].forEach(d=>{let best=null;for(let h=6;h<=16;h++){if(has&&d===today&&h<hour)continue;const p=part(d,h,h+3);if(p&&(!best||p.pm<best.pm))best={h,pm:p.pm}}
     const nm=d===today?T.today:wd(d,{weekday:"long"});
-    bw+=best?`<div class="brow"><span class="bd">${nm}</span><span class="num">${pad(best.h)}:00–${pad(best.h+3)}:00</span><span class="bb">${sw(lvl(best.pm))}PM2.5 <b class="num">${Math.round(best.pm)}</b></span></div>`:`<div class="brow"><span class="bd">${nm}</span><span style="color:var(--ink3)">${T.bestNone}</span><span></span></div>`});
+    bw+=best?`<div class="brow"><span class="bd">${nm}</span><span class="num">${pad(best.h)}:00–${pad(best.h+3)}:00</span><span class="bb">${sw(lvl(best.pm))}${uL()} <b class="num">${pmV(best.pm)}</b></span></div>`:`<div class="brow"><span class="bd">${nm}</span><span style="color:var(--ink3)">${T.bestNone}</span><span></span></div>`});
   $("best").innerHTML=`<div class="bh">${T.bestH}</div>`+bw}
 function scrub(e){const svg=$("strip").querySelector("svg");if(!AIR||!svg)return;const rc=svg.getBoundingClientRect(),i=Math.max(0,Math.min(AIR.n-1,Math.round((e.clientX-rc.left-AIR.l)/AIR.pw*(AIR.n-1)))),g=svg.querySelector("#scrub"),X=AIR.x(i).toFixed(1);
   g.setAttribute("visibility","visible");const ln=g.querySelector("line"),c=g.querySelector("circle");ln.setAttribute("x1",X);ln.setAttribute("x2",X);c.setAttribute("cx",X);c.setAttribute("cy",AIR.y(AIR.vs[i]).toFixed(1));sel=AIR.ks[i];readout(sel)}
@@ -454,9 +490,9 @@ function drawTrend(){const T=L[lang],box=$("trend"),by={};for(const k in AQ)(by[
   const ph=matchMedia("(max-width:560px)").matches,W=Math.max(280,Math.round(box.clientWidth||330)),H=220,l=2,r=30,t=24,bb=40,pw=W-l-r,phh=H-t-bb,ymax=Math.max(40,Math.max(...ms)*1.15),
    x=i=>l+(i+.5)*pw/n,y=v=>t+(1-Math.min(v,ymax)/ymax)*phh,yb=t+phh,f=v=>v.toFixed(1),line=ms.map((v,i)=>(i?"L":"M")+f(x(i))+" "+f(y(v))).join("");
   let m=`<defs><clipPath id="trclip"><path d="M${l} ${f(y(ms[0]))}L${line.slice(1)}L${l+pw} ${f(y(ms[n-1]))}L${l+pw} ${yb}L${l} ${yb}Z"/></clipPath></defs>`;
-  ds.forEach((d,i)=>{const x0=i?(x(i-1)+x(i))/2:l,x1=i<n-1?(x(i)+x(i+1))/2:l+pw;m+=`<rect clip-path="url(#trclip)" x="${f(x0)}" y="${t}" width="${f(x1-x0+.6)}" height="${phh}" fill="var(--b${lvl(ms[i])})"/>`});
+  ds.forEach((d,i)=>{const x0=i?(x(i-1)+x(i))/2:l,x1=i<n-1?(x(i)+x(i+1))/2:l+pw;m+=`<rect clip-path="url(#trclip)" x="${f(x0)}" y="${t}" width="${f(x1-x0+.6)}" height="${phh}" fill="var(--q${lvl(ms[i])})"/>`});
   if(ti>0)m+=`<rect x="${l}" y="${t}" width="${f(x(ti)-l)}" height="${phh}" fill="var(--surface)" opacity=".6"/>`;
-  [15,25,37.5,75].forEach(v=>{if(v<ymax)m+=`<line class="gl" x1="${l}" x2="${l+pw}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="gt" x="${l+pw+4}" y="${f(y(v)+3.5)}">${v}</text>`});
+  GL().forEach(([v,lb])=>{if(v<ymax)m+=`<line class="gl" x1="${l}" x2="${l+pw}" y1="${f(y(v))}" y2="${f(y(v))}"/><text class="gt" x="${l+pw+4}" y="${f(y(v)+3.5)}">${lb}</text>`});
   m+=`<path class="ln" d="M${l} ${f(y(ms[0]))}L${line.slice(1)}L${l+pw} ${f(y(ms[n-1]))}"/><line class="ax" x1="${l}" x2="${l+pw}" y1="${yb}" y2="${yb}"/>`;
   ds.forEach((d,i)=>{m+=`<text class="trn${d===today?" on":""}" text-anchor="middle" x="${f(x(i))}" y="${f(y(ms[i])-7)}">${Math.round(ms[i])}</text><text class="ht" text-anchor="middle" x="${f(x(i))}" y="${yb+14}">${wd(d,{weekday:ph?"narrow":"short"})}</text><text class="dt" text-anchor="middle" x="${f(x(i))}" y="${yb+31}">${+d.slice(8)}</text>`});
   if(ti>=0){const xn=x(ti),end=xn>W-90;m+=`<line class="nowl" x1="${f(xn)}" x2="${f(xn)}" y1="${t-8}" y2="${yb}"/><circle class="nowd" cx="${f(xn)}" cy="${f(y(ms[ti]))}" r="4.5"/><text class="nowt" text-anchor="${end?"end":"start"}" x="${f(xn+(end?-6:6))}" y="${t-12}">${T.today}</text>`}
@@ -526,11 +562,11 @@ function scStrip(T,days){if(!days||days.length<7)return"";const n=days.length,th
   return `<div class="scs" style="--n:${n}" role="img" aria-label="${T.scStripA(n)}">${row(T.scOursF,1)}${row(T.scModelF,2)}<div class="scax"><span>${fd(days[0][0])}</span><span>${fd(days[n-1][0])}</span></div></div><div class="scrd" id="scRd">${T.scStripT}</div>`}
 function scStripWire(){const sv=document.querySelector("#score .scs");if(!sv)return;const T=L[lang],days=(D.score||{}).days||[],rd=$("scRd"),th=lang==="th";
   const at=e=>{const q=e.target.closest&&e.target.closest(".scq i");if(!q)return;const i=+q.dataset.i,d=days[i],o=lvl(d[3]);sv.querySelectorAll(".scq i.on").forEach(x=>x.classList.remove("on"));sv.querySelectorAll(`.scq i[data-i="${i}"]`).forEach(x=>x.classList.add("on"));
-    const f=v=>`${Math.round(v)} (${th?T.band[lvl(v)]:T.band[lvl(v)].toLowerCase()})`;rd.innerHTML=T.scStripR(new Date(d[0]+"T12:00:00+07:00").toLocaleDateString(th?"th-TH":"en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Bangkok"}),f(d[3]),f(d[1])+(lvl(d[1])===o?" ✓":" ✗"),f(d[2])+(lvl(d[2])===o?" ✓":" ✗"))};
+    const f=v=>`${pmV(v)} (${th?T.band[lvl(v)]:T.band[lvl(v)].toLowerCase()})`;rd.innerHTML=T.scStripR(new Date(d[0]+"T12:00:00+07:00").toLocaleDateString(th?"th-TH":"en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"Asia/Bangkok"}),f(d[3]),f(d[1])+(lvl(d[1])===o?" ✓":" ✗"),f(d[2])+(lvl(d[2])===o?" ✓":" ✗"))};
   sv.addEventListener("pointerup",()=>gc("tap-score-strip"));sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons)at(e)})}
 function vSplit(v,pre){const i=lang==="th"?v.indexOf(" "):v.indexOf(". "),h=i<0?v:v.slice(0,i),hd=pre?(lang==="th"?pre+": "+h:pre+": "+h.charAt(0).toLowerCase()+h.slice(1)):h;return i<0?`<p class="verdict">${hd}</p>`:`<p class="verdict">${hd}</p><p class="vsub">${v.slice(i+(lang==="th"?1:2))}</p>`}
 // Whenever the measured air right now is a worse level than the headline (today, or tomorrow after 18:00) and is moderate or worse, say so above the bullets (good air needs no warning; Sree 17 Dec). Measured only, never the forecast.
-function nowWarn(T,l,v){const vd=T.verdict[l],i=lang==="th"?vd.indexOf(" "):vd.indexOf(". "),adv=i<0?"":vd.slice(i+(lang==="th"?1:2));return `<p class="nowwarn" style="--c:var(--b${l})"><b>${T.nowW(T.band[l],Math.round(v))}</b> ${adv}</p>`}
+function nowWarn(T,l,v){const vd=T.verdict[l],i=lang==="th"?vd.indexOf(" "):vd.indexOf(". "),adv=i<0?"":vd.slice(i+(lang==="th"?1:2));return `<p class="nowwarn${DK(l)?" dk":""}" style="--c:var(--q${l})"><b>${T.nowW(T.band[l],uL()+" "+pmV(v))}</b> ${adv}</p>`}
 function render(){const T=L[lang];document.documentElement.lang=lang;
   $("btnTh").setAttribute("aria-pressed",lang==="th");$("btnEn").setAttribute("aria-pressed",lang==="en");
   $("tTitle").textContent=T.title;$("tWhere").textContent=T.where;
@@ -544,7 +580,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   const L0=day?lvl(day.pm):lvl(AQ[nk]),facts=[];
   [[6,9],[11,14],[17,19]].forEach((r,i)=>{const p=part(focus,r[0],r[1]);if(p&&lvl(p.pm)>L0)facts.push(ic(i===2?"moon":"sun")+T.worse(T.parts[i],T.band[lvl(p.pm)]))});
   if(di>=0){const p=D.day.pp[di]||0;facts.push((p>=20?ic("rain"):ic("cloud"))+(p>=50?T.rain(p):p>=20?T.someRain(p):T.noRain));
-    const rs=D.day.rs?D.day.rs[di]:null;if(rs>=2&&p>=50&&L0>=2)facts.push(ic("rain")+T.rainAir(Math.round(rs)));
+    const rs=D.day.rs?D.day.rs[di]:null;if(rs>=2&&p>=50&&L0>=MOD())facts.push(ic("rain")+T.rainAir(Math.round(rs)));
     const lo=Math.round(D.day.tmin[di]),hi=Math.round(D.day.tmax[di]);facts.push(ic("hi")+T.temps(dual(lo),dual(hi))+`<span class="useg" role="group" aria-label="${T.unitA}">${["c","f"].map(u=>`<button type="button" data-u="${u}" aria-pressed="${unit===u}">°${u.toUpperCase()}</button>`).join("")}</span>`);if(lo<=17)facts.push(ic("jacket")+T.cold)}
   const mp=part(focus,5,9);if(mp&&mp.fog)facts.push(ic("cloud")+T.fog);
   if(focus===today&&D.wl&&D.wl.st)D.wl.st.filter(s=>s.pct>70).forEach(s=>{const n=lang==="th"?s.th:s.en;facts.push(ic("river")+(s.pct>100?T.wlOverL:T.wlHighL)(n[0],n[1].split(/,| สะพาน| ใกล้/)[0]))});
@@ -560,26 +596,26 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     if(b)AL.push({id:"q"+b.e[0]+b.l,lv:b.l,k:"q",to:"eqSec",t:T.alQ[b.l-1],d:T.alQd(b.e[1].toFixed(1),b.e[5],T.dirs[b.e[6]],whenQ(b.e[0]))})}
    if(D.wl&&D.wl.st){const hot=D.wl.st.filter(s=>s.pct>70).sort((a,b)=>b.pct-a.pct),s=hot[0];if(s){const n=lang==="th"?s.th:s.en,ov=s.pct>100;   // a river gauge over 70% full, or over its bank
     AL.push({id:"w"+s.id+(ov?2:1)+today,lv:ov?2:1,k:"w",to:"wlSec",t:(ov?T.wlOverL:T.wlHighL)(n[0],n[1].split(/,| สะพาน| ใกล้/)[0]).replace(/\.$/,""),d:T.alWd(Math.abs(s.below).toFixed(1),s.below<0,s.ch>0.02?Math.round(s.ch*100):0,s.at.slice(11,16),hot.length-1)})}}
-   if(oFresh&&dv>75)AL.push({id:"a"+(dv>150?2:1)+today,lv:dv>150?2:1,k:"a",to:"airSec",t:T.alA[dv>150?1:0],d:T.alAd(Math.round(dv),OBS.slice(11))});   // measured at the city station, never the forecast
+   {const a1=scale==="us"?55.4:75,a2=scale==="us"?125.4:150;if(oFresh&&dv>a1)AL.push({id:"a"+(dv>a2?2:1)+today,lv:dv>a2?2:1,k:"a",to:"airSec",t:T.alA[dv>a2?1:0],d:T.alAd(pmV(dv),OBS.slice(11))})}   // measured at the city station, never the forecast
    // A reader can close a bar. The choice is kept on their own device and applies to that one event: a new quake, a worse level or a new day shows a bar again.
    let shut=[];try{shut=JSON.parse(localStorage.getItem("cr-al")||"[]")}catch(e){}
    const SH=AL.filter(a=>!shut.includes(a.id)).sort((a,b)=>b.lv-a.lv),ab=$("alerts");ab.hidden=!SH.length;
    ab.innerHTML=SH.slice(0,2).map(a=>`<div class="al al${a.lv}"><a href="#${a.to}" data-k="${a.k}">${ALI[a.k]}<span><b>${a.t}</b><small>${a.d}</small></span></a><button type="button" data-x="${a.id}" aria-label="${T.alShut}">×</button></div>`).join("")+(SH.length>2?`<a class="alm" href="#${SH[2].to}" data-k="${SH[2].k}">${T.alMore(SH[2].t)}</a>`:"");
    ab.onclick=e=>{const x=e.target.closest("button[data-x]");if(x){shut.push(x.dataset.x);try{localStorage.setItem("cr-al",JSON.stringify(shut.slice(-20)))}catch(e){}gc("alert-close");render();return}
     const a=e.target.closest("a");if(a)gc("alert-"+({q:"quake",w:"river",a:"air"})[a.dataset.k])}}
-  SHARE={v:Math.round(dv),l:nl,fresh:oFresh};
-  $("hero").innerHTML=`<div><div class="eyebrow">${focus===addDays(today,1)?T.fcFor+" ":fl?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${focus===addDays(today,1)?T.updToday:T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div>${vSplit(T.verdict[L0],focus===addDays(today,1)?T.tomorrow:"")}${oFresh&&nl>L0&&nl>=2?nowWarn(T,nl,dv):""}<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul><button type="button" class="share" id="shareBtn" data-card="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>${T.share}</span></button>${D.subs?`<button type="button" class="share alb" id="alBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>${T.alB}</span></button>`:""}</div>
-   <div class="side">${has?`<div class="rn eyebrow">${T.rightNow}</div>`:""}<div class="disc" style="background:var(--b${nl})"><span class="u">${has&&(!oFresh||OBS.slice(0,10)===today)?T.pmNow:"PM2.5"}</span><span class="v">${Math.round(dv)}</span><span class="l">${T.band[nl]}</span></div><div class="nowline"><span class="nl1">${oFresh?T.stHere:has?T.now+" · "+T.modelTag:nk.slice(11,16)}</span>${oFresh?`<span class="nl0">${(OBS.slice(0,10)===today?"":T.yest+" ")+OBS.slice(11,16)+"–"+String((+OBS.slice(11,13)+1)%24).padStart(2,"0")+":00"+(lang==="th"?" น.":"")} · ${T.oneHour}</span>`:""}${AP?`<span class="ap"><b>${T.apM[AP.m]}</b></span><span class="ap">${T.apVis(AP.km)}${AP.wx?" · "+T.apWx[AP.wx]:""}</span><span class="ap"><span class="num">${dual(AP.temp)}</span>${AP.wind==null?"":" · "+T.apWind[AP.wind<2?0:AP.wind<12?1:AP.wind<30?2:3]}</span><span class="ap aps">${T.apSrc(AP.ck)}</span>`:nw?`<span class="sep1"> · </span><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div></div>`;
+  SHARE={v:uL()+" "+pmV(dv),l:nl,fresh:oFresh};
+  $("hero").innerHTML=`<div><div class="eyebrow">${focus===addDays(today,1)?T.fcFor+" ":fl?fl+" · ":""}${wd(focus,{weekday:"long",day:"numeric",month:"long"})} · ${focus===addDays(today,1)?T.updToday:T.upd} <span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div>${vSplit(T.verdict[L0],focus===addDays(today,1)?T.tomorrow:"")}${oFresh&&nl>L0&&nl>=MOD()?nowWarn(T,nl,dv):""}<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul><button type="button" class="share" id="shareBtn" data-card="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>${T.share}</span></button>${D.subs?`<button type="button" class="share alb" id="alBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>${T.alB}</span></button>`:""}</div>
+   <div class="side">${has?`<div class="rn eyebrow">${T.rightNow}</div>`:""}<div class="disc${DK(nl)?" dk":""}" style="background:var(--q${nl})"><span class="u">${has&&(!oFresh||OBS.slice(0,10)===today)?T.pmNow:uL()}</span><span class="v">${pmV(dv)}</span><span class="l">${T.band[nl]}</span>${scale==="us"?`<span class="u2">${Math.round(dv)} µg/m³</span>`:""}</div><div class="nowline"><span class="nl1">${oFresh?T.stHere:has?T.now+" · "+T.modelTag:nk.slice(11,16)}</span>${oFresh?`<span class="nl0">${(OBS.slice(0,10)===today?"":T.yest+" ")+OBS.slice(11,16)+"–"+String((+OBS.slice(11,13)+1)%24).padStart(2,"0")+":00"+(lang==="th"?" น.":"")} · ${T.oneHour}</span>`:""}${AP?`<span class="ap"><b>${T.apM[AP.m]}</b></span><span class="ap">${T.apVis(AP.km)}${AP.wx?" · "+T.apWx[AP.wx]:""}</span><span class="ap"><span class="num">${dual(AP.temp)}</span>${AP.wind==null?"":" · "+T.apWind[AP.wind<2?0:AP.wind<12?1:AP.wind<30?2:3]}</span><span class="ap aps">${T.apSrc(AP.ck)}</span>`:nw?`<span class="sep1"> · </span><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div><div class="sseg-w"><span class="sseg" role="group" aria-label="${T.scA}">${["th","us"].map((k,i)=>`<button type="button" data-s="${k}" aria-pressed="${scale===k}">${T.scB[i]}</button>`).join("")}</span></div></div>`;
   {const rg=document.querySelector("svg.ridge");if(rg)rg.style.opacity=AP?[1,.6,.3][AP.m]:1}
   const ph=[[6,9],[11,14],[17,19]];
   $("parts").innerHTML=ph.map((r,i)=>{const p=part(focus,r[0],r[1]);if(!p)return `<div class="part"><span class="pn">${T.parts[i]}</span><span class="pd">–</span></div>`;const l=lvl(p.pm);
-    return `<div class="part"><span class="pn">${T.parts[i]} <span class="num">${T.partH[i]}</span></span><span class="pw">${sw(l)}${T.band[l]}</span><span class="pd">PM2.5 <span class="num">${Math.round(p.pm)}</span> · <span class="num">${tD(p.t)}°</span> · ${ic("rain",T.rainS)}<span class="num">${p.p}%</span></span></div>`}).join("");
+    return `<div class="part"><span class="pn">${T.parts[i]} <span class="num">${T.partH[i]}</span></span><span class="pw">${sw(l)}${T.band[l]}</span><span class="pd">${uL()} <span class="num">${pmV(p.pm)}</span> · <span class="num">${tD(p.t)}°</span> · ${ic("rain",T.rainS)}<span class="num">${p.p}%</span></span></div>`}).join("");
   $("stSec").hidden=!D.st||stAge>24||stAge<-1;
   if(D.st){$("hSt").textContent=T.hSt;$("sSt").textContent=T.sSt(new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(stT)));
-    $("stList").innerHTML=D.st.list.map(s=>{const l=lvl(s.pm),n=lang==="th"?s.th:s.en;return `<div class="strow"><div class="sn">${n[0]}<small>${n[1]}</small></div><span class="track"><i style="left:0;width:${Math.min(100,s.pm/75*100)}%;background:var(--b${l})"></i></span><div class="sv">${s.pm.toFixed(1)}</div><div class="sky" style="grid-column:1/-1;margin-top:-4px;display:flex;align-items:center;gap:6px">${sw(l)}${T.band[l]}</div></div>`}).join("");
+    $("stList").innerHTML=D.st.list.map(s=>{const l=lvl(s.pm),n=lang==="th"?s.th:s.en;return `<div class="strow"><div class="sn">${n[0]}<small>${n[1]}</small></div><span class="track"><i style="left:0;width:${Math.min(100,s.pm/75*100)}%;background:var(--q${l})"></i></span><div class="sv">${scale==="us"?aqi(s.pm):s.pm.toFixed(1)}</div><div class="sky" style="grid-column:1/-1;margin-top:-4px;display:flex;align-items:center;gap:6px">${sw(l)}${T.band[l]}</div></div>`}).join("");
     $("stCap").textContent=T.stCap}
   {const NB=D.nb,age=NB?(bk-new Date(NB.at+":00Z"))/36e5:99,on=!!NB&&age<=8&&age>=-2;$("nbSec").hidden=!on;
-   if(on){const hx=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),nm=r=>hx(lang==="th"?r.th:r.en),R=v=>Math.round(v),tipB=$("nbTipB");
+   if(on){const hx=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),nm=r=>hx(lang==="th"?r.th:r.en),R=v=>pmV(v),tipB=$("nbTipB");
     $("hNb").textContent=T.hNb;{const h=NB.tb.every(r=>r.a6!=null)&&NB.am.every(r=>r.a6!=null)?6:24;$("sNb").textContent=T.sNb(h);$("nbWhyS").textContent=T.nbWhyS;$("nbWhyL").innerHTML=T.nbWhy(h).map(x=>`<li>${x}</li>`).join("")}
     $("capNb").innerHTML=T.capNb[0]+abt(T.capNb.slice(1));
     const stOn=!$("stSec").hidden;$("nbSt").hidden=!stOn;if(stOn){$("stSec").hidden=true;$("nbStS").textContent=T.nbStS(D.st.list.length);$("nbStList").innerHTML=$("stList").innerHTML;$("nbStCap").textContent=T.sSt(new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(stT)))+" "+T.stCap}
@@ -587,17 +623,17 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     const stL=stOn?D.st.list:[],stOf=id=>stL.find(x=>x.id===id);
     const tip=id=>{const m=M(),isS=typeof id==="string",r=isS?stOf(id):all().find(x=>x.id===id);if(!m||!r||(isS&&!(m.st&&m.st[id]))){tipB.hidden=true;return}
      const v=isS?r.pm:r.avg,l=lvl(v),c=isS?[m.st[id][0],m.st[id][1],7]:m.c[id],w=$("nbMapW").clientWidth,k=w/m.w;
-     tipB.innerHTML=`<b>${isS?(id==="57t"?T.stHere:hx((lang==="th"?r.th:r.en)[0])):nm(r)}</b><span>${sw(l)}${isS?v.toFixed(1):R(v)} · ${T.band[l]}</span><small>${isS?T.nbMeas:T.nbAvg(HN)}</small>`;tipB.hidden=false;
+     tipB.innerHTML=`<b>${isS?(id==="57t"?T.stHere:hx((lang==="th"?r.th:r.en)[0])):nm(r)}</b><span>${sw(l)}${isS?(scale==="us"?aqi(v):v.toFixed(1)):R(v)} · ${T.band[l]}</span><small>${isS?T.nbMeas:T.nbAvg(HN)}</small>`;tipB.hidden=false;
      const tw=tipB.offsetWidth,th=tipB.offsetHeight,x=Math.max(0,Math.min(w-tw,c[0]*k-tw/2)),up=c[1]*k-Math.max(12,c[2]*k)-th-4;
      tipB.style.left=x+"px";tipB.style.top=(up>=0?up:c[1]*k+Math.max(12,c[2]*k)+4)+"px"};
     const draw=()=>{const rows=all().slice().sort((a,b)=>b.avg-a.avg),pk=nbPick[nbView],me=rows.find(r=>r.id===pk),m=M();
      const lo=R(Math.min(...rows.map(r=>r.avg))),hi=R(Math.max(...rows.map(r=>r.avg)));
      $("nbLead").innerHTML=(me?T.nbMine(nm(me),R(me.avg),T.band[lvl(me.avg)]):T.nbRange(lo,hi))+`<small>${T.nbSub(NB.at.slice(11,16),HN)}</small>`;
      $("nbV").innerHTML=T.nbV.map((t,i)=>`<button type="button" data-v="${i}" aria-pressed="${i===nbView}">${t}</button>`).join("");
-     $("nbRest").innerHTML=rows.map(r=>{const l=lvl(r.avg),s=r===me;return `<div class="strow nbr${s?" me":""}" role="button" tabindex="0" aria-pressed="${s}" data-id="${r.id}"><div class="sn">${s?`<span class="st" aria-hidden="true">★</span>`:""}${nm(r)}${s?`<small>${T.nbMineA}</small>`:""}</div><span class="track"><i style="left:0;width:${Math.min(100,r.avg/75*100)}%;background:var(--b${l})"></i></span><div class="sv">${R(r.avg)}</div></div>`}).join("");
+     $("nbRest").innerHTML=rows.map(r=>{const l=lvl(r.avg),s=r===me;return `<div class="strow nbr${s?" me":""}" role="button" tabindex="0" aria-pressed="${s}" data-id="${r.id}"><div class="sn">${s?`<span class="st" aria-hidden="true">★</span>`:""}${nm(r)}${s?`<small>${T.nbMineA}</small>`:""}</div><span class="track"><i style="left:0;width:${Math.min(100,r.avg/75*100)}%;background:var(--q${l})"></i></span><div class="sv">${R(r.avg)}</div></div>`}).join("");
      $("nbMoreS").textContent=T.nbMore[nbView](rows.length);$("nbMapW").hidden=!m;if(!m)$("nbMore").open=true;
      if(m){const ord=all().slice().sort((a,b)=>(a.id===pk)-(b.id===pk));
-      $("nbMap").innerHTML=`<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${T.nbV[nbView]}">${ord.map(r=>`<path d="${m.d[r.id]}" data-id="${r.id}" fill="var(--b${lvl(r.avg)})"${r.id===pk?' class="on"':""}><title>${nm(r)}</title></path>`).join("")}${all().map(r=>m.c[r.id][2]>=8?`<text x="${m.c[r.id][0]}" y="${m.c[r.id][1]}">${R(r.avg)}</text>`:"").join("")}${(m.lm||[]).map(a=>`<g class="nblm">${a[7]?`<circle cx="${a[0]}" cy="${a[1]}" r="2.6"/>`:""}<text x="${a[0]+a[4]}" y="${a[1]+a[5]}" style="text-anchor:${{s:"start",m:"middle",e:"end"}[a[6]]}">${hx(lang==="th"?a[3]:a[2])}</text></g>`).join("")}${Object.keys(m.st||{}).filter(stOf).map(s=>`<g class="nbs" data-st="${s}" transform="translate(${m.st[s][0]} ${m.st[s][1]})"><circle r="5.5"/><circle r="2"/></g>`).join("")}</svg>`;
+      $("nbMap").innerHTML=`<svg viewBox="0 0 ${m.w} ${m.h}" role="img" aria-label="${T.nbV[nbView]}">${ord.map(r=>`<path d="${m.d[r.id]}" data-id="${r.id}" fill="var(--q${lvl(r.avg)})"${r.id===pk?' class="on"':""}><title>${nm(r)}</title></path>`).join("")}${all().map(r=>m.c[r.id][2]>=8?`<text x="${m.c[r.id][0]}" y="${m.c[r.id][1]}"${DK(lvl(r.avg))?' class="dk"':""}>${R(r.avg)}</text>`:"").join("")}${(m.lm||[]).map(a=>`<g class="nblm">${a[7]?`<circle cx="${a[0]}" cy="${a[1]}" r="2.6"/>`:""}<text x="${a[0]+a[4]}" y="${a[1]+a[5]}" style="text-anchor:${{s:"start",m:"middle",e:"end"}[a[6]]}">${hx(lang==="th"?a[3]:a[2])}</text></g>`).join("")}${Object.keys(m.st||{}).filter(stOf).map(s=>`<g class="nbs" data-st="${s}" transform="translate(${m.st[s][0]} ${m.st[s][1]})"><circle r="5.5"/><circle r="2"/></g>`).join("")}</svg>`;
       $("nbTip").innerHTML=hx(T.nbTip)+(Object.keys(m.st||{}).some(stOf)?`<span class="nbleg"><i></i>${T.nbLegSt}</span>`:"")+(m.lm&&m.lm.length?`<span class="nbleg lm"><i></i>${T.nbLegLm}</span>`:"");
       tip(nbHov!=null?nbHov:nbShow)}};
     const pick=id=>{nbPick[nbView]=nbPick[nbView]===id?null:id;nbHov=null;nbShow=nbPick[nbView];try{localStorage.setItem("cr-nb",JSON.stringify(nbPick))}catch(x){}gc("pick-nb-area");draw()};
@@ -802,22 +838,22 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
   {const S=D.race,Y=D.year;let ok=false;
    if(S&&Y&&S.past[S.y-1]){const P=S.past,LS=P[S.y-1],N=LS.pm.length,off=Math.round((Date.UTC(S.y,0,1)-new Date(Y.d0+"T00:00:00Z"))/864e5),k=Math.min(N,Y.pm.length-off);
     if(off>=0&&k>=0){ok=true;const offS=today>S.y+"-06-30";const th=lang==="th",loc=th?"th-TH":"en-GB",ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13,nf=v=>v.toLocaleString(th?"th-TH":"en-US"),done=k>=N,yl=y=>th?y+543:y,f=v=>v.toFixed(1),W=705;
-     const cnt=(a,lim,n)=>{let c=0;for(let i=0;i<n;i++)if(a[i]!=null&&a[i]>lim)c++;return c},cp=Y.pm.slice(off,off+k),ys=Object.keys(P).map(Number).sort((a,b)=>a-b),A=cnt(cp,37.5,k),tot=ys.map(y=>cnt(P[y].pm,37.5,N));
+     const cnt=(a,lim,n)=>{let c=0;for(let i=0;i<n;i++)if(a[i]!=null&&a[i]>lim)c++;return c},cp=Y.pm.slice(off,off+k),ys=Object.keys(P).map(Number).sort((a,b)=>a-b),A=cnt(cp,STD(),k),tot=ys.map(y=>cnt(P[y].pm,STD(),N));
      const med=a=>{a.sort((p,q)=>p-q);const h=a.length>>1;return a.length?(a.length%2?a[h]:(a[h-1]+a[h])/2):null},typ=[],lo=[],hi=[];
      for(let i=0;i<N;i++){const w=[],d=[];ys.forEach(y=>{for(let j=Math.max(0,i-3);j<=Math.min(N-1,i+3);j++){const v=P[y].pm[j];if(v!=null){w.push(v);if(j===i)d.push(v)}}});typ.push(med(w));lo.push(d.length?Math.min(...d):null);hi.push(d.length?Math.max(...d):null)}
-     const dt=i=>new Date(Date.UTC(S.y,0,1+i)),fd=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"UTC"}),rnd=v=>v==null?"–":Math.round(v);
+     const dt=i=>new Date(Date.UTC(S.y,0,1+i)),fd=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"UTC"}),rnd=v=>v==null?"–":pmV(v);
      const L=ph?96:62,R=W-2,cw=(R-L)/N,rh=ph?40:22,gp=ph?7:4,top=fs+8,rows=ys.map(y=>[yl(y),P[y].pm,0]).concat([[T.rcTyp,typ,1],[yl(S.y),cp,2]]);
      let m="",yy=top;for(let i=0;i<N;i++){const d=dt(i);if(d.getUTCDate()===1)m+=`<text x="${f(L+i*cw+2)}" y="${fs}" style="font-size:${fs}px">${d.toLocaleDateString(loc,{month:"short",timeZone:"UTC"})}</text>`}
      rows.forEach(r=>{if(r[2])yy+=gp*1.5;const h=r[2]===2?rh*1.35:rh,a=r[1];m+=`<text class="${r[2]===2?"on":r[2]?"ty":""}" x="0" y="${f(yy+h/2+fs*.35)}" style="font-size:${r[2]===2?fs*1.1:fs}px">${r[0]}</text>`;
-      for(let i=0;i<a.length;){const c=a[i]==null?-1:lvl(a[i]);let j=i+1;while(j<a.length&&(a[j]==null?-1:lvl(a[j]))===c)j++;m+=`<rect x="${f(L+i*cw)}" y="${f(yy)}" width="${f((j-i)*cw+.3)}" height="${f(h)}" fill="var(${c<0?"--soft":"--b"+c})"/>`;i=j}
+      for(let i=0;i<a.length;){const c=a[i]==null?-1:lvl(a[i]);let j=i+1;while(j<a.length&&(a[j]==null?-1:lvl(a[j]))===c)j++;m+=`<rect x="${f(L+i*cw)}" y="${f(yy)}" width="${f((j-i)*cw+.3)}" height="${f(h)}" fill="var(${c<0?"--soft":"--q"+c})"/>`;i=j}
       if(r[2]===2&&k<N){const rw=(N-k)*cw;m+=`<rect class="tc" x="${f(L+k*cw+1)}" y="${f(yy+.5)}" width="${f(rw-2)}" height="${f(h-1)}"/>`;if(rw>(ph?250:140))m+=`<text x="${f(L+k*cw+10)}" y="${f(yy+h/2+fs*.35)}" style="font-size:${fs}px">${T.rcSoon}</text>`}
       yy+=h+gp});
      m+=`<line class="cur" id="rccur" y1="${top}" y2="${f(yy-gp)}" x1="0" x2="0" visibility="hidden"/>`;
      $("hRace").textContent=offS?T.hRaceOff:T.hRace;$("sRace").textContent=T.sRace;$("rcLead").textContent=T.rcLead(A,Math.min(...tot),Math.max(...tot),done,offS);$("capRace").textContent=T.capRace;$("rcMoreS").textContent=T.rcMoreS;$("rcDayS").textContent=T.rcDayS;
-     {let li=k-1;while(li>=0&&cp[li]==null)li--;const e=$("rcNow");e.hidden=done||li<0;if(!e.hidden)e.textContent=T.rcNow(fd(li),Math.round(cp[li]),rnd(typ[li]))}
+     {let li=k-1;while(li>=0&&cp[li]==null)li--;const e=$("rcNow");e.hidden=done||li<0;if(!e.hidden)e.textContent=T.rcNow(fd(li),pmV(cp[li]),rnd(typ[li]))}
      $("rchart").innerHTML=`<svg class="rc" viewBox="0 0 ${W} ${f(yy)}" role="img" aria-label="${T.rcAria}">${m}</svg>`;
-     $("rcKey").innerHTML=T.band.map((b,i)=>`<span><i style="background:var(--b${i})"></i>${b}</span>`).join("");
-     {const H=ph?430:250,pb=H-(fs+12),pt=fs+12,vals=ys.map((y,i)=>[yl(y),tot[i],cnt(P[y].pm,75,N),done||!k?null:cnt(P[y].pm,37.5,k)]).concat([[yl(S.y),A,cnt(cp,75,k),null]]),n=vals.length,bw=W/n,mx=Math.max(10,...vals.map(v=>v[1])),yv=v=>pb-v/mx*(pb-pt);
+     $("rcKey").innerHTML=T.band.map((b,i)=>`<span><i style="background:var(--q${i})"></i>${b}</span>`).join("");
+     {const H=ph?430:250,pb=H-(fs+12),pt=fs+12,vals=ys.map((y,i)=>[yl(y),tot[i],cnt(P[y].pm,HIL(),N),done||!k?null:cnt(P[y].pm,STD(),k)]).concat([[yl(S.y),A,cnt(cp,HIL(),k),null]]),n=vals.length,bw=W/n,mx=Math.max(10,...vals.map(v=>v[1])),yv=v=>pb-v/mx*(pb-pt);
       let c=`<line class="ax" x1="0" x2="${W}" y1="${pb}" y2="${pb}"/>`;vals.forEach((v,i)=>{const x=i*bw+bw*.17,w=bw*.66,on=i===n-1,cx=f(x+w/2);
        c+=`<rect class="o" x="${f(x)}" y="${f(yv(v[1]-v[2]))}" width="${f(w)}" height="${f(pb-yv(v[1]-v[2]))}"/><rect class="r" x="${f(x)}" y="${f(yv(v[1]))}" width="${f(w)}" height="${f(yv(v[1]-v[2])-yv(v[1]))}"/><text class="${on?"on":"ty"}" text-anchor="middle" x="${cx}" y="${f(yv(v[1])-7)}" style="font-size:${on?fs*1.15:fs}px">${v[1]}</text><text class="${on?"on":""}" text-anchor="middle" x="${cx}" y="${H-4}" style="font-size:${fs}px">${v[0]}</text>`;
        if(v[3]!=null)c+=`<line class="mk" x1="${f(x-bw*.07)}" x2="${f(x+w+bw*.07)}" y1="${f(yv(v[3]))}" y2="${f(yv(v[3]))}"/>`});
@@ -829,25 +865,25 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
      $("rcNotes").innerHTML=(done?T.rcNotes.slice(1):T.rcNotes).concat(rainOk?[T.rcRain]:[],miss?[T.rcMiss(miss)]:[]).map(x=>`<li>${x}</li>`).join("");
      const sv=$("rchart").firstChild,rd=$("rcread");rd.textContent=T.yTap;
      const at=e=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/cw))),c=$("rccur"),x=L+(i+.5)*cw;c.setAttribute("x1",x);c.setAttribute("x2",x);c.setAttribute("visibility","visible");
-      rd.innerHTML=T.rcRead(fd(i),i<k?(cp[i]==null?T.yNo:Math.round(cp[i])):T.rcNot,rnd(typ[i]),rnd(lo[i]),rnd(hi[i]));};
+      rd.innerHTML=T.rcRead(fd(i),i<k?(cp[i]==null?T.yNo:pmV(cp[i])):T.rcNot,rnd(typ[i]),rnd(lo[i]),rnd(hi[i]));};
      sv.addEventListener("pointerup",()=>gc("tap-season-chart"));sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
    rcOk=ok}
   {const Y=D.year;if(Y){const n=Y.pm.length,W=705,H=410,L=4,R=W-4,pt=14,pb=222,ft=256,fb=402,bw=(R-L)/n,th=lang==="th",loc=th?"th-TH":"en-GB",ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13;
     const dt=i=>{const d=new Date(Y.d0+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+i);return d},fd=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),nf=v=>v.toLocaleString(th?"th-TH":"en-US");
     const have=Y.pm.map((v,i)=>v==null?-1:i).filter(i=>i>=0),pmax=Math.max(100,...have.map(i=>Y.pm[i])),fmax=Math.max(10,...Y.fi.map(v=>v||0));
     let m="";for(let i=0,g=-1;i<=n;i++){const miss=i<n&&Y.pm[i]==null;if(miss&&g<0)g=i;if(!miss&&g>=0){const w=(i-g)*bw;if(i-g>=3){m+=`<rect class="gap" x="${(L+g*bw).toFixed(1)}" y="${pt}" width="${w.toFixed(1)}" height="${pb-pt}"/>`;if(w>(ph?230:130))m+=`<text class="sm" text-anchor="middle" x="${(L+g*bw+w/2).toFixed(0)}" y="${(pt+pb)/2+fs*.35}" style="font-size:${fs}px">${T.yGap}</text>`}g=-1}}
-    m+=have.map(i=>{const h=Math.max(1.5,Y.pm[i]/pmax*(pb-pt));return `<rect x="${(L+i*bw).toFixed(1)}" y="${(pb-h).toFixed(1)}" width="${(bw+.3).toFixed(2)}" height="${h.toFixed(1)}" fill="var(--b${lvl(Y.pm[i])})"/>`}).join("");
+    m+=have.map(i=>{const h=Math.max(1.5,Y.pm[i]/pmax*(pb-pt));return `<rect x="${(L+i*bw).toFixed(1)}" y="${(pb-h).toFixed(1)}" width="${(bw+.3).toFixed(2)}" height="${h.toFixed(1)}" fill="var(--q${lvl(Y.pm[i])})"/>`}).join("");
     m+=Y.fi.map((v,i)=>v?`<rect class="fi" x="${(L+i*bw).toFixed(1)}" y="${ft}" width="${(bw+.3).toFixed(2)}" height="${Math.max(1,v/fmax*(fb-ft)).toFixed(1)}"/>`:"").join("");
-    const ys=pb-37.5/pmax*(pb-pt);m+=`<line class="std" x1="${L}" x2="${R}" y1="${ys.toFixed(1)}" y2="${ys.toFixed(1)}"/><line class="ax" x1="${L}" x2="${R}" y1="${pb}" y2="${pb}"/><line class="ax" x1="${L}" x2="${R}" y1="${ft}" y2="${ft}"/>`;
+    const ys=pb-STD()/pmax*(pb-pt);m+=`<line class="std" x1="${L}" x2="${R}" y1="${ys.toFixed(1)}" y2="${ys.toFixed(1)}"/><line class="ax" x1="${L}" x2="${R}" y1="${pb}" y2="${pb}"/><line class="ax" x1="${L}" x2="${R}" y1="${ft}" y2="${ft}"/>`;
     for(let i=0;i<n;i++){const d=dt(i);if(d.getUTCDate()===1){const x=L+i*bw;m+=`<line class="ax" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${pb}" y2="${ft}"/>`;if(x<R-(ph?26:30))m+=`<text class="sm" x="${(x+4).toFixed(0)}" y="${(pb+ft)/2+fs*.35}" style="font-size:${fs}px">${d.toLocaleDateString(loc,{month:ph?"narrow":"short",timeZone:"UTC"})}</text>`}}
     m+=`<text x="${L+4}" y="${pt+fs}" style="font-size:${fs}px">${T.yPm}</text><text class="sm" text-anchor="end" x="${R-2}" y="${(ys-5).toFixed(0)}" style="font-size:${fs}px">${T.yStd}</text><text x="${L+4}" y="${fb-4}" style="font-size:${fs}px">${T.yFi}</text><line class="cur" id="ycur" y1="${pt}" y2="${fb}" x1="0" x2="0" visibility="hidden"/>`;
     $("hYear").textContent=T.hYear;$("sYear").textContent=T.sYear;$("capYear").textContent=T.capYear;$("yNotes").innerHTML=T.yNotes.map(x=>`<li>${x}</li>`).join("");
     $("ychart").innerHTML=`<svg class="map yr" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.hYear}">${m}</svg>`;
     const wi=have.reduce((a,i)=>Y.pm[i]>Y.pm[a]?i:a,have[0]),fi=Y.fi.reduce((a,v,i)=>(v||0)>(Y.fi[a]||0)?i:a,0),short=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"UTC"});
-    $("yLead").textContent=have.length?T.yLead(have.filter(i=>Y.pm[i]>37.5).length,have.length,short(wi),Math.round(Y.pm[wi]),short(fi),nf(Y.fi[fi]||0)):"";
+    $("yLead").textContent=have.length?T.yLead(have.filter(i=>Y.pm[i]>STD()).length,have.length,short(wi),pmV(Y.pm[wi]),short(fi),nf(Y.fi[fi]||0)):"";
     const sv=$("ychart").firstChild,rd=$("yread");rd.textContent=T.yTap;
     const at=e=>{const r=sv.getBoundingClientRect(),i=Math.max(0,Math.min(n-1,Math.floor(((e.clientX-r.left)/r.width*W-L)/bw))),c=$("ycur"),x=L+(i+.5)*bw;c.setAttribute("x1",x);c.setAttribute("x2",x);c.setAttribute("visibility","visible");
-      const p=Y.pm[i];rd.innerHTML=`<b>${fd(i)}</b> · PM2.5 ${p==null?T.yNo:Math.round(p)+" ("+T.band[lvl(p)]+")"} · ${T.yFires(nf(Y.fi[i]||0))}`};
+      const p=Y.pm[i];rd.innerHTML=`<b>${fd(i)}</b> · ${uL()} ${p==null?T.yNo:pmV(p)+" ("+T.band[lvl(p)]+")"} · ${T.yFires(nf(Y.fi[i]||0))}`};
     sv.addEventListener("pointerup",()=>gc("tap-year-chart"));sv.addEventListener("pointerdown",at);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)at(e)})}}
   {const F=D.fy;fyOk=!!(F&&F.y&&Object.keys(F.y).length>=3);if(fyOk){const th=lang==="th",nf=v=>Math.round(v).toLocaleString(th?"th-TH":"en-US"),C=["TH","MM","LA"],col={TH:"var(--cTH)",MM:"var(--cMM)",LA:"var(--cLA)"},ys=Object.keys(F.y).sort(),n=ys.length,yl=y=>th?String(+y+543):y,tot=y=>C.concat("CN").reduce((a,c)=>a+(F.y[y][c]||0),0),star=y=>F.y[y].nrt?"*":"";
     const ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13,W=705,H=ph?420:300,Lm=ph?70:48,Rm=ph?150:96,pt=fs+8,pb=H-fs-14,mx=Math.max(...ys.flatMap(y=>C.map(c=>F.y[y][c])))*1.08,x=i=>Lm+(n<2?0:i*(W-Lm-Rm)/(n-1)),yv=v=>pb-v/mx*(pb-pt),k=v=>v>=1000?Math.round(v/1000)+(th?" พัน":"k"):String(v);
@@ -876,7 +912,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     if(bOk)$("hlLead").innerHTML+=` · ${T.hlBest(lang==="th"?best.th:best.en)}`;
     $("hlKey").innerHTML=`<span>${ic("rain")}${T.hlK[0]}</span><span>${sw(1)}${T.hlPm}</span><span>${ic("fire")}${T.hlK[4]}</span>`;
     $("hlList").innerHTML=HL.spots.map(x=>{const n=lang==="th"?x.th:x.en,l=x.pm!=null?lvl(x.pm):null;
-     return `<div class="hlt${bOk&&x===best?" on":""}" role="group" aria-label="${n}, ${x.elev} ${T.hlM}: ${dual(x.t)} ${T.hlDawn}, ${T.hlK[1]} ${x.cc}%, ${T.hlK[0]} ${x.pp}%, ${T.hlK[2]} ${x.ws} ${T.hlKm}, ${T.hlK[3]} ${dual(x.hi)}${x.pm!=null?`, ${T.hlPm} ${Math.round(x.pm)} ${T.band[l]}`:""}, ${x.fires?T.hlFt(x.fires):T.hlFt0}" title="${T.hlK[1]} ${x.cc}% · ${T.hlK[2]} ${x.ws} ${T.hlKm} · ${T.hlK[3]} ${dual(x.hi)}"><div class="hn">${n}<small>${x.elev.toLocaleString("en-US")} ${T.hlM}</small></div><div class="wg">${gC(sk(x))}</div><div class="ht num">${tD(x.t)}°</div><div class="hp num${x.pp>=50?" wet":""}">${ic("rain")}${x.pp}%</div>${x.pm!=null?`<div class="hq num">${sw(l)}${Math.round(x.pm)}</div>`:""}<div class="hf num${x.fires?" on":""}">${ic("fire")}${x.fires}</div></div>`}).join("")}}
+     return `<div class="hlt${bOk&&x===best?" on":""}" role="group" aria-label="${n}, ${x.elev} ${T.hlM}: ${dual(x.t)} ${T.hlDawn}, ${T.hlK[1]} ${x.cc}%, ${T.hlK[0]} ${x.pp}%, ${T.hlK[2]} ${x.ws} ${T.hlKm}, ${T.hlK[3]} ${dual(x.hi)}${x.pm!=null?`, ${T.hlPm} ${pmV(x.pm)} ${T.band[l]}`:""}, ${x.fires?T.hlFt(x.fires):T.hlFt0}" title="${T.hlK[1]} ${x.cc}% · ${T.hlK[2]} ${x.ws} ${T.hlKm} · ${T.hlK[3]} ${dual(x.hi)}"><div class="hn">${n}<small>${x.elev.toLocaleString("en-US")} ${T.hlM}</small></div><div class="wg">${gC(sk(x))}</div><div class="ht num">${tD(x.t)}°</div><div class="hp num${x.pp>=50?" wet":""}">${ic("rain")}${x.pp}%</div>${x.pm!=null?`<div class="hq num">${sw(l)}${pmV(x.pm)}</div>`:""}<div class="hf num${x.fires?" on":""}">${ic("fire")}${x.fires}</div></div>`}).join("")}}
   
   drawTrend();aqApply();
   const sc=D.score||{},bkt=sc.back,lv=sc.live,pc=(a,b)=>b?Math.round(a/b*100):0,fd=x=>wd(x,{day:"numeric",month:"short"});
@@ -893,8 +929,8 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
     $("uvline").innerHTML=hi.length?`<span>${T.uvProt(pad(hi[0][0])+":00",pad(hi[hi.length-1][0]+1)+":00")}</span><span>${T.uvPeak(Math.round(pk),T.uvL[ucat(pk)])}</span>`:`<span>${T.uvNone}</span>`}
   const si=Math.max(0,D.day.time.indexOf(today)),uv=D.day.uv[si],ul=uv<3?0:uv<6?1:uv<8?2:uv<11?3:4;
   $("sun").innerHTML=`<div><div class="k">${T.sunrise}</div><div class="v">${D.day.rise[si].slice(11)}</div></div><div><div class="k">${T.sunset}</div><div class="v">${D.day.set[si].slice(11)}</div></div><div><div class="k">${T.uv}</div><div class="v">${Math.round(uv)}</div><div class="s">${T.uvL[ul]} · ${T.uvS}</div></div>`;
-  $("hScale").textContent=T.hScale;const rg=["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"];
-  $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}</li>`).join("");
+  $("hScale").textContent=T.hScale;const rg=scale==="us"?["0–50","51–100","101–150","151–200","201–300","301+"]:["0–15","15.1–25","25.1–37.5","37.6–75","75.1+"],ug=["0–9","9.1–35.4","35.5–55.4","55.5–125.4","125.5–225.4","225.5+"];
+  $("scale").innerHTML=T.band.map((b,i)=>`<li>${sw(i)}<span class="num">${rg[i]}</span> ${b}${scale==="us"?` <small class="num" style="color:var(--ink3)">PM2.5 ${ug[i]}</small>`:""}</li>`).join("");
   $("scaleNote").innerHTML=T.scaleNote.map(x=>`<li>${x}</li>`).join("");
   {const F=D.fresh,fs=$("frSec");fs.hidden=!F;if(F){const loc=lang==="th"?"th-TH":"en-GB",nowMs=Date.now(),dayOf=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:"Asia/Bangkok"});
     $("hFresh").textContent=T.hFresh;$("freshNote").innerHTML=T.frNote.map(x=>`<li>${x}</li>`).join("");
@@ -912,19 +948,21 @@ $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.who.concat(T.about,D.yea
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
   $("foot2").innerHTML=T.free+(FB?` <a href="${FB}" target="_blank" rel="noopener" id="fbLink">${T.fb}</a>`:"");
   {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden);j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;{const sm=matchMedia("(max-width:560px)").matches;const sig={},CR=(D.map.cities||[]).find(c=>c[4])||[365,265];
-    if(has)sig.airSec=["--b"+nl,T.band[nl]];
+    if(has)sig.airSec=["--q"+nl,T.band[nl]];
     {let n,lb;if(FAN.on){n=FAN.n;lb=(FAN.calm?T.jFireC(n):T.jFireU(n,FAN.km))}else{n=new Set(D.fire.pts.filter(p=>Math.hypot(p[0]-CR[0],p[1]-CR[1])<=75).map(p=>p[0]+","+p[1])).size;lb=T.jFire(n)}sig.fireSec=[FAN.on?["--b1","--b2","--b3","--b4"][FAN.bin]:(n>=20?"--b4":n>=5?"--b3":n?"--b2":"--b1"),lb]}
     if(D.wl&&D.wl.st&&D.wl.st.length){const l=Math.max(...D.wl.st.map(s=>s.pct>100?2:s.pct>70?1:0));sig.wlSec=[["--b0","--b3","--b4"][l],T.wlSt[l]]}
     if(eqSig)sig.eqSec=eqSig;
     if(D.river&&D.river.round){const o=D.river.round.n>0;sig.rvSec=[o?"--b3":"--b1",T.jKok[+o]]}
-    if(D.hills&&D.hills.spots.length){const l=lvl(Math.max(...D.hills.spots.map(s=>s.pm||0)));sig.hillSec=["--b"+l,T.band[l]]}
+    if(D.hills&&D.hills.spots.length){const l=lvl(Math.max(...D.hills.spots.map(s=>s.pm||0)));sig.hillSec=["--q"+l,T.band[l]]}
     {const i=D.day.time.indexOf(today),u=i>=0&&D.day.uv?D.day.uv[i]:null;if(u!=null){const c=u<3?0:u<6?1:u<8?2:u<11?3:4;sig.weekSec=[["--b1","--b2","--b3","--b4","--uvx"][c],(lang==="th"?"ยูวีวันนี้ ":"UV today ")+T.uvL[c]]}}
     SIGS=sig;j.innerHTML=ks.map(k=>{const s=sig[k],lb=sm&&T.jumpS[k]||T.jump[k];return `<a href="#${k}"${s?` title="${T.jump[k]}: ${s[1]}" aria-label="${T.jump[k]}: ${s[1]}"`:""}>${s?`<i class="jd" style="background:var(${s[0]})"></i>`:""}${lb}</a>`}).join("")}}
 }
 function setLang(l){lang=l;try{localStorage.setItem("cr-lang",l)}catch(e){}if(hashLang()&&hashLang()!==l){try{history.replaceState(null,"","#"+l)}catch(e){}}render();if(window.shareLabels)shareLabels();if(window.ageLines)ageLines()}
 addEventListener("hashchange",()=>{const h=hashLang();if(h&&h!==lang){lang=h;render()}});
 $("btnTh").addEventListener("click",()=>{setLang("th");gc("switch-to-thai")});$("btnEn").addEventListener("click",()=>{setLang("en");gc("switch-to-english")});
-document.addEventListener("click",e=>{const b=e.target.closest(".useg button");if(!b||b.dataset.u===unit)return;unit=b.dataset.u;try{localStorage.setItem("cr-unit",unit)}catch(x){}gc("unit-"+unit);render()});
+document.addEventListener("click",e=>{const b=e.target.closest(".useg button[data-u]");if(!b||b.dataset.u===unit)return;unit=b.dataset.u;try{localStorage.setItem("cr-unit",unit)}catch(x){}gc("unit-"+unit);render()});
+document.addEventListener("click",e=>{const b=e.target.closest(".sseg button[data-s]");if(!b||b.dataset.s===scale)return;scale=b.dataset.s;try{localStorage.setItem("cr-scale",scale)}catch(x){}document.documentElement.classList.toggle("us",scale==="us");gc("scale-"+scale);render();if(window.ageLines)ageLines()});
+gc("scale-on-"+scale);
 $("strip").addEventListener("pointerdown",scrub);
 $("strip").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||e.buttons||e.pressure>0)scrub(e)});
 if(window.ResizeObserver)new ResizeObserver(()=>{const w=Math.round($("strip").clientWidth);if(AIR&&w&&Math.abs(w-AIR.W)>4)drawAir()}).observe($("strip"));
@@ -962,7 +1000,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   DROP='<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',
   chip=(v,k)=>v==null?`<div class="cc-chip none">${SV(IC[k])}<b>–</b></div>`:`<div class="cc-chip" style="background:var(--b${lvl(v)})">${SV(IC[k])}<b>${Math.round(v)}</b></div>`,
   pp=w=>`<div class="cc-pp${w.p>=50?" wet":""}">${SV(DROP)}${w.p}%</div>`,
-  leg=`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div>${E.band[i]}<small class="th">${H.band[i]}</small></div></div>`).join("")}</div>`,
+  leg=`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div>${E.band[i]}<small class="th">${H.band[i]}</small></div></div>`).join("")}</div><div class="cc-us">Numbers: PM2.5 µg/m³, Thai scale · <span class="th">ตัวเลขคือ PM2.5 ตามเกณฑ์ไทย</span> · US AQI: ${[15,25,37.5,75].map(v=>`${v} ≈ ${aqi(v)}`).join(" · ")}</div>`,
   ft=`<div class="cc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads<br><span class="th">อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</span></div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`,
   top=d=>`<div class="cc-top"><b>Chiang Rai Today · <span class="th">เชียงรายวันนี้</span></b><span>${dE(d)} · <span class="th">${dT(d)}</span></span></div>`;
  const css=`.cc{width:1080px;height:1350px;box-sizing:border-box;padding:46px 56px 38px;overflow:hidden;background:#0f141b;color:#f2f4f7;font-family:var(--f-b);display:flex;flex-direction:column}
@@ -977,7 +1015,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 .dc-hd{display:flex;justify-content:space-between;align-items:center;gap:20px} .dc-big{font-weight:800;line-height:1.02} .dc-bth{font-size:38px;font-weight:600;margin-top:2px}
 .dc-wx{display:flex;align-items:center;gap:14px;font-size:30px;flex:none} .dc-wx .gc{width:84px;height:84px} .dc-wx b{font-size:40px} .dc-wx svg:not(.gc){width:26px;height:26px;vertical-align:-4px}
 .dc-hero .gc .su,.dc-hero .gc .cl,.dc-hero .gc .dr,.dc-hero .gc .fg{stroke:var(--on-band)}
-.dc-tiles{display:flex;gap:16px;margin-top:12px} .dc-t{flex:1;background:#0f141b;color:#f2f4f7;border-radius:22px;padding:10px 18px;display:flex;align-items:center;gap:16px} .dc-t .cc-chip{width:150px;height:76px;flex:none} .dc-t>div:last-child{font-size:26px;line-height:1.2} .dc-t small{display:block;font-size:23px;color:#9fb0c3}
+.dc-tiles{display:flex;gap:16px;margin-top:12px} .dc-t{flex:1;background:#0f141b;color:#f2f4f7;border-radius:22px;padding:10px 18px;display:flex;align-items:center;gap:16px} .dc-t .cc-chip{width:150px;height:76px;flex:none} .dc-t>div:last-child{font-size:26px;line-height:1.2} .dc-t small{display:block;font-size:23px;color:#9fb0c3}.dc-t small.dc-us{color:#f2f4f7;font-weight:600}.cc-us{font-size:20px;color:#9fb0c3;margin-top:10px;line-height:1.35}
 .dc-adv{font-size:28px;line-height:1.28;margin-top:10px} .dc-adv small{display:block;font-size:25px;opacity:.85}
 .dc-nx{margin-top:14px;font-size:27px;color:#9fb0c3} .dc-row{display:flex;gap:16px;margin-top:10px}
 .dc-col{flex:1;background:#16212C;border-radius:26px;padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 64px auto auto;gap:4px 12px;align-items:center;justify-items:center}
@@ -997,7 +1035,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   const rec=y?`<div class="dc-rec">${ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",'<svg style="color:var(--b1)"'):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"')}<div><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<span class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`:"";
   body=`${top(f)}<div class="dc-lbl">Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span></div>
 <div class="dc-hero" style="background:var(--b${l})"><div class="dc-hd"><div><div class="dc-big" style="font-size:${l===3?54:l===4?66:78}px">${E.band[l]}</div><div class="th dc-bth">${H.band[l]}</div></div>${w0?`<div class="dc-wx">${gC(w0.k)}<div><b>${w0.hi}°</b> ${w0.lo}°<br>${SV(DROP)} ${w0.p}%</div></div>`:""}</div>
-<div class="dc-tiles"><div class="dc-t">${chip(v,"sun")}<div>Daytime<small class="th">กลางวัน</small></div></div><div class="dc-t">${chip(ev,"moon")}<div>Evening peak<small class="th">ช่วงค่ำ 17:00–22:00</small></div></div></div>
+<div class="dc-tiles"><div class="dc-t">${chip(v,"sun")}<div>Daytime<small class="th">กลางวัน</small><small class="dc-us">US AQI ${aqi(v)}</small></div></div><div class="dc-t">${chip(ev,"moon")}<div>Evening peak<small class="th">ช่วงค่ำ 17:00–22:00</small>${ev!=null?`<small class="dc-us">US AQI ${aqi(ev)}</small>`:""}</div></div></div>
 <div class="dc-adv">${adv(E,l)}<small class="th">${adv(H,l)}</small></div></div>
 ${nx.length?`<div class="dc-nx">Next days · <span class="th">วันถัดไป</span></div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${wdE(d)} <span class="th">${wdT(d)}</span></div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chip(dp(d),"sun")}${chip(evp(d),"moon")}</div>`}).join("")}</div>`:""}
 ${rec}${leg}${ft}`}}

@@ -31,6 +31,18 @@ def lvl(v):
     return 0 if v <= 15 else 1 if v <= 25 else 2 if v <= 37.5 else 3 if v <= 75 else 4
 
 
+# US AQI from PM2.5 (EPA breakpoints, 2024 revision), shown beside the PM2.5 figure (20 Dec 2026). The alert still fires on Thailand's scale (lvl above).
+AQB = [(0, 9, 0, 50), (9.1, 35.4, 51, 100), (35.5, 55.4, 101, 150), (55.5, 125.4, 151, 200), (125.5, 225.4, 201, 300), (225.5, 325.4, 301, 500)]
+
+
+def us_aqi(v):
+    c = int(v * 10) / 10
+    if c > 325.4:
+        return 500
+    lo, hi, a, b = next(r for r in AQB if c <= r[1])
+    return int((b - a) / (hi - lo) * (c - lo) + a + 0.5)   # half up, as the page does
+
+
 def strings():
     # The page's own words, so the message never drifts from the page. First match English, second Thai.
     t = open(os.path.join(HERE, "tpl.html"), encoding="utf-8").read()
@@ -84,7 +96,7 @@ def message(kind, v, at, B):
     # Short on purpose (15 Dec): one headline and one line of advice per language, then a link to the air card.
     ben, bth, aen, ath = B
     l, hm = lvl(v), at.strftime("%H:%M")
-    n = round(v)
+    n = f"{round(v)} (US AQI {us_aqi(v)})"
     dot = "🔵🟢🟡🟠🔴"[l]   # the page's colours: blue, green, yellow, orange, red
     if kind == "on":
         en, th = "Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"
@@ -101,7 +113,7 @@ def card(kind, v, at, B):
     """LINE Flex card (15 Dec 2026): the air card's share picture on top, the alert in both languages, and an Open button.
     LINE counts messages per follower reached, not per message object, so this costs the same as plain text."""
     ben, bth, aen, ath = B
-    l, hm, n = lvl(v), at.strftime("%H:%M"), round(v)
+    l, hm, n = lvl(v), at.strftime("%H:%M"), f"{round(v)} (US AQI {us_aqi(v)})"
     head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
     col = ["#3BA7E0", "#45A862", "#F0C030", "#EE8A2B", "#E5574B"][l]
     url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
@@ -166,7 +178,7 @@ def send_tg(text, token, kind=None, v=None, at=None):
             return r.status
     if kind and v is not None and at is not None:
         ben, bth, aen, ath = strings()
-        l, hm, n = lvl(v), at.strftime("%H:%M"), round(v)
+        l, hm, n = lvl(v), at.strftime("%H:%M"), f"{round(v)} (US AQI {us_aqi(v)})"
         head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
         url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
         cap = (f"<b>{'🔵🟢🟡🟠🔴'[l]} {head[0]}</b>\nPM2.5 {n} at {hm} · {ben[l]}\n{aen[l]}\n\n"
