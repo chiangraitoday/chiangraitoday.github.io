@@ -10,6 +10,7 @@ SITE = os.path.abspath('../_site')
 CARDS = [("now", "hero", None), ("air", "airSec", "hStrip"), ("neighbourhood", "nbSec", "hNb"), ("fires", "fireSec", "hFire"),
          ("quakes", "eqSec", "hEq"), ("rivers", "wlSec", "hWl"), ("kok-water", "rvSec", "hRiver"), ("week", "weekSec", "hWeek"),
          ("hills", "hillSec", "hHill"), ("trend", "airSec", "hStrip"), ("season", "raceSec", "hRace"), ("score", "scoreSec", "hScore")]
+OGUS = {"now", "air", "neighbourhood", "trend", "season", "score"}   # air cards also drawn in US AQI: /s/<card>/us/ (step 61, 20 Dec 2026)
 NOW = {"en": "Chiang Rai air right now", "th": "ฝุ่นเชียงรายตอนนี้"}
 DESC = {"en": "Live air quality, fires, rivers and weather for Chiang Rai. Free, updated every hour.",
         "th": "ค่าฝุ่น ไฟป่า ระดับน้ำ และสภาพอากาศเชียงราย ใช้ฟรี อัปเดตทุกชั่วโมง"}
@@ -34,7 +35,7 @@ def chrome():
 
 
 def shoot(exe, sec, lang, out):
-    url = 'file://' + os.path.join(SITE, 'index.html') + f'?og={sec}#{lang}'
+    url = 'file://' + os.path.join(SITE, 'index.html') + (f'?og={sec}&sc=us#en' if lang == 'us' else f'?og={sec}#{lang}')
     cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
            '--force-device-scale-factor=1.5', '--window-size=800,420', '--virtual-time-budget=8000',
            '--screenshot=' + out, url]
@@ -53,19 +54,20 @@ def main():
     made = shot = 0
     for slug, sec, _ in CARDS:
         if slug not in T: continue
-        for lang in ('en', 'th'):
-            d = os.path.join(SITE, 's', slug, *(['th'] if lang == 'th' else []))
+        for lang in ('en', 'th') + (('us',) if slug in OGUS else ()):
+            d = os.path.join(SITE, 's', slug, *([lang] if lang != 'en' else []))
             os.makedirs(d, exist_ok=True)
             png = os.path.join(SITE, 's', slug, f'og-{lang}.png')
             ok = bool(exe) and shoot(exe, sec, lang, png)
             shot += ok
             img = f"{base}s/{slug}/og-{lang}.png?v={v}" if ok else f"{base}share.png?v=dark1"
-            ttl = html.escape(f"{T[slug][lang]} · Chiang Rai Today")
+            tl = 'en' if lang == 'us' else lang
+            ttl = html.escape(f"{T[slug][tl]} · Chiang Rai Today")
             to = f"/?from={slug}#{sec}"
-            page = f'''<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+            page = f'''<!doctype html><html lang="{tl}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{ttl}</title><meta name="robots" content="noindex"><link rel="canonical" href="{base}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Chiang Rai Today"><meta property="og:title" content="{ttl}">
-<meta property="og:description" content="{html.escape(DESC[lang])}"><meta property="og:url" content="{base}s/{slug}/{'th/' if lang == 'th' else ''}">
+<meta property="og:description" content="{html.escape(DESC[tl])}"><meta property="og:url" content="{base}s/{slug}/{'' if lang == 'en' else lang + '/'}">
 <meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta http-equiv="refresh" content="0;url={to}">
 <script>location.replace("{to}")</script></head><body><p><a href="{to}">Chiang Rai Today</a></p></body></html>

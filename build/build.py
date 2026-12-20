@@ -92,7 +92,9 @@ def tally(rows):
     if not rows: return None
     return {"n": len(rows), "hit": sum(lvl(f) == lvl(o) for f, m, o in rows), "mae": round(mean([abs(f - o) for f, m, o in rows]), 1),
             "mhit": sum(lvl(m) == lvl(o) for f, m, o in rows if m is not None), "mmae": round(mean([abs(m - o) for f, m, o in rows if m is not None] or [0]), 1)}
+# liveDays: the live rows themselves, so the page can count them on either scale (Thai or US AQI, step 61, 20 Dec 2026).
 score = {"live": tally(live), "back": tally(bt), "days": [[d, round(f, 1), round(m, 1), round(o, 1)] for d, (f, m, o) in zip(btd, bt)], "since": log[0]['d'] if log else None,
+         "liveDays": [[round(f, 1), None if m is None else round(m, 1), round(o, 1)] for f, m, o in live],
          "season": json.load(open('season_test.json')) if os.path.exists('season_test.json') else None}
 
 # River levels (wl.json, from ThaiWater). The change per hour comes from the reading the last published page carried.
