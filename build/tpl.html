@@ -7,18 +7,22 @@
 :root{
   --bg:#E8EEEC;--surface:#FFFFFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--card-sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--soft:#E1E8E7;
   --accent:#234E7D;--accent-bg:#DDE8F2;--warn:#8A5A00;--warn-bg:#F7EBCF;
-  --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--b5x:#8F5BB5;--b6x:#8A2C3E;--q0:var(--b0);--q1:var(--b1);--q2:var(--b2);--q3:var(--b3);--q4:var(--b4);--q5:var(--b4);--on-band:#10202E;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--uvx:#8A5BD1;--ic-rain:#2E7FC2;--ic-sun:#C98A12;
+  --b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B;--q0:var(--b0);--q1:var(--b1);--q2:var(--b2);--q3:var(--b3);--q4:var(--b4);--q5:var(--b4);--on-band:#10202E;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--uvx:#8A5BD1;--ic-rain:#2E7FC2;--ic-sun:#C98A12;
   --f-d:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;--f-b:"IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;--f-m:"Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--card-sh:none;
   --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
-  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--b5x:#A27BD0;--b6x:#B85468;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}}
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}}
 :root[data-theme="dark"]{color-scheme:dark;--card-sh:none;
   --bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--soft:#1F2D3A;
   --accent:#8DB8E8;--accent-bg:#1B2E42;--warn:#E3B85C;--warn-bg:#33290F;
-  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--b5x:#A27BD0;--b6x:#B85468;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}
-:root.us{--q0:var(--b1);--q1:var(--b2);--q2:var(--b3);--q3:var(--b4);--q4:var(--b5x);--q5:var(--b6x)}
+  --b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A;--on-band:#0C1822;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--uvx:#A98BEA;--ic-rain:#6CB4EA;--ic-sun:#E8B64A;}
+/* US AQI colors (20 Dec 2026): the EPA's six hues in the EPA's order, shades spaced for telling apart (checked in CAM02-UCS, also for red-green color blindness): green leans teal, red is brighter, maroon darker */
+:root.us{--q0:#2EA86E;--q1:#F5CE2E;--q2:#F7851B;--q3:#DC2F2F;--q4:#8E44AD;--q5:#6E1530}
+@media (prefers-color-scheme:dark){:root.us:not([data-theme="light"]){--q0:#3CC488;--q1:#F7D44A;--q2:#FF8C26;--q3:#F0473F;--q4:#B07CE0;--q5:#A8325A}}
+:root.us[data-theme="dark"]{--q0:#3CC488;--q1:#F7D44A;--q2:#FF8C26;--q3:#F0473F;--q4:#B07CE0;--q5:#A8325A}
+:root.us .rc .o{fill:var(--q2)}:root.us .rc .r{fill:var(--q3)}
 .disc.dk,.nowwarn.dk b{color:#fff}#nbMap text.dk{fill:#fff}
 .sseg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;vertical-align:middle;margin-top:8px}.sseg button{font:600 12px var(--f-b);color:var(--ink2);background:none;border:0;padding:3px 10px;min-height:28px;cursor:pointer;white-space:nowrap}.sseg button[aria-pressed="true"]{background:var(--accent);color:var(--bg)}.sseg-w{flex-basis:100%;text-align:center}.disc .u2{font-size:11px;font-weight:500;opacity:.85;margin-top:2px}
 *{box-sizing:border-box;min-width:0}
@@ -397,7 +401,7 @@ document.documentElement.classList.toggle("us",scale==="us");
 const lvl=v=>scale==="us"?(v<=9?0:v<=35.4?1:v<=55.4?2:v<=125.4?3:v<=225.4?4:5):(v<=15?0:v<=25?1:v<=37.5?2:v<=75?3:4);
 const MOD=()=>scale==="us"?1:2;                        // the "moderate" level: the first one worth a word on the page
 const STD=()=>scale==="us"?35:37.5,HIL=()=>scale==="us"?55.4:75;   // 24-hour standard, and the next line up (season and year cards)
-const DK=l=>scale==="us"&&l>=4;                        // purple and maroon need white text
+const DK=l=>scale==="us"&&l>=3;                        // red, purple and maroon need white text
 // US AQI from PM2.5 (µg/m³), EPA breakpoints as revised in 2024. Concentration truncated to 0.1 first, as the EPA does.
 const AQB=[[0,9,0,50],[9.1,35.4,51,100],[35.5,55.4,101,150],[55.5,125.4,151,200],[125.5,225.4,201,300],[225.5,325.4,301,500]];
 const aqi=v=>{const c=Math.floor(v*10)/10;if(c>325.4)return 500;const b=AQB.find(r=>c<=r[1])||AQB[0];return Math.round((b[3]-b[2])/(b[1]-b[0])*(c-b[0])+b[2])};
@@ -858,7 +862,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
        c+=`<rect class="o" x="${f(x)}" y="${f(yv(v[1]-v[2]))}" width="${f(w)}" height="${f(pb-yv(v[1]-v[2]))}"/><rect class="r" x="${f(x)}" y="${f(yv(v[1]))}" width="${f(w)}" height="${f(yv(v[1]-v[2])-yv(v[1]))}"/><text class="${on?"on":"ty"}" text-anchor="middle" x="${cx}" y="${f(yv(v[1])-7)}" style="font-size:${on?fs*1.15:fs}px">${v[1]}</text><text class="${on?"on":""}" text-anchor="middle" x="${cx}" y="${H-4}" style="font-size:${fs}px">${v[0]}</text>`;
        if(v[3]!=null)c+=`<line class="mk" x1="${f(x-bw*.07)}" x2="${f(x+w+bw*.07)}" y1="${f(yv(v[3]))}" y2="${f(yv(v[3]))}"/>`});
       $("rcCols").innerHTML=`<svg class="rc" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.rcColA}">${c}</svg>`;
-      $("rcLeg").innerHTML=`<span><i style="background:var(--b3)"></i>${T.rcKey[0]}</span><span><i style="background:var(--b4)"></i>${T.rcKey[1]}</span>`+(done||!k?"":`<span><i class="d"></i>${T.rcColK(fd(k-1))}</span>`)}
+      $("rcLeg").innerHTML=`<span><i style="background:var(${scale==="us"?"--q2":"--b3"})"></i>${T.rcKey[0]}</span><span><i style="background:var(${scale==="us"?"--q3":"--b4"})"></i>${T.rcKey[1]}</span>`+(done||!k?"":`<span><i class="d"></i>${T.rcColK(fd(k-1))}</span>`)}
      const avg=a=>{const g=a.filter(v=>v!=null);return g.length?Math.round(g.reduce((p,v)=>p+v,0)/g.length):null},sum=a=>a.reduce((p,v)=>p+(v||0),0),cr=(Y.rn||[]).slice(off,off+k),rainOk=cr.length===k&&cr.filter(v=>v!=null).length>=k*.9&&LS.rn&&LS.rn.slice(0,k).every(v=>v!=null);
      const trs=[[T.rcR[0],avg(cp),avg(LS.pm.slice(0,k))]].concat(LS.fi?[[T.rcR[1],nf(sum(Y.fi.slice(off,off+k))),nf(sum(LS.fi.slice(0,k)))]]:[],rainOk?[[T.rcR[2],nf(Math.round(sum(cr))),nf(Math.round(sum(LS.rn.slice(0,k))))]]:[]),hd=[done?T.rcCd:T.rcC,yl(S.y),yl(S.y-1)],miss=cp.filter(v=>v==null).length;
      $("rcT").innerHTML=`<thead><tr>${hd.map(x=>`<th scope="col">${x}</th>`).join("")}</tr></thead><tbody>${trs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]==null?"–":r[1]}</td><td>${r[2]==null?"–":r[2]}</td></tr>`).join("")}</tbody>`;
