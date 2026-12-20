@@ -83,6 +83,15 @@ def main():
         ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
         if not ok and os.path.exists(out): os.remove(out)
         print('og: daily card', 'made' if ok else 'not made')
+        # The weekly card (launch task t07, design approved 20 Dec 2026): /week.png, same page numbers, posted on Sundays.
+        out = os.path.join(SITE, 'week.png')
+        url = 'file://' + os.path.join(SITE, 'index.html') + '?card=week#en'
+        cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
+               '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
+        r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+        ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
+        if not ok and os.path.exists(out): os.remove(out)
+        print('og: weekly card', 'made' if ok else 'not made')
 
 
 if __name__ == '__main__':

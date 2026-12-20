@@ -950,27 +950,70 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 {const o=new URLSearchParams(location.search).get("og");if(o&&(o==="hero"||SHSLUG[o])&&$(o)){const sc=$(o);sc.hidden=false;if(sc.tagName==="DETAILS")sc.open=true;const w=document.createElement("div");w.className="ogwrap";
   w.innerHTML=`<div class="ogbar"><b>Chiang Rai Today</b><span>${wd(today,{day:"numeric",month:"short"})} · ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(D.gen))}${lang==="th"?" น.":""}</span></div>`;
   w.appendChild(sc);document.body.replaceChildren(w);document.documentElement.classList.add("ogm");document.documentElement.dataset.theme="dark"}}
-// Daily smoke card (build only): ?card=daily draws one 1080x1350 bilingual picture from this page's own numbers, so it always matches the headline. Saved as /today.png by og_make.py.
-if(new URLSearchParams(location.search).get("card")==="daily"){const E=L.en,H=L.th,tm=addDays(today,1),hr=+nowKey.slice(11,13),f=hr<18?today:tm;
- const dp=d=>{const p=part(d,6,19);return p?p.pm:null},ev=(()=>{let m=null;for(let h=17;h<23;h++){const k=f+"T"+pad(h)+":00";if(k in AQ&&(m==null||AQ[k]>m))m=AQ[k]}return m})();
- const v=dp(f);if(v!=null){const l=lvl(v),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))},dE=x=>new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short"}).format(new Date(x+"T12:00:00Z")),dT=x=>new Intl.DateTimeFormat("th-TH",{timeZone:"UTC",weekday:"short",day:"numeric",month:"short",year:"numeric"}).format(new Date(x+"T12:00:00Z"));
-  const nx=[1,2,3].map(i=>addDays(f,i)).map(d=>[d,dp(d)]).filter(x=>x[1]!=null),el=ev!=null&&lvl(ev)>=2&&lvl(ev)>l?lvl(ev):-1;
-  const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,rec=y?`<div class="dc-rec"><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<div class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</div></div>`:"";
-  const css=`.dc{width:1080px;height:1350px;box-sizing:border-box;padding:52px 72px 48px;overflow:hidden;background:#0f141b;color:#f2f4f7;font-family:var(--f-b);display:flex;flex-direction:column}
-.dc .th{font-family:var(--f-d)} .dc-top{display:flex;justify-content:space-between;font-size:30px;color:#9fb0c3} .dc-top b{color:#f2f4f7;font-size:32px}
-.dc-lbl{margin-top:30px;font-size:32px;color:#9fb0c3} .dc-hero{margin-top:14px;border-radius:36px;padding:36px 52px;color:var(--on-band)}
-.dc-big{font-size:${l===3?62:l===4?76:88}px;font-weight:800;line-height:1.05} .dc-hero .th{font-size:48px;font-weight:700;margin-top:6px} .dc-pm{font-size:34px;margin-top:14px} .dc-adv{font-size:32px;margin-top:12px;line-height:1.3} .dc-hero .dc-pmth{font-family:var(--f-d);font-size:28px;margin-top:4px;opacity:.9} .dc-hero .dc-adv.th{font-size:32px;font-weight:400}
-.dc-ev{margin-top:20px;font-size:29px;background:#1e2733;border-left:10px solid var(--b${el<0?3:el});padding:20px 28px;border-radius:14px}
-.dc-nx{margin-top:26px;font-size:28px;color:#9fb0c3} .dc-row{display:flex;gap:22px;margin-top:14px} .dc-d{flex:1;border-radius:24px;padding:20px 20px;color:var(--on-band);min-width:0} .dc-d b{display:block;font-size:30px} .dc-d span{display:block;font-size:56px;font-weight:800;line-height:1.1} .dc-d small{font-size:20px;display:block;white-space:nowrap}
-.dc-rec{margin-top:24px;font-size:26px;line-height:1.4;color:#cfd8e3} .dc-rec .th{font-size:25px;color:#9fb0c3}
-.dc-ft{margin-top:auto;padding-top:20px;display:flex;justify-content:space-between;align-items:flex-end;font-size:26px;color:#9fb0c3} .dc-ft b{display:block;font-size:40px;color:#f2f4f7}`;
-  const w=document.createElement("div");w.className="dc";w.innerHTML=`<style>${css}</style><div class="dc-top"><b>Chiang Rai Today · <span class="th">เชียงรายวันนี้</span></b><span>${dE(f)} · <span class="th">${dT(f)}</span></span></div>
-<div class="dc-lbl">Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span></div>
-<div class="dc-hero" style="background:var(--b${l})"><div class="dc-big">${E.band[l]}</div><div class="th">${H.band[l]}</div><div class="dc-pm">PM2.5 about <b>${Math.round(v)}</b> µg/m³, daytime average</div><div class="dc-pmth">PM2.5 ราว <b>${Math.round(v)}</b> มคก./ลบ.ม. ค่าเฉลี่ยช่วงกลางวัน</div><div class="dc-adv">${adv(E,l)}</div><div class="dc-adv th">${adv(H,l)}</div></div>
-${el>=0?`<div class="dc-ev">Evening: up to about <b>${Math.round(ev)}</b> after 17:00 · <span class="th">ช่วงค่ำ: สูงสุดราว ${Math.round(ev)} หลัง 17:00 น.</span></div>`:""}
-${nx.length?`<div class="dc-nx">Next days · <span class="th">วันถัดไป</span></div><div class="dc-row">${nx.map(x=>`<div class="dc-d" style="background:var(--b${lvl(x[1])})"><b>${dE(x[0]).split(" ")[0]}</b><span>${Math.round(x[1])}</span><small>${E.band[lvl(x[1])]}</small></div>`).join("")}</div>`:""}
-${rec}<div class="dc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads<br><span class="th">อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</span></div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`;
-  document.body.replaceChildren(w);document.documentElement.dataset.theme="dark";document.documentElement.classList.add("ogm");document.body.style.margin="0"}else document.body.replaceChildren()}
+// Smoke cards (build only): ?card=daily (today.png, the daily Page post) and ?card=week (week.png, the Sunday post) draw one 1080x1350 bilingual picture each from this page's own numbers, so they always match the page. Saved by og_make.py. Design approved by Sree 20 Dec 2026 (tiles: sun = daytime 06-19 average, moon = evening peak 17-22).
+{const cardQ=new URLSearchParams(location.search).get("card");if(cardQ==="daily"||cardQ==="week"){const E=L.en,H=L.th,tm=addDays(today,1),hr=+nowKey.slice(11,13);
+ const U=x=>new Date(x+"T12:00:00Z"),fmt=(loc,o)=>x=>new Intl.DateTimeFormat(loc,Object.assign({timeZone:"UTC"},o)).format(U(x)),
+  dE=fmt("en-GB",{weekday:"short",day:"numeric",month:"short"}),dT=fmt("th-TH",{weekday:"short",day:"numeric",month:"short",year:"numeric"}),
+  wdE=fmt("en-GB",{weekday:"short"}),wdT=fmt("th-TH",{weekday:"short"}),wdEL=fmt("en-GB",{weekday:"long"}),wdTL=fmt("th-TH",{weekday:"long"}),
+  dp=d=>{const p=part(d,6,19);return p?p.pm:null},
+  evp=d=>{let m=null,n=0;for(let h=17;h<23;h++){const k=d+"T"+pad(h)+":00";if(k in AQ){n++;if(m==null||AQ[k]>m)m=AQ[k]}}return n>=5?m:null},
+  wx=d=>{const i=D.day.time.indexOf(d);return i<0?null:{hi:Math.round(D.day.tmax[i]),lo:Math.round(D.day.tmin[i]),p:Math.round(D.day.pp[i]||0),k:kind(D.day.code[i])}},
+  SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
+  DROP='<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',
+  chip=(v,k)=>v==null?`<div class="cc-chip none">${SV(IC[k])}<b>–</b></div>`:`<div class="cc-chip" style="background:var(--b${lvl(v)})">${SV(IC[k])}<b>${Math.round(v)}</b></div>`,
+  pp=w=>`<div class="cc-pp${w.p>=50?" wet":""}">${SV(DROP)}${w.p}%</div>`,
+  leg=`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div>${E.band[i]}<small class="th">${H.band[i]}</small></div></div>`).join("")}</div>`,
+  ft=`<div class="cc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads<br><span class="th">อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</span></div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`,
+  top=d=>`<div class="cc-top"><b>Chiang Rai Today · <span class="th">เชียงรายวันนี้</span></b><span>${dE(d)} · <span class="th">${dT(d)}</span></span></div>`;
+ const css=`.cc{width:1080px;height:1350px;box-sizing:border-box;padding:46px 56px 38px;overflow:hidden;background:#0f141b;color:#f2f4f7;font-family:var(--f-b);display:flex;flex-direction:column}
+.cc .th{font-family:var(--f-d)} .cc-top{display:flex;justify-content:space-between;font-size:29px;color:#9fb0c3} .cc-top b{color:#f2f4f7;font-weight:600}
+.cc-chip{width:100%;height:84px;box-sizing:border-box;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--on-band)} .cc-chip svg{width:32px;height:32px} .cc-chip b{font-size:44px;font-weight:800}
+.cc-chip.none{border:3px dashed #3a4a5a;color:#5a6978;background:none}
+.cc .gc .su{stroke:#F0C030} .cc .gc .cl,.cc .gc .dr{stroke:#6CB4EA} .cc .gc .fg{stroke:#8896A3}
+.cc-pp{display:flex;align-items:center;gap:4px;font-size:29px;color:#8896A3} .cc-pp svg{width:26px;height:26px} .cc-pp.wet{color:#6CB4EA;font-weight:600}
+.cc-lgs{display:flex;gap:12px;margin-top:12px} .cc-lg{flex:1 1 0;display:flex;gap:10px;align-items:flex-start;font-size:22px;line-height:1.15} .cc-lg i{width:28px;height:28px;border-radius:8px;flex:none} .cc-lg small{display:block;color:#9fb0c3;font-size:20px}
+.cc-ft{margin-top:auto;padding-top:12px;border-top:2px solid #1e2733;display:flex;justify-content:space-between;align-items:flex-end;font-size:22px;line-height:1.3;color:#9fb0c3} .cc-ft b{display:block;font-size:38px;color:#f2f4f7}
+.dc-lbl{margin-top:14px;font-size:30px;color:#9fb0c3} .dc-hero{margin-top:14px;border-radius:36px;padding:20px 34px 22px;color:var(--on-band)}
+.dc-hd{display:flex;justify-content:space-between;align-items:center;gap:20px} .dc-big{font-weight:800;line-height:1.02} .dc-bth{font-size:38px;font-weight:600;margin-top:2px}
+.dc-wx{display:flex;align-items:center;gap:14px;font-size:30px;flex:none} .dc-wx .gc{width:84px;height:84px} .dc-wx b{font-size:40px} .dc-wx svg:not(.gc){width:26px;height:26px;vertical-align:-4px}
+.dc-hero .gc .su,.dc-hero .gc .cl,.dc-hero .gc .dr,.dc-hero .gc .fg{stroke:var(--on-band)}
+.dc-tiles{display:flex;gap:16px;margin-top:12px} .dc-t{flex:1;background:#0f141b;color:#f2f4f7;border-radius:22px;padding:10px 18px;display:flex;align-items:center;gap:16px} .dc-t .cc-chip{width:150px;height:76px;flex:none} .dc-t>div:last-child{font-size:26px;line-height:1.2} .dc-t small{display:block;font-size:23px;color:#9fb0c3}
+.dc-adv{font-size:28px;line-height:1.28;margin-top:10px} .dc-adv small{display:block;font-size:25px;opacity:.85}
+.dc-nx{margin-top:14px;font-size:27px;color:#9fb0c3} .dc-row{display:flex;gap:16px;margin-top:10px}
+.dc-col{flex:1;background:#16212C;border-radius:26px;padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 64px auto auto;gap:4px 12px;align-items:center;justify-items:center}
+.dc-col .dn{grid-column:1/3;font-size:34px;font-weight:800} .dc-col .dn span{font-weight:400;font-size:26px;color:#9fb0c3} .dc-col .wg{grid-column:1/3} .dc-col .gc{width:62px;height:62px}
+.dc-col .t b{font-size:34px} .dc-col .t span{font-size:28px;color:#8896A3} .dc-col .cc-chip{height:70px} .dc-col .cc-chip b{font-size:40px}
+.dc-rec{margin-top:14px;display:flex;gap:16px;align-items:center;background:#16212C;border-radius:22px;padding:10px 20px;font-size:24px;line-height:1.35;color:#cfd8e3} .dc-rec>svg{width:44px;height:44px;flex:none} .dc-rec b{color:#f2f4f7} .dc-rec .th{display:block;color:#9fb0c3}
+.wc-h1{font-size:60px;font-weight:800;margin-top:18px;line-height:1.05} .wc-h1t{font-size:34px;color:#9fb0c3;margin-top:6px}
+.wc-sum{margin-top:16px;background:#1e2733;border-left:10px solid;border-radius:18px;padding:18px 28px;font-size:30px;line-height:1.35} .wc-sum .th{display:block;font-size:26px;color:#b7c4cf}
+.wc-grid{display:grid;gap:14px;margin-top:18px} .wc-lab{display:grid;grid-template-rows:52px 34px 92px 42px 86px 80px 80px;row-gap:10px;align-items:center;justify-items:center;color:#8896A3} .wc-lab svg{width:44px;height:44px}
+.wc-col{background:#16212C;border-radius:26px;padding:14px 10px;display:grid;grid-template-rows:52px 34px 92px 42px 86px 80px 80px;row-gap:10px;justify-items:center;align-items:center}
+.wc-col .dn{font-size:38px;font-weight:800} .wc-col .dt{font-size:28px;color:#9fb0c3} .wc-col .gc{width:84px;height:84px} .wc-col .t{text-align:center;line-height:1.05} .wc-col .t b{display:block;font-size:42px} .wc-col .t span{font-size:28px;color:#8896A3}
+.wc-note{margin-top:10px;font-size:22px;color:#9fb0c3;line-height:1.4} .wc-note svg{width:22px;height:22px;vertical-align:-4px}`;
+ let body="";
+ if(cardQ==="daily"){const f=hr<18?today:tm,v=dp(f);if(v!=null){const l=lvl(v),ev=evp(f),w0=wx(f),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))};
+  const nx=[1,2,3].map(i=>addDays(f,i)).filter(d=>dp(d)!=null&&wx(d));
+  const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,ok=y&&lvl(y[1])===lvl(y[3]);
+  const rec=y?`<div class="dc-rec">${ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",'<svg style="color:var(--b1)"'):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"')}<div><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<span class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`:"";
+  body=`${top(f)}<div class="dc-lbl">Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span></div>
+<div class="dc-hero" style="background:var(--b${l})"><div class="dc-hd"><div><div class="dc-big" style="font-size:${l===3?54:l===4?66:78}px">${E.band[l]}</div><div class="th dc-bth">${H.band[l]}</div></div>${w0?`<div class="dc-wx">${gC(w0.k)}<div><b>${w0.hi}°</b> ${w0.lo}°<br>${SV(DROP)} ${w0.p}%</div></div>`:""}</div>
+<div class="dc-tiles"><div class="dc-t">${chip(v,"sun")}<div>Daytime<small class="th">กลางวัน</small></div></div><div class="dc-t">${chip(ev,"moon")}<div>Evening peak<small class="th">ช่วงค่ำ 17:00–22:00</small></div></div></div>
+<div class="dc-adv">${adv(E,l)}<small class="th">${adv(H,l)}</small></div></div>
+${nx.length?`<div class="dc-nx">Next days · <span class="th">วันถัดไป</span></div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${wdE(d)} <span class="th">${wdT(d)}</span></div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chip(dp(d),"sun")}${chip(evp(d),"moon")}</div>`}).join("")}</div>`:""}
+${rec}${leg}${ft}`}}
+ else{const ds=D.day.time.filter(d=>d>today).slice(0,6);if(ds.length>=3){
+  const dm=(a,b,loc,mo)=>{const d1=fmt(loc,{day:"numeric"}),m=fmt(loc,{month:"short"});return m(a)===m(b)?`${d1(a)}–${d1(b)} ${m(b)}`:`${d1(a)} ${m(a)} – ${d1(b)} ${m(b)}`};
+  const rain=ds.filter(d=>{const w=wx(d);return w&&w.p>=50}),lvD=d=>Math.max(dp(d)!=null?lvl(dp(d)):-1,evp(d)!=null?lvl(evp(d)):-1),air=ds.filter(d=>lvD(d)>=0);
+  const m=air.length?Math.max(...air.map(lvD)):-1,d0=air.find(d=>lvD(d)===m);
+  const rE=rain.length?`Rain likely ${rain.map(wdEL).join(" and ")}.`:"No rain in the forecast.",rT=rain.length?`มีโอกาสฝนตก${rain.map(wdTL).join(" และ")}`:"ไม่มีฝนในพยากรณ์";
+  const aE=m>=4?`Unhealthy air (red) from ${wdEL(d0)}.`:m===3?`Evenings turn smoky (orange) from ${wdEL(d0)}.`:m===2?"Air moderate at times.":m>=0?`Good air for the next ${air.length} days.`:"",
+   aT=m>=4?`คุณภาพอากาศมีผลกระทบต่อสุขภาพ (สีแดง) ตั้งแต่${wdTL(d0)}`:m===3?`ช่วงค่ำมีฝุ่นควันมากขึ้น (สีส้ม) ตั้งแต่${wdTL(d0)}`:m===2?"คุณภาพอากาศปานกลางเป็นบางช่วง":m>=0?`คุณภาพอากาศดีใน ${air.length} วันข้างหน้า`:"";
+  const cols=ds.map(d=>{const w=wx(d);return `<div class="wc-col"><div class="dn">${wdE(d)}</div><div class="dt th">${wdT(d)}</div><div class="wg">${w?gC(w.k):""}</div>${w?pp(w):"<div></div>"}<div class="t">${w?`<b>${w.hi}°</b><span>${w.lo}°</span>`:""}</div>${chip(dp(d),"sun")}${chip(evp(d),"moon")}</div>`}).join("");
+  body=`${top(today)}<div class="wc-h1">The week ahead</div><div class="wc-h1t th">สัปดาห์หน้า · ${dm(ds[0],ds[ds.length-1],"th-TH")}</div>
+<div class="wc-sum" style="border-color:var(--b${m<1?1:m})">${rE} ${aE}<span class="th">${rT} ${aT}</span></div>
+<div class="wc-grid" style="grid-template-columns:96px repeat(${ds.length},1fr)"><div class="wc-lab"><div></div><div></div><div></div><div></div><div></div>${SV(IC.sun)}${SV(IC.moon)}</div>${cols}</div>
+${leg}<div class="wc-note">${SV(IC.sun)} daytime PM2.5 &nbsp; ${SV(IC.moon)} evening peak, 17:00–22:00 &nbsp;·&nbsp; – = no air forecast yet<br><span class="th">${SV(IC.sun)} กลางวัน &nbsp; ${SV(IC.moon)} ช่วงค่ำ &nbsp;·&nbsp; – = ยังไม่มีพยากรณ์ฝุ่น</span></div>${ft}`}}
+ if(body){const w=document.createElement("div");w.className="cc";w.innerHTML=`<style>${css}</style>${body}`;document.body.replaceChildren(w);document.documentElement.dataset.theme="dark";document.documentElement.classList.add("ogm");document.body.style.margin="0"}else document.body.replaceChildren()}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".ftip");if(!t)return;e.stopPropagation();e.preventDefault();if(SHUT[t.id])SHUT[t.id]();else t.hidden=true},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
 // Opened from the home screen, the page can sit for hours, and a phone may hand back a stored copy. So on opening, and on every return, ask the small health file
