@@ -82,7 +82,8 @@ if adj and not any(e['d'] == today for e in log):
     log.append({"d": today, "f": {day(k): round(Fd[day(k)], 1) for k in (1, 2, 3) if day(k) in Fd},
                 "m": {day(k): round(Md[day(k)], 1) for k in (1, 2, 3) if day(k) in Md}})
 log = log[-120:]; json.dump(log, open('log.json', 'w'))
-live = [(e['f'][x], e['m'].get(x), Od[x]) for e in log for x in [(datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).isoformat()] if x in e['f'] and x in Od and x < today]
+liveX = [(e['f'][x], e['m'].get(x), Od[x], x) for e in log for x in [(datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).isoformat()] if x in e['f'] and x in Od and x < today]
+live = [r[:3] for r in liveX]   # liveX keeps the date of each checked day (weekly card's forecast check, 20 Dec 2026)
 # Backtest on the station days we hold: yesterday's station level plus half the model's expected change.
 bt = []; btd = []   # btd: the date of each backtest row, for the scorecard's day strip
 for x in sorted(Od):
@@ -94,7 +95,7 @@ def tally(rows):
             "mhit": sum(lvl(m) == lvl(o) for f, m, o in rows if m is not None), "mmae": round(mean([abs(m - o) for f, m, o in rows if m is not None] or [0]), 1)}
 # liveDays: the live rows themselves, so the page can count them on either scale (Thai or US AQI, step 61, 20 Dec 2026).
 score = {"live": tally(live), "back": tally(bt), "days": [[d, round(f, 1), round(m, 1), round(o, 1)] for d, (f, m, o) in zip(btd, bt)], "since": log[0]['d'] if log else None,
-         "liveDays": [[round(f, 1), None if m is None else round(m, 1), round(o, 1)] for f, m, o in live],
+         "liveDays": [[round(f, 1), None if m is None else round(m, 1), round(o, 1), x] for f, m, o, x in liveX],
          "season": json.load(open('season_test.json')) if os.path.exists('season_test.json') else None}
 
 # River levels (wl.json, from ThaiWater). The change per hour comes from the reading the last published page carried.
