@@ -1,7 +1,10 @@
 """Event cards (20 Dec 2026, approved by Sree): when something worth posting happens, send Sree a private Telegram note with the
 English and Thai cards and draft captions. Nothing is posted anywhere: Sree says yes in the Chiang Rai Today chat and Claude posts as the Page.
 Events: an earthquake felt or possibly felt in the city (last 24 h, the page's own rule), and a new Kok River test round with a point over the limit.
-Cards are drawn by og_make.py (/quake_en.png, /quake_th.png, /kok_en.png, /kok_th.png). Each event is sent once (data/event_cards.json).
+Added 20 Dec 13:20 (Sree's yes): smoke (city station orange or red on Thailand's scale; at most once a day, again if it gets worse),
+fires (the fire map's record rows 2 to 4: 500+ fires within 150 km, or 150+ with 5+ upwind; at most every 3 days, again if worse),
+rivers (a gauge over 70% full or over its bank; per gauge, at most every 2 days, again if worse).
+Cards are drawn by og_make.py (/<kind>_en.png, /<kind>_th.png). Each event is sent once (data/event_cards.json).
 Called at the end of fb_post.py, so the workflow needs no change. Never stops the run."""
 import json, os, urllib.request
 from datetime import datetime, timedelta, timezone
@@ -78,6 +81,107 @@ def kok_event(D):
     return {'key': f"k-{r['n']}", 'what': f"Kok River round {r['n']}: {len(over)} of {n} points over the limit", 'cards': ['kok_en', 'kok_th'], 'en': en, 'th': th}
 
 
+THB = [15, 25, 37.5, 75]                       # Thailand's PM2.5 bands (tpl.html lvl)
+BAND_TH = ['ดีมาก', 'ดี', 'ปานกลาง', 'เริ่มมีผลกระทบต่อสุขภาพ', 'มีผลกระทบต่อสุขภาพ']
+BAND_US = ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous']
+REC = [[64, 0, 23], [20, 11, 41], [3, 3, 71], [3, 2, 46], [25, 24, 110]]   # tpl.html fire record, 15 Jan to 9 May 2026: days, over next day, avg
+
+
+def lvl_th(v): return sum(v > b for b in THB)
+
+
+def lvl_us(v):
+    c = int(v * 10) / 10
+    return sum(c > b for b in [9, 35.4, 55.4, 125.4, 225.4])
+
+
+def smoke_event(D, now):
+    st = D.get('st') or {}
+    s = next((x for x in st.get('list') or [] if x.get('id') == '57t'), None)
+    if not s or s.get('pm') is None or not st.get('time'): return None
+    age = (now - datetime.fromisoformat(st['time']).replace(tzinfo=BKK)).total_seconds() / 3600
+    if age > 3 or age < -1: return None
+    v, l = s['pm'], lvl_th(s['pm'])
+    if l < 3: return None
+    from alert import us_aqi
+    a, hm, d = us_aqi(v), st['time'][11:16], st['time'][:10]
+    en = (f"Smoke: Chiang Rai's air is {BAND_US[lvl_us(v)].lower()} right now. City station at {hm}: US AQI {a} (PM2.5 {round(v)} µg/m³). "
+          f"Wear an N95 mask outside, keep windows shut, move exercise indoors.")
+    th = (f"ฝุ่น PM2.5 เชียงราย: {BAND_TH[l]} สถานีตัวเมือง เวลา {hm} น. วัดได้ {round(v)} มคก./ลบ.ม. "
+          f"สวมหน้ากาก N95 เมื่อออกนอกบ้าน ปิดหน้าต่าง ออกกำลังกายในร่ม")
+    return {'group': f's-{d}', 'lv': l, 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} at {hm} ({'red' if l == 4 else 'orange'})",
+            'cards': ['smoke_en', 'smoke_th'], 'en': en, 'th': th}
+
+
+def fire_event(D, now):
+    import math
+    F, M = D.get('fire') or {}, D.get('map') or {}
+    if not M.get('cities'): return None
+    cx, cy = M['cities'][0][0], M['cities'][0][1]
+    pts = F.get('pts') or []
+    W = D.get('wx') or {}
+    wsp = wdr = None
+    nk = now.strftime('%Y-%m-%dT%H:00')
+    if nk in (W.get('time') or []):
+        i0 = W['time'].index(nk); u = v = s = n = 0
+        for i in range(i0, min(i0 + 24, len(W['time']))):
+            a, w = W['wd'][i], W['ws'][i]
+            if a is None or w is None: continue
+            u += w * math.sin(math.radians(a)); v += w * math.cos(math.radians(a)); s += w; n += 1
+        if n >= 6: wsp, wdr = s / n, (math.degrees(math.atan2(u, v)) + 360) % 360
+    calm = wdr is None or wsp < 3
+    km = 30 if calm else min(150, round(wsp * 12 / 10) * 10)
+    R, H = km * 1.5, math.pi / 6
+    vx, vy = (math.sin(math.radians(wdr)), -math.cos(math.radians(wdr))) if wdr is not None else (0, -1)
+
+    def up(p):
+        dx, dy = p[0] - cx, p[1] - cy; d = math.hypot(dx, dy)
+        if d > R: return False
+        if calm or d < 6: return True
+        return (dx * vx + dy * vy) / d >= math.cos(H)
+    near = len({(p[0], p[1]) for p in pts if math.hypot(p[0] - cx, p[1] - cy) <= 225})
+    nup = len({(p[0], p[1]) for p in pts if up(p)})
+    row = 0 if near < 150 else (1 if near < 500 else 3) + (1 if nup >= 5 else 0)
+    if row < 2: return None
+    n, o, _ = REC[row]
+    en = (f"Fires: {near} fires within 150 km of Chiang Rai in the last 24 hours, {nup} upwind of the city. "
+          f"Last season, {o} of {n} days like this were over the limit the next day. Please don't burn leaves or rubbish; keep N95 masks ready.")
+    th = (f"จุดความร้อน {near} จุดในระยะ 150 กม. จากเชียงราย ใน 24 ชั่วโมงล่าสุด อยู่ต้นลมของตัวเมือง {nup} จุด "
+          f"ฤดูที่แล้ว วันแบบนี้ฝุ่นวันถัดไปเกินมาตรฐาน {o} จาก {n} วัน งดเผาใบไม้และขยะ เตรียมหน้ากาก N95 ไว้")
+    return {'group': 'f', 'lv': row, 'cool': 72, 'what': f"Fires: {near} within 150 km, {nup} upwind (record row {row})",
+            'cards': ['fire_en', 'fire_th'], 'en': en, 'th': th}
+
+
+def river_event(D):
+    import re
+    G = (D.get('wl') or {}).get('st') or []
+    lv = lambda x: 2 if x['pct'] > 100 else 1 if x['pct'] > 70 else 0
+    hot = sorted([x for x in G if x.get('pct') is not None and lv(x)], key=lambda x: -x['pct'])
+    if not hot: return None
+    w = hot[0]; ov = lv(w) == 2
+    pl = lambda n: re.split(r',| สะพาน| ใกล้', n[1])[0]
+    ch = w.get('ch') or 0
+    tE = f", rising {round(ch * 100)} cm an hour" if ch > 0.02 else ''
+    tT = f" เพิ่มขึ้น {round(ch * 100)} ซม./ชม." if ch > 0.02 else ''
+    b = abs(w['below'])
+    en = (f"{w['en'][0]} is {'over its bank' if ov else 'high'} at {pl(w['en'])}: {round(w['pct'])}% full, {b:.1f} m {'over' if w['below'] < 0 else 'below'} the bank{tE} "
+          f"(read at {w['at'][11:16]}). Move cars and valuables to higher ground and stay away from riverbanks. Official warnings: DDPM.")
+    th = (f"{w['th'][0]}ที่{pl(w['th'])}: {'น้ำล้นตลิ่ง' if ov else 'น้ำมาก'} เต็ม {round(w['pct'])}% {b:.1f} ม. {'สูงกว่า' if w['below'] < 0 else 'ต่ำกว่า'}ตลิ่ง{tT} "
+          f"วัดเมื่อ {w['at'][11:16]} น. ย้ายรถและของมีค่าขึ้นที่สูง อยู่ห่างจากริมตลิ่ง ติดตามประกาศทางการ: ปภ.")
+    return {'group': f"r-{w['id']}", 'lv': lv(w), 'cool': 48, 'what': f"River: {w['en'][0]} at {pl(w['en'])} {round(w['pct'])}% full",
+            'cards': ['river_en', 'river_th'], 'en': en, 'th': th}
+
+
+def due(ev, sent, now):
+    """Kinds with a cooldown: skip if a note for the same group at the same or a higher level went out within ev['cool'] hours."""
+    for k, t in sent.items():
+        g, _, rest = k.partition('|')
+        if g != ev['group']: continue
+        l = int(rest.split('|')[0])
+        if l >= ev['lv'] and (now - datetime.fromisoformat(t)).total_seconds() / 3600 < ev['cool']: return False
+    return True
+
+
 def send(text):
     from alert import tg_token
     tok, me = tg_token(os.environ.get('TELEGRAM_TOKEN', '')), os.environ.get('TG_ME', '').strip()
@@ -97,8 +201,12 @@ def run(page=None, now=None):
         except Exception: st = {'sent': {}}
         sent = st.setdefault('sent', {})
         gen = (D.get('gen') or '')[:16].replace(':', '').replace('-', '')
-        for ev in [quake_event(D, now), kok_event(D)]:
-            if not ev or ev['key'] in sent: continue
+        for ev in [quake_event(D, now), kok_event(D), smoke_event(D, now), fire_event(D, now), river_event(D)]:
+            if not ev: continue
+            if 'group' in ev:
+                if not due(ev, sent, now): continue
+                ev['key'] = f"{ev['group']}|{ev['lv']}|{now.isoformat(timespec='minutes')}"
+            elif ev['key'] in sent: continue
             links = '\n'.join(f"{c.split('_')[1].upper()}: {BASE}{c}.png?v={gen}" for c in ev['cards'])
             text = (f"📣 Event card ready · {ev['what']}\n\n{links}\n\nDraft caption (EN):\n{ev['en']}\n\nDraft caption (TH):\n{ev['th']}\n\n"
                     f"To post: tell Claude in the Chiang Rai Today chat which groups. Nothing is posted until you say yes.")
