@@ -58,3 +58,7 @@ if __name__ == '__main__':
         import silam_log; silam_log.run()
     except Exception as e:
         print('silam: skipped,', type(e).__name__)
+    try:   # GISTDA's official 1-to-3-hour forecast next to ours (step 66, 20 Dec 2026)
+        import gistda_log; gistda_log.run()
+    except Exception as e:
+        print('gistda: skipped,', type(e).__name__)
