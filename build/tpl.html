@@ -993,7 +993,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   w.innerHTML=`<div class="ogbar"><b>Chiang Rai Today</b><span>${wd(today,{day:"numeric",month:"short"})} · ${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(D.gen))}${lang==="th"?" น.":""}</span></div>`;
   w.appendChild(sc);document.body.replaceChildren(w);document.documentElement.classList.add("ogm");document.documentElement.dataset.theme="dark"}}
 // Smoke cards (build only): ?card=daily (today.png, the daily Page post) and ?card=week (week.png, the Sunday post) draw one 1080x1350 bilingual picture each from this page's own numbers, so they always match the page. Saved by og_make.py. Design approved by Sree 20 Dec 2026 (tiles: sun = daytime 06-19 average, moon = evening peak 17-22).
-{const cardQ=new URLSearchParams(location.search).get("card");if(cardQ==="daily"||cardQ==="week"){const E=L.en,H=L.th,tm=addDays(today,1),hr=+nowKey.slice(11,13);
+{const cardQ=new URLSearchParams(location.search).get("card");if(cardQ==="daily"||cardQ==="week"||cardQ==="quake"||cardQ==="kok"){const E=L.en,H=L.th,tm=addDays(today,1),hr=+nowKey.slice(11,13);
  const U=x=>new Date(x+"T12:00:00Z"),fmt=(loc,o)=>x=>new Intl.DateTimeFormat(loc,Object.assign({timeZone:"UTC"},o)).format(U(x)),
   dE=fmt("en-GB",{weekday:"short",day:"numeric",month:"short"}),dT=fmt("th-TH",{weekday:"short",day:"numeric",month:"short",year:"numeric"}),
   wdE=fmt("en-GB",{weekday:"short"}),wdT=fmt("th-TH",{weekday:"short"}),wdEL=fmt("en-GB",{weekday:"long"}),wdTL=fmt("th-TH",{weekday:"long"}),
@@ -1034,7 +1034,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 .wc-grid{display:grid;gap:14px;margin-top:18px} .wc-lab{display:grid;grid-template-rows:52px 34px 92px 42px 86px 80px 80px;row-gap:10px;align-items:center;justify-items:center;color:#8896A3} .wc-lab svg{width:44px;height:44px}
 .wc-col{background:#16212C;border-radius:26px;padding:14px 10px;display:grid;grid-template-rows:52px 34px 92px 42px 86px 80px 80px;row-gap:10px;justify-items:center;align-items:center}
 .wc-col .dn{font-size:38px;font-weight:800} .wc-col .dt{font-size:28px;color:#9fb0c3} .wc-col .gc{width:84px;height:84px} .wc-col .t{text-align:center;line-height:1.05} .wc-col .t b{display:block;font-size:42px} .wc-col .t span{font-size:28px;color:#8896A3}
-.wc-note{margin-top:10px;font-size:22px;color:#9fb0c3;line-height:1.4} .wc-note svg{width:22px;height:22px;vertical-align:-4px}`;
+.wc-note{margin-top:10px;font-size:22px;color:#9fb0c3;line-height:1.4}.ev-ban{margin-top:22px;border-radius:32px;padding:26px 36px}.ev-k{font-size:24px;font-weight:800;letter-spacing:.12em;opacity:.85}.ev-k.th{letter-spacing:0;font-size:28px}.ev-h{font-size:52px;font-weight:800;line-height:1.08;margin-top:6px}.ev-mid{display:flex;gap:24px;align-items:center;margin-top:22px}.ev-map{width:540px;height:540px;flex:none;background:#16212C;border-radius:28px}.ev-map .rg{fill:none;stroke:#3a4a5a;stroke-width:2;stroke-dasharray:6 8}.ev-map .rl{fill:#8896A3;font:22px var(--f-b);text-anchor:middle}.ev-map .cl{fill:#f2f4f7;font:600 26px var(--f-b)}.ev-map .nn{fill:#9fb0c3;font:800 24px var(--f-b);text-anchor:middle}.ev-tl{flex:1;display:grid;grid-template-columns:1fr;gap:14px}.ev-tl.four{grid-template-columns:1fr 1fr;margin-top:18px}.ev-t{background:#16212C;border-radius:22px;padding:16px 22px}.ev-t small{display:block;font-size:22px;color:#9fb0c3}.ev-t b{font-size:40px;font-weight:800;line-height:1.15}.ev-tl.four .ev-t b{font-size:34px}.ev-tl.k4{grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}.ev-tl.k4 .ev-t{padding:14px 16px}.ev-tl.k4 .ev-t small{font-size:20px}.ev-tl.k4 .ev-t b{font-size:28px}.ev-note{margin-top:14px;font-size:26px;color:#cfd8e3}.ev-tips{margin-top:20px;display:flex;flex-direction:column;gap:10px}.ev-tip{display:flex;align-items:center;gap:16px;font-size:29px}.ev-tip i{font-style:normal;width:44px;height:44px;border-radius:50%;background:#1e2733;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#9fb0c3;flex:none}.ev-src{margin-top:14px;font-size:20px;color:#8896A3}.ev-big{margin-top:12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:12px}.ev-big b{font-size:86px;font-weight:800;line-height:1;color:#FF8C26}.ev-big span{font-size:36px;color:#9fb0c3}.ev-bs{flex-basis:100%;font-size:28px;color:#cfd8e3;margin-top:-4px}.ev-kok{width:968px;height:463px;display:block;margin-top:14px;background:#16212C;border-radius:28px}.ev-kok .kr{fill:none;stroke:#3BA7E0;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.55}.ev-kok .kt{fill:none;stroke:#3BA7E0;stroke-width:6;stroke-dasharray:3 10;opacity:.5}.ev-kok .ov{fill:#f2f4f7;font:800 28px var(--f-b);text-anchor:middle}.ev-kok .cl2{fill:#f2f4f7;font:600 22px var(--f-b)} .wc-note svg{width:22px;height:22px;vertical-align:-4px}`;
  let body="";
  // Card variants (20 Dec 2026): ?cv=en English only, numbers in US AQI and US colors (for expat groups);
  // ?cv=th Thai only, PM2.5 in µg/m³ and Thailand's colors (Thai groups and partners); no cv: both languages, both numbers (the Page's daily post).
@@ -1047,7 +1047,8 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
    :TH?`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div class="th">${H.band[i]}</div></div>`).join("")}</div><div class="cc-us th">ตัวเลขคือค่า PM2.5 (มคก./ลบ.ม.) สีตามเกณฑ์ของกรมควบคุมมลพิษ</div>`:leg,
   ftX=EN?`<div class="cc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads</div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`
    :TH?`<div class="cc-ft th"><div><b>chiangraitoday.org</b>อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</div><div style="text-align:right">วัดจริง: สถานี 57t (กรมควบคุมมลพิษ)<br>พยากรณ์: เชียงรายวันนี้</div></div>`:ft,
-  bigFs=t=>t.length>24?48:t.length>14?58:78;
+  bigFs=t=>t.length>24?48:t.length>14?58:78,
+  ftE=`<div class="cc-ft${TH?" th":""}"><div><b>chiangraitoday.org</b>${TH?"ฟรี ไม่มีโฆษณา · อัปเดตทุกชั่วโมง":"Free, no ads · updated every hour"}</div><div style="text-align:right">${TH?"เชียงรายวันนี้ · หน้าชุมชน":"Chiang Rai Today · a community page"}</div></div>`;
  if(cardQ==="daily"){const f=hr<18?today:tm,v=dp(f);if(v!=null){const l=LV(v),ev=evp(f),w0=wx(f),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))},advU=i=>{const s=UV[i],j=s.indexOf(". ");return j<0?s:s.slice(j+2)};
   const nx=[1,2,3].map(i=>addDays(f,i)).filter(d=>dp(d)!=null&&wx(d));
   const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,ok=y&&LV(y[1])===LV(y[3]);
@@ -1068,6 +1069,43 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 <div class="dc-adv">${advT}</div></div>
 ${nx.length?`<div class="dc-nx">${nxH}</div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${dnX(d)}</div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chipX(dp(d),"sun")}${chipX(evp(d),"moon")}</div>`}).join("")}</div>`:""}
 ${rec}${legX}${ftX}`}}
+ else if(cardQ==="quake"){
+  // Event card (20 Dec 2026): a quake felt or possibly felt in the city in the last 24 h. Measured facts only. ?demo=1 draws a made-up quake for review.
+  const felt=(m,k)=>k<=Math.pow(10,.4*m-.05)?2:m>=2.5&&k<=Math.min(350,Math.pow(10,.4*m+.3))?1:0,nowMs=Date.now();
+  let e=null;(D.eq&&D.eq.ev||[]).forEach(x=>{const a=(nowMs-Date.parse(x[0]+":00+07:00"))/36e5;if(a>24||a<-1)return;const f=felt(x[1],x[5]);if(f&&(!e||f>e.f||(f===e.f&&x[1]>e.x[1])))e={x,f}});
+  if(new URLSearchParams(location.search).get("demo"))e={x:[today+"T14:05",5.2,0,0,10,120,0,"Myanmar","ประเทศเมียนมา"],f:2};
+  if(e){const [t,m,,,dp,k,dir,cn]=e.x,f=e.f,red=f===2,bg=red?"#E5574B":"#EE8A2B",hm=t.slice(11,16),dirE=E.dirs[dir],dirT=H.dirs[dir],
+    aft=(D.eq.ev||[]).filter(x=>x[0]>t&&x[1]>=3&&x[5]<=150).length;
+   const R=230,cx=270,cy=270,sc=R/300,ang=dir*Math.PI/4,kk=Math.min(k,300),qx=cx+Math.sin(ang)*kk*sc,qy=cy-Math.cos(ang)*kk*sc,qr=8+m*7;
+   const map=`<svg viewBox="0 0 540 540" class="ev-map"><circle cx="${cx}" cy="${cy}" r="${R}" class="rg"/><circle cx="${cx}" cy="${cy}" r="${100*sc}" class="rg"/>
+<text x="${cx}" y="${cy+R+30}" class="rl">300 ${TH?"กม.":"km"}</text><text x="${cx}" y="${cy+100*sc+28}" class="rl">100 ${TH?"กม.":"km"}</text><text x="${cx}" y="34" class="nn">N</text>
+<circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${qr+26}" fill="${bg}" opacity=".18"/><circle cx="${qx.toFixed(1)}" cy="${qy.toFixed(1)}" r="${qr}" fill="${bg}"/>
+<circle cx="${cx}" cy="${cy}" r="11" fill="#f2f4f7"/><text x="${cx+18}" y="${cy+8}" class="cl">${TH?"เชียงราย":"Chiang Rai"}</text></svg>`;
+   const big=TH?(red?"น่าจะรู้สึกได้ในเชียงราย":"บางคนในเชียงรายอาจรู้สึกได้"):(red?"Likely felt in Chiang Rai":"Some in Chiang Rai may have felt it");
+   const tiles=TH?[["ขนาด",m.toFixed(1)],["ห่างจากเมือง",`${k} กม. ทิศ${dirT}`],["ที่ไหน",e.x[8]||"–"],["เวลา",hm+" น."]]:[["Magnitude",m.toFixed(1)],["From the city",`${k} km ${dirE}`],["Where",cn||"Thailand"],["Time",hm]];
+   const tips=TH?["ตรวจรอยร้าวของบ้านและอาคาร","อาฟเตอร์ช็อกเกิดได้อีกหลายวัน เป็นเรื่องปกติ","ข้อมูลทางการ: กรมอุตุนิยมวิทยา"]:["Check your home for new cracks","Aftershocks are normal for days","Official updates: Thai Meteorological Department"];
+   body=`${topX(t.slice(0,10))}<div class="ev-ban" style="background:${bg};color:${red?"#fff":"var(--on-band)"}"><div class="ev-k${TH?" th":""}">${TH?"แผ่นดินไหว":"EARTHQUAKE"}</div><div class="ev-h${TH?" th":""}">${big}</div></div>
+<div class="ev-mid">${map}<div class="ev-tl">${tiles.map(([a,b])=>`<div class="ev-t"><small class="${TH?"th":""}">${a}</small><b class="${TH&&/[ก-๙]/.test(b)?"th":""}">${b}</b></div>`).join("")}</div></div>
+${aft?`<div class="ev-note${TH?" th":""}">${TH?`อาฟเตอร์ช็อกขนาด 3 ขึ้นไป ${aft} ครั้ง ในรัศมี 150 กม.`:`${aft} aftershock${aft>1?"s":""} of magnitude 3+ within 150 km since`}</div>`:""}
+<div class="ev-tips">${tips.map((x,i)=>`<div class="ev-tip${TH?" th":""}"><i>${i+1}</i>${x}</div>`).join("")}</div>
+<div class="ev-src${TH?" th":""}">${TH?"ข้อมูล: กรมอุตุนิยมวิทยา / USGS · \"รู้สึกได้\" เป็นการประมาณจากขนาดและระยะทาง":"Source: Thai Meteorological Department / USGS · \"felt\" is our estimate from size and distance"}</div>${ftE}`}}
+ else if(cardQ==="kok"){
+  // Event card (20 Dec 2026): a new official Kok River test round with a point over the arsenic limit.
+  const RP=D.riverPts,KM=D.kokmap;if(RP&&KM&&RP.rounds&&RP.rounds.length){const r=RP.rounds[RP.rounds.length-1],lim=parseFloat(RP.limit),val=c=>{const v=r.v[c];return v==null?null:/^</.test(v)?0:parseFloat(v)};
+   const over=Object.keys(r.v).filter(c=>val(c)>lim).sort((a,b)=>val(b)-val(a)),n=Object.keys(r.v).length,top=over[0],P=c=>RP.pts.find(p=>p.c===c)||{};
+   if(over.length){const nm=c=>TH?P(c).th:P(c).en,cityOk=RP.pts.filter(p=>p.city&&r.v[p.c]!=null).every(p=>!(val(p.c)>lim));
+    const dot=c=>{const [x,y]=KM.pts[c]||[0,0],v=val(c),o=v>lim,ns=v==null;return ns?"":`<circle cx="${x}" cy="${y}" r="${o?15:9}" fill="${o?"#E5574B":"#3BA7E0"}" stroke="#0f141b" stroke-width="3"/>${o?`<text x="${x}" y="${y-26}" class="ov">${r.v[c]}</text>`:""}`};
+    const map=`<svg viewBox="15 45 690 330" class="ev-kok"><path d="${KM.kok}" class="kr"/><path d="${KM.tail}" class="kt"/>${Object.keys(KM.pts).map(dot).join("")}
+<g><circle cx="430" cy="360" r="7" fill="#f2f4f7"/><text x="442" y="367" class="cl2">${TH?"ตัวเมืองเชียงราย":"Chiang Rai city"}</text></g></svg>`;
+    const rng=(loc)=>{const d1=fmt(loc,{day:"numeric"}),mo=fmt(loc,{month:"short"});return mo(r.a)===mo(r.b)?`${d1(r.a)}–${d1(r.b)} ${mo(r.b)}`:`${d1(r.a)} ${mo(r.a)} – ${d1(r.b)} ${mo(r.b)}`};
+    const tiles=TH?[["รอบที่",String(r.n)],["เก็บตัวอย่าง",rng("th-TH")],["เกินมาตรฐาน",`${over.length} จาก ${n} จุด`],["จุดในตัวเมือง",cityOk?"ผ่านเกณฑ์":"เกินเกณฑ์"]]:[["Test round",String(r.n)],["Sampled",rng("en-GB")],["Over the limit",`${over.length} of ${n} points`],["City points",cityOk?"within":"over"]];
+    const tips=TH?["อย่าดื่มหรือใช้น้ำจากแม่น้ำปรุงอาหาร","งดกินหอยจากแม่น้ำ","น้ำประปาในเมืองผ่านเกณฑ์"]:["Don't drink or cook with river water","Skip river shellfish","Town tap water tests within the limit"];
+    body=`${topX(today)}<div class="ev-ban" style="background:#EE8A2B;color:var(--on-band)"><div class="ev-k${TH?" th":""}">${TH?"สารหนูในแม่น้ำกก":"KOK RIVER ARSENIC"}</div><div class="ev-h${TH?" th":""}">${TH?`ผลรอบใหม่: เกินมาตรฐาน ${over.length} จุด`:`New results: ${over.length} point${over.length>1?"s":""} over the limit`}</div></div>
+<div class="ev-big"><b>${r.v[top]}</b><span>${TH?"มก./ล.":"mg/L"}</span><div class="ev-bs${TH?" th":""}">${nm(top)} · ${TH?"ค่ามาตรฐาน":"limit"} ${RP.limit}</div></div>
+${map}
+<div class="ev-tl four k4">${tiles.map(([a,b])=>`<div class="ev-t"><small class="${TH?"th":""}">${a}</small><b class="${TH?"th":""}">${b}</b></div>`).join("")}</div>
+<div class="ev-tips">${tips.map((x,i)=>`<div class="ev-tip${TH?" th":""}"><i>${i+1}</i>${x}</div>`).join("")}</div>
+<div class="ev-src${TH?" th":""}">${TH?"ที่มา: "+(r.src_th||"กรมควบคุมมลพิษ"):"Source: "+r.src}</div>${ftE}`}}}
  else{const ds=D.day.time.filter(d=>d>today).slice(0,6);if(ds.length>=3){
   const dm=(a,b,loc,mo)=>{const d1=fmt(loc,{day:"numeric"}),m=fmt(loc,{month:"short"});return m(a)===m(b)?`${d1(a)}–${d1(b)} ${m(b)}`:`${d1(a)} ${m(a)} – ${d1(b)} ${m(b)}`};
   const rain=ds.filter(d=>{const w=wx(d);return w&&w.p>=50}),lvD=d=>Math.max(dp(d)!=null?LV(dp(d)):-1,evp(d)!=null?LV(evp(d)):-1),air=ds.filter(d=>lvD(d)>=0);
