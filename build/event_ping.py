@@ -10,6 +10,7 @@ import json, os, urllib.request
 from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, '..', 'data', 'event_cards.json')
+TEST_FLAG = os.path.join(HERE, '..', 'data', 'event_test.flag')   # one-time live test (20 Dec 2026): commit this file; the next build sends one TEST note and deletes it
 BKK = timezone(timedelta(hours=7))
 BASE = 'https://chiangraitoday.org/'
 FIRST_KOK = 26        # round 25 (Nov 2026) was already shared by hand; notes start with the next round
@@ -201,6 +202,15 @@ def run(page=None, now=None):
         except Exception: st = {'sent': {}}
         sent = st.setdefault('sent', {})
         gen = (D.get('gen') or '')[:16].replace(':', '').replace('-', '')
+        if os.path.exists(TEST_FLAG):
+            tid = 'test|' + (open(TEST_FLAG).read().strip() or 'x')[:40]
+            if tid not in sent:
+                text = ("🧪 TEST · Event card note\n\nThis is a test of the private event notes. Nothing was posted anywhere.\n"
+                        f"Cards drawn this build: {', '.join(c for c in ('quake', 'kok', 'smoke', 'fire', 'river') if os.path.exists(os.path.join(HERE, '..', '_site', c + '_en.png'))) or 'none (no event now)'}\n"
+                        f"Mockups: {BASE}?card=smoke&demo=1&cv=en\n\nIf you can read this, real notes will reach you too.")
+                if send(text): sent[tid] = now.isoformat(timespec='minutes'); print('event card: test note sent')
+            try: os.remove(TEST_FLAG)
+            except OSError: pass
         for ev in [quake_event(D, now), kok_event(D), smoke_event(D, now), fire_event(D, now), river_event(D)]:
             if not ev: continue
             if 'group' in ev:
