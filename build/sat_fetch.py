@@ -1,10 +1,10 @@
-"""The day's photo of the region from space (NASA Worldview snapshot, NOAA-20 satellite, true colour, no key). Writes sat.jpg and sat.json.
+"""The day's photo of the region from space (NASA Worldview snapshot, NOAA-20 satellite, or NOAA-21 when NOAA-20 has no picture that day, true colour, no key). Writes sat.jpg and sat.json.
 The satellite passes in the early afternoon and the photo is ready a few hours later, so before 14:00 this uses yesterday's.
 From 14:00 it asks NASA for a thumbnail of today each run and switches once the thumbnail is filled in. In between it reuses the photo the site already shows.
 If nothing works the switch is left off the page and the build carries on."""
 import json, os, struct, zlib, urllib.request, datetime
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
-U = "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME={d}&BBOX=18.5,97.5,21.5,102&CRS=EPSG:4326&LAYERS=VIIRS_NOAA20_CorrectedReflectance_TrueColor&FORMAT=image/{f}&WIDTH={w}&HEIGHT={h}"   # the same box as the fire map
+U = "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME={d}&BBOX=18.5,97.5,21.5,102&CRS=EPSG:4326&LAYERS={L}&FORMAT=image/{f}&WIDTH={w}&HEIGHT={h}"   # the same box as the fire map
 now = datetime.datetime.now(datetime.timezone.utc); bk = now + datetime.timedelta(hours=7)
 
 def get(u):
@@ -40,6 +40,7 @@ def cover(png):
         return full / (w * h)
     except Exception: return None
 
+SATS = ('VIIRS_NOAA20_CorrectedReflectance_TrueColor', 'VIIRS_NOAA21_CorrectedReflectance_TrueColor')
 ok_jpg = lambda b: b[:2] == b'\xff\xd8' and len(b) > 20000
 old = None
 try:
@@ -52,11 +53,13 @@ for d in days:
     if old and old.get('day') == d and site:
         j = get(site + 'sat.jpg')
         if ok_jpg(j): open('sat.jpg', 'wb').write(j); done = d; print('satellite photo kept from the site:', d); break
-    c = cover(get(U.format(d=d, f='png', w=47, h=33)))
-    if c is not None and c >= 0.97:
-        j = get(U.format(d=d, f='jpeg', w=1058, h=750))
-        if ok_jpg(j): open('sat.jpg', 'wb').write(j); done = d; print('satellite photo fetched for', d); break
-    else: print('satellite photo for', d, 'not ready' if c is not None else 'could not be checked')
+    for L in SATS:   # NOAA-20 first; NOAA-21 flies the same camera 50 minutes apart, used when NOAA-20 has no picture that day
+        c = cover(get(U.format(d=d, L=L, f='png', w=47, h=33)))
+        if c is not None and c >= 0.97:
+            j = get(U.format(d=d, L=L, f='jpeg', w=1058, h=750))
+            if ok_jpg(j): open('sat.jpg', 'wb').write(j); done = d; print('satellite photo fetched for', d, 'from', L.split('_')[1]); break
+        else: print('satellite photo for', d, 'from', L.split('_')[1], 'not ready' if c is not None else 'could not be checked')
+    if done: break
 if done: json.dump({"day": done, "at": done + "T06:30+00:00"}, open('sat.json', 'w'))   # the pass is at about 13:30 Thai time
 else:
     for f in ('sat.jpg', 'sat.json'):
