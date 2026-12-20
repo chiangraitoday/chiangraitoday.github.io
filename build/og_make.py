@@ -73,25 +73,22 @@ def main():
             open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
             made += 1
     print(f"og: {made} share pages, {shot} pictures" + ("" if exe else " (no Chrome found, general picture used)"))
-    # The daily smoke card for the Page and partners (launch task t20): /today.png, 1080x1350, drawn from this page's own numbers (?card=daily in tpl.html).
+    # The cards, 1080x1350, drawn from this page's own numbers (?card= in tpl.html):
+    # today.png and week.png carry both languages and both numbers (the Page's daily post, launch t20; weekly card t07, approved 20 Dec 2026);
+    # *_en.png are English only in US AQI (expat groups), *_th.png Thai only in PM2.5 and Thailand's colors (Thai groups, partners). Added 20 Dec 2026.
     if exe:
-        out = os.path.join(SITE, 'today.png')
-        url = 'file://' + os.path.join(SITE, 'index.html') + '?card=daily#en'
-        cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
-               '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
-        r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-        ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
-        if not ok and os.path.exists(out): os.remove(out)
-        print('og: daily card', 'made' if ok else 'not made')
-        # The weekly card (launch task t07, design approved 20 Dec 2026): /week.png, same page numbers, posted on Sundays.
-        out = os.path.join(SITE, 'week.png')
-        url = 'file://' + os.path.join(SITE, 'index.html') + '?card=week#en'
-        cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
-               '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
-        r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-        ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
-        if not ok and os.path.exists(out): os.remove(out)
-        print('og: weekly card', 'made' if ok else 'not made')
+        for name, q in [('today', 'daily'), ('week', 'week'), ('today_en', 'daily&cv=en'), ('today_th', 'daily&cv=th'), ('week_en', 'week&cv=en'), ('week_th', 'week&cv=th')]:
+            out = os.path.join(SITE, name + '.png')
+            url = 'file://' + os.path.join(SITE, 'index.html') + '?card=' + q + '#en'
+            cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
+                   '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
+            try:
+                r = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
+                ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
+            except subprocess.TimeoutExpired:
+                ok = False
+            if not ok and os.path.exists(out): os.remove(out)
+            print('og: card', name, 'made' if ok else 'not made')
 
 
 if __name__ == '__main__':

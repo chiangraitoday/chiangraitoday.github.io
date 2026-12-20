@@ -1003,13 +1003,16 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
   DROP='<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',
   chip=(v,k)=>v==null?`<div class="cc-chip none">${SV(IC[k])}<b>–</b></div>`:`<div class="cc-chip" style="background:var(--b${lvl(v)})">${SV(IC[k])}<b>${Math.round(v)}</b></div>`,
+  // Two boxes per tile (20 Dec 2026): PM2.5 in Thailand's colors on top, US AQI in the US colors below (the dark-mode US shades from the page).
+  UQC=["#3CC488","#F7D44A","#FF8C26","#F0473F","#B07CE0","#A8325A"],uql=v=>v<=9?0:v<=35.4?1:v<=55.4?2:v<=125.4?3:v<=225.4?4:5,
+  chipQ=(v,k)=>v==null?chip(v,k):`<div class="cc-dq"><div class="cc-chip q1" style="background:var(--b${lvl(v)})">${SV(IC[k])}<b>${Math.round(v)}</b></div><div class="cc-chip q2" style="background:${UQC[uql(v)]}${uql(v)>=3?";color:#fff":""}"><small>AQI</small><b>${aqi(v)}</b></div></div>`,
   pp=w=>`<div class="cc-pp${w.p>=50?" wet":""}">${SV(DROP)}${w.p}%</div>`,
-  leg=`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div>${E.band[i]}<small class="th">${H.band[i]}</small></div></div>`).join("")}</div><div class="cc-us">Numbers: PM2.5 µg/m³, Thai scale · <span class="th">ตัวเลขคือ PM2.5 ตามเกณฑ์ไทย</span> · US AQI: ${[15,25,37.5,75].map(v=>`${v} ≈ ${aqi(v)}`).join(" · ")}</div>`,
+  leg=`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div>${E.band[i]}<small class="th">${H.band[i]}</small></div></div>`).join("")}</div><div class="cc-us">Top box: PM2.5 µg/m³ in Thailand's colors · bottom box: US AQI (IQAir's scale) in US colors<br><span class="th">กล่องบน: PM2.5 สีตามเกณฑ์ไทย · กล่องล่าง: US AQI สีตามเกณฑ์สหรัฐฯ</span></div>`,
   ft=`<div class="cc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads<br><span class="th">อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</span></div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`,
   top=d=>`<div class="cc-top"><b>Chiang Rai Today · <span class="th">เชียงรายวันนี้</span></b><span>${dE(d)} · <span class="th">${dT(d)}</span></span></div>`;
  const css=`.cc{width:1080px;height:1350px;box-sizing:border-box;padding:46px 56px 38px;overflow:hidden;background:#0f141b;color:#f2f4f7;font-family:var(--f-b);display:flex;flex-direction:column}
 .cc .th{font-family:var(--f-d)} .cc-top{display:flex;justify-content:space-between;font-size:29px;color:#9fb0c3} .cc-top b{color:#f2f4f7;font-weight:600}
-.cc-chip{width:100%;height:84px;box-sizing:border-box;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--on-band)} .cc-chip svg{width:32px;height:32px} .cc-chip b{font-size:44px;font-weight:800}
+.cc-chip{width:100%;height:84px;box-sizing:border-box;border-radius:20px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--on-band)} .cc-chip svg{width:32px;height:32px} .cc-chip b{font-size:44px;font-weight:800}.cc-dq{width:100%;display:flex;flex-direction:column;gap:5px}.cc-dq .cc-chip{width:100%;flex:none;border-radius:16px;gap:6px}.cc-dq .cc-chip.q1{height:46px}.cc-dq .cc-chip.q1 b{font-size:34px}.cc-dq .cc-chip.q1 svg{width:24px;height:24px}.cc-dq .cc-chip.q2{height:30px;border-radius:12px}.cc-dq .cc-chip.q2 b{font-size:22px}.cc-dq .cc-chip.q2 small{font-size:15px;font-weight:700;opacity:.85}
 .cc-chip.none{border:3px dashed #3a4a5a;color:#5a6978;background:none}
 .cc .gc .su{stroke:#F0C030} .cc .gc .cl,.cc .gc .dr{stroke:#6CB4EA} .cc .gc .fg{stroke:#8896A3}
 .cc-pp{display:flex;align-items:center;gap:4px;font-size:29px;color:#8896A3} .cc-pp svg{width:26px;height:26px} .cc-pp.wet{color:#6CB4EA;font-weight:600}
@@ -1019,7 +1022,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 .dc-hd{display:flex;justify-content:space-between;align-items:center;gap:20px} .dc-big{font-weight:800;line-height:1.02} .dc-bth{font-size:38px;font-weight:600;margin-top:2px}
 .dc-wx{display:flex;align-items:center;gap:14px;font-size:30px;flex:none} .dc-wx .gc{width:84px;height:84px} .dc-wx b{font-size:40px} .dc-wx svg:not(.gc){width:26px;height:26px;vertical-align:-4px}
 .dc-hero .gc .su,.dc-hero .gc .cl,.dc-hero .gc .dr,.dc-hero .gc .fg{stroke:var(--on-band)}
-.dc-tiles{display:flex;gap:16px;margin-top:12px} .dc-t{flex:1;background:#0f141b;color:#f2f4f7;border-radius:22px;padding:10px 18px;display:flex;align-items:center;gap:16px} .dc-t .cc-chip{width:150px;height:76px;flex:none} .dc-t>div:last-child{font-size:26px;line-height:1.2} .dc-t small{display:block;font-size:23px;color:#9fb0c3}.dc-t small.dc-us{color:#f2f4f7;font-weight:600}.cc-us{font-size:20px;color:#9fb0c3;margin-top:10px;line-height:1.35}
+.dc-tiles{display:flex;gap:16px;margin-top:12px} .dc-t{flex:1;background:#0f141b;color:#f2f4f7;border-radius:22px;padding:10px 18px;display:flex;align-items:center;gap:16px} .dc-t .cc-chip{width:150px;height:76px;flex:none} .dc-t>div:last-child{font-size:26px;line-height:1.2} .dc-t small{display:block;font-size:23px;color:#9fb0c3}.dc-t small.dc-us{color:#f2f4f7;font-weight:600}.cc-us{font-size:20px;color:#9fb0c3;margin-top:6px;line-height:1.35}.cc-lgs.u6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 16px}.wc-col .cc-chip.n3{gap:4px}.wc-col .cc-chip.n3 b{font-size:34px}.wc-col .cc-chip.n3 svg{width:24px;height:24px}
 .dc-adv{font-size:28px;line-height:1.28;margin-top:10px} .dc-adv small{display:block;font-size:25px;opacity:.85}
 .dc-nx{margin-top:14px;font-size:27px;color:#9fb0c3} .dc-row{display:flex;gap:16px;margin-top:10px}
 .dc-col{flex:1;background:#16212C;border-radius:26px;padding:12px 14px 14px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 64px auto auto;gap:4px 12px;align-items:center;justify-items:center}
@@ -1033,28 +1036,57 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 .wc-col .dn{font-size:38px;font-weight:800} .wc-col .dt{font-size:28px;color:#9fb0c3} .wc-col .gc{width:84px;height:84px} .wc-col .t{text-align:center;line-height:1.05} .wc-col .t b{display:block;font-size:42px} .wc-col .t span{font-size:28px;color:#8896A3}
 .wc-note{margin-top:10px;font-size:22px;color:#9fb0c3;line-height:1.4} .wc-note svg{width:22px;height:22px;vertical-align:-4px}`;
  let body="";
- if(cardQ==="daily"){const f=hr<18?today:tm,v=dp(f);if(v!=null){const l=lvl(v),ev=evp(f),w0=wx(f),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))};
+ // Card variants (20 Dec 2026): ?cv=en English only, numbers in US AQI and US colors (for expat groups);
+ // ?cv=th Thai only, PM2.5 in µg/m³ and Thailand's colors (Thai groups and partners); no cv: both languages, both numbers (the Page's daily post).
+ const X=new URLSearchParams(location.search).get("cv"),EN=X==="en",TH=X==="th",BI=!EN&&!TH,
+  UB=SCX.en.band,UV=SCX.en.verdict,
+  LV=v=>EN?uql(v):lvl(v),COL=l=>EN?UQC[l]:`var(--b${l})`,FG=l=>EN&&l>=3?"#fff":"var(--on-band)",NUM=v=>EN?aqi(v):Math.round(v),
+  chipX=(v,k)=>BI?chipQ(v,k):v==null?chip(v,k):`<div class="cc-chip${NUM(v)>=100?" n3":""}" style="background:${COL(LV(v))};color:${FG(LV(v))}">${SV(IC[k])}<b>${NUM(v)}</b></div>`,
+  topX=d=>EN?`<div class="cc-top"><b>Chiang Rai Today</b><span>${dE(d)}</span></div>`:TH?`<div class="cc-top"><b class="th">เชียงรายวันนี้</b><span class="th">${dT(d)}</span></div>`:top(d),
+  legX=EN?`<div class="cc-lgs u6">${UB.map((b,i)=>`<div class="cc-lg"><i style="background:${UQC[i]}"></i><div>${b}</div></div>`).join("")}</div><div class="cc-us">Numbers: US AQI, the scale IQAir uses, worked out from the city station's PM2.5 and our forecast.</div>`
+   :TH?`<div class="cc-lgs">${[0,1,2,3,4].map(i=>`<div class="cc-lg"><i style="background:var(--b${i})"></i><div class="th">${H.band[i]}</div></div>`).join("")}</div><div class="cc-us th">ตัวเลขคือค่า PM2.5 (มคก./ลบ.ม.) สีตามเกณฑ์ของกรมควบคุมมลพิษ</div>`:leg,
+  ftX=EN?`<div class="cc-ft"><div><b>chiangraitoday.org</b>Live, every hour · free, no ads</div><div style="text-align:right">Measured: city station 57t (PCD)<br>Forecast: Chiang Rai Today</div></div>`
+   :TH?`<div class="cc-ft th"><div><b>chiangraitoday.org</b>อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</div><div style="text-align:right">วัดจริง: สถานี 57t (กรมควบคุมมลพิษ)<br>พยากรณ์: เชียงรายวันนี้</div></div>`:ft,
+  bigFs=t=>t.length>24?48:t.length>14?58:78;
+ if(cardQ==="daily"){const f=hr<18?today:tm,v=dp(f);if(v!=null){const l=LV(v),ev=evp(f),w0=wx(f),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))},advU=i=>{const s=UV[i],j=s.indexOf(". ");return j<0?s:s.slice(j+2)};
   const nx=[1,2,3].map(i=>addDays(f,i)).filter(d=>dp(d)!=null&&wx(d));
-  const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,ok=y&&lvl(y[1])===lvl(y[3]);
-  const rec=y?`<div class="dc-rec">${ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",'<svg style="color:var(--b1)"'):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"')}<div><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<span class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`:"";
-  body=`${top(f)}<div class="dc-lbl">Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span></div>
-<div class="dc-hero" style="background:var(--b${l})"><div class="dc-hd"><div><div class="dc-big" style="font-size:${l===3?54:l===4?66:78}px">${E.band[l]}</div><div class="th dc-bth">${H.band[l]}</div></div>${w0?`<div class="dc-wx">${gC(w0.k)}<div><b>${w0.hi}°</b> ${w0.lo}°<br>${SV(DROP)} ${w0.p}%</div></div>`:""}</div>
-<div class="dc-tiles"><div class="dc-t">${chip(v,"sun")}<div>Daytime<small class="th">กลางวัน</small><small class="dc-us">US AQI ${aqi(v)}</small></div></div><div class="dc-t">${chip(ev,"moon")}<div>Evening peak<small class="th">ช่วงค่ำ 17:00–22:00</small>${ev!=null?`<small class="dc-us">US AQI ${aqi(ev)}</small>`:""}</div></div></div>
-<div class="dc-adv">${adv(E,l)}<small class="th">${adv(H,l)}</small></div></div>
-${nx.length?`<div class="dc-nx">Next days · <span class="th">วันถัดไป</span></div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${wdE(d)} <span class="th">${wdT(d)}</span></div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chip(dp(d),"sun")}${chip(evp(d),"moon")}</div>`}).join("")}</div>`:""}
-${rec}${leg}${ft}`}}
+  const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,ok=y&&LV(y[1])===LV(y[3]);
+  const mark=ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",`<svg style="color:${EN?UQC[0]:"var(--b1)"}"`):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"');
+  const rec=!y?"":EN?`<div class="dc-rec">${mark}<div><b>Yesterday:</b> we forecast AQI ${aqi(y[1])}; the city station measured AQI ${aqi(y[3])}.</div></div>`
+   :TH?`<div class="dc-rec th">${mark}<div><b>เมื่อวาน</b> เราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</div></div>`
+   :`<div class="dc-rec">${mark}<div><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<span class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`;
+  const lbl=EN?`Smoke forecast for ${f===today?"today":"tomorrow"}`:TH?`<span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span>`:`Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span>`;
+  const bigT=EN?UB[l]:TH?H.band[l]:E.band[l];
+  const head=`<div><div class="dc-big${TH?" th":""}" style="font-size:${BI?(l===3?54:l===4?66:78):bigFs(bigT)}px">${bigT}</div>${BI?`<div class="th dc-bth">${H.band[l]}</div>`:""}</div>`;
+  const tile=(val,k,e,t,et)=>`<div class="dc-t">${chip2(val,k)}<div>${EN?e+(et?`<small>${et}</small>`:"")+`<small class="dc-us">US AQI</small>`:TH?`<span class="th">${t}</span><small class="th">PM2.5 มคก./ลบ.ม.</small>`:`${e}<small class="th">${t}</small>${val!=null?`<small class="dc-us">US AQI ${aqi(val)}</small>`:""}`}</div></div>`,
+   chip2=(val,k)=>BI?chip(val,k):chipX(val,k);
+  const advT=EN?advU(l):TH?`<span class="th">${adv(H,l)}</span>`:`${adv(E,l)}<small class="th">${adv(H,l)}</small>`;
+  const nxH=EN?"Next days":TH?`<span class="th">วันถัดไป</span>`:`Next days · <span class="th">วันถัดไป</span>`,dnX=d=>EN?wdE(d):TH?`<span class="th" style="font-size:34px;font-weight:800;color:#f2f4f7">${wdT(d)}</span>`:`${wdE(d)} <span class="th">${wdT(d)}</span>`;
+  body=`${topX(f)}<div class="dc-lbl">${lbl}</div>
+<div class="dc-hero" style="background:${COL(l)};color:${FG(l)}"><div class="dc-hd">${head}${w0?`<div class="dc-wx">${gC(w0.k)}<div><b>${w0.hi}°</b> ${w0.lo}°<br>${SV(DROP)} ${w0.p}%</div></div>`:""}</div>
+<div class="dc-tiles">${tile(v,"sun","Daytime","กลางวัน","")}${tile(ev,"moon","Evening peak","ช่วงค่ำ 17:00–22:00","17:00–22:00")}</div>
+<div class="dc-adv">${advT}</div></div>
+${nx.length?`<div class="dc-nx">${nxH}</div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${dnX(d)}</div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chipX(dp(d),"sun")}${chipX(evp(d),"moon")}</div>`}).join("")}</div>`:""}
+${rec}${legX}${ftX}`}}
  else{const ds=D.day.time.filter(d=>d>today).slice(0,6);if(ds.length>=3){
   const dm=(a,b,loc,mo)=>{const d1=fmt(loc,{day:"numeric"}),m=fmt(loc,{month:"short"});return m(a)===m(b)?`${d1(a)}–${d1(b)} ${m(b)}`:`${d1(a)} ${m(a)} – ${d1(b)} ${m(b)}`};
-  const rain=ds.filter(d=>{const w=wx(d);return w&&w.p>=50}),lvD=d=>Math.max(dp(d)!=null?lvl(dp(d)):-1,evp(d)!=null?lvl(evp(d)):-1),air=ds.filter(d=>lvD(d)>=0);
+  const rain=ds.filter(d=>{const w=wx(d);return w&&w.p>=50}),lvD=d=>Math.max(dp(d)!=null?LV(dp(d)):-1,evp(d)!=null?LV(evp(d)):-1),air=ds.filter(d=>lvD(d)>=0);
   const m=air.length?Math.max(...air.map(lvD)):-1,d0=air.find(d=>lvD(d)===m);
   const rE=rain.length?`Rain likely ${rain.map(wdEL).join(" and ")}.`:"No rain in the forecast.",rT=rain.length?`มีโอกาสฝนตก${rain.map(wdTL).join(" และ")}`:"ไม่มีฝนในพยากรณ์";
-  const aE=m>=4?`Unhealthy air (red) from ${wdEL(d0)}.`:m===3?`Evenings turn smoky (orange) from ${wdEL(d0)}.`:m===2?"Air moderate at times.":m>=0?`Good air for the next ${air.length} days.`:"",
+  const aE=EN?(m>=4?`Very unhealthy air (purple) from ${wdEL(d0)}.`:m===3?`Unhealthy air (red) from ${wdEL(d0)}.`:m===2?`Evenings unhealthy for sensitive groups (orange) from ${wdEL(d0)}.`:m===1?"Air moderate (yellow) at times.":m>=0?`Good air for the next ${air.length} days.`:"")
+    :(m>=4?`Unhealthy air (red) from ${wdEL(d0)}.`:m===3?`Evenings turn smoky (orange) from ${wdEL(d0)}.`:m===2?"Air moderate at times.":m>=0?`Good air for the next ${air.length} days.`:""),
    aT=m>=4?`คุณภาพอากาศมีผลกระทบต่อสุขภาพ (สีแดง) ตั้งแต่${wdTL(d0)}`:m===3?`ช่วงค่ำมีฝุ่นควันมากขึ้น (สีส้ม) ตั้งแต่${wdTL(d0)}`:m===2?"คุณภาพอากาศปานกลางเป็นบางช่วง":m>=0?`คุณภาพอากาศดีใน ${air.length} วันข้างหน้า`:"";
-  const cols=ds.map(d=>{const w=wx(d);return `<div class="wc-col"><div class="dn">${wdE(d)}</div><div class="dt th">${wdT(d)}</div><div class="wg">${w?gC(w.k):""}</div>${w?pp(w):"<div></div>"}<div class="t">${w?`<b>${w.hi}°</b><span>${w.lo}°</span>`:""}</div>${chip(dp(d),"sun")}${chip(evp(d),"moon")}</div>`}).join("");
-  body=`${top(today)}<div class="wc-h1">The week ahead</div><div class="wc-h1t th">สัปดาห์หน้า · ${dm(ds[0],ds[ds.length-1],"th-TH")}</div>
-<div class="wc-sum" style="border-color:var(--b${m<1?1:m})">${rE} ${aE}<span class="th">${rT} ${aT}</span></div>
+  const dD=fmt("en-GB",{day:"numeric",month:"short"}),dDT=fmt("th-TH",{day:"numeric",month:"short"});
+  const cols=ds.map(d=>{const w=wx(d);return `<div class="wc-col"><div class="dn${TH?" th":""}">${TH?wdT(d):wdE(d)}</div><div class="dt${EN?"":" th"}">${EN?dD(d):TH?dDT(d):wdT(d)}</div><div class="wg">${w?gC(w.k):""}</div>${w?pp(w):"<div></div>"}<div class="t">${w?`<b>${w.hi}°</b><span>${w.lo}°</span>`:""}</div>${chipX(dp(d),"sun")}${chipX(evp(d),"moon")}</div>`}).join("");
+  const hd=EN?`<div class="wc-h1">The week ahead</div><div class="wc-h1t">${dm(ds[0],ds[ds.length-1],"en-GB")}</div>`:TH?`<div class="wc-h1 th">สัปดาห์หน้า</div><div class="wc-h1t th">${dm(ds[0],ds[ds.length-1],"th-TH")}</div>`:`<div class="wc-h1">The week ahead</div><div class="wc-h1t th">สัปดาห์หน้า · ${dm(ds[0],ds[ds.length-1],"th-TH")}</div>`;
+  const sum=EN?`${rE} ${aE}`:TH?`<span class="th" style="font-size:30px;color:#f2f4f7">${rT} ${aT}</span>`:`${rE} ${aE}<span class="th">${rT} ${aT}</span>`;
+  const note=EN?`<div class="wc-note">${SV(IC.sun)} daytime &nbsp; ${SV(IC.moon)} evening peak, 17:00–22:00 &nbsp;·&nbsp; – = no air forecast yet</div>`
+   :TH?`<div class="wc-note th">${SV(IC.sun)} กลางวัน &nbsp; ${SV(IC.moon)} ช่วงค่ำ 17:00–22:00 &nbsp;·&nbsp; – = ยังไม่มีพยากรณ์ฝุ่น</div>`
+   :`<div class="wc-note">${SV(IC.sun)} daytime PM2.5 &nbsp; ${SV(IC.moon)} evening peak, 17:00–22:00 &nbsp;·&nbsp; – = no air forecast yet<br><span class="th">${SV(IC.sun)} กลางวัน &nbsp; ${SV(IC.moon)} ช่วงค่ำ &nbsp;·&nbsp; – = ยังไม่มีพยากรณ์ฝุ่น</span></div>`;
+  body=`${topX(today)}${hd}
+<div class="wc-sum" style="border-color:${COL(Math.max(m,EN?0:1))}">${sum}</div>
 <div class="wc-grid" style="grid-template-columns:96px repeat(${ds.length},1fr)"><div class="wc-lab"><div></div><div></div><div></div><div></div><div></div>${SV(IC.sun)}${SV(IC.moon)}</div>${cols}</div>
-${leg}<div class="wc-note">${SV(IC.sun)} daytime PM2.5 &nbsp; ${SV(IC.moon)} evening peak, 17:00–22:00 &nbsp;·&nbsp; – = no air forecast yet<br><span class="th">${SV(IC.sun)} กลางวัน &nbsp; ${SV(IC.moon)} ช่วงค่ำ &nbsp;·&nbsp; – = ยังไม่มีพยากรณ์ฝุ่น</span></div>${ft}`}}
+${legX}${note}${ftX}`}}
  if(body){const w=document.createElement("div");w.className="cc";w.innerHTML=`<style>${css}</style>${body}`;document.body.replaceChildren(w);document.documentElement.dataset.theme="dark";document.documentElement.classList.add("ogm");document.body.style.margin="0"}else document.body.replaceChildren()}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".ftip");if(!t)return;e.stopPropagation();e.preventDefault();if(SHUT[t.id])SHUT[t.id]();else t.hidden=true},true);
 document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("a[data-how]");if(!a)return;e.preventDefault();const d=document.getElementById("how");if(d){d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
