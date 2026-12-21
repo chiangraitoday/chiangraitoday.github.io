@@ -7,12 +7,15 @@
 # against the monthly quota (free plan: 300), so check the follower count before sharing the QR code widely.
 # Never fails the build: every problem is printed and the script exits 0.
 #
-# Rule:
+# Rule (from 21 Dec 2026; before that, any change touching Thailand's moderate, about 87 messages a month):
 #   - Only a fresh measured reading counts (under 3 hours old). Never the forecast.
-#   - Levels: 0 very good, 1 good, 2 moderate, 3 starting to affect health, 4 affects health (the page's own scale).
-#   - A change of level is worth a message when either side is moderate or worse (0 <-> 1 stays silent).
+#   - Alert levels on the US AQI: 0 up to 100 (good and moderate), 1 to 150 (unhealthy for sensitive groups),
+#     2 to 200 (unhealthy), 3 to 300 (very unhealthy), 4 above. A message goes out when the alert level changes,
+#     so mostly when the air crosses AQI 100 (PM2.5 35.4), about 36 to 48 a month in the 30-day replay.
 #   - At most one message every 3 hours, and none from 23:00 to 06:00 Bangkok time,
-#     except a rise to level 4, which always goes out. A change held back is looked at again next run.
+#     except a rise to level 2 (red, AQI 151) or above, which always goes out. A change held back is looked at again next run.
+#   - Words: the English part gives only the US AQI and its band; the Thai part gives only PM2.5 and Thailand's band.
+#   - state "band" keeps Thailand's level for the desk history; "ab" is the alert level.
 #   - The first run with secrets sends one "alerts are on" message with the current reading.
 # ALERT_DRY=1 prints the message instead of sending it, and does not save the state.
 import json, os, re, sys, urllib.request, urllib.error
@@ -35,6 +38,23 @@ def lvl(v):
 AQB = [(0, 9, 0, 50), (9.1, 35.4, 51, 100), (35.5, 55.4, 101, 150), (55.5, 125.4, 151, 200), (125.5, 225.4, 201, 300), (225.5, 325.4, 301, 500)]
 
 
+def abl(v):
+    """Alert level on the US AQI (21 Dec 2026): 0 up to 100, 1 to 150, 2 to 200, 3 to 300, 4 above."""
+    a = us_aqi(v)
+    return 0 if a <= 100 else 1 if a <= 150 else 2 if a <= 200 else 3 if a <= 300 else 4
+
+
+def uql(v):
+    """US band index, as on the page: 0 good ... 5 hazardous."""
+    c = int(v * 10) / 10
+    return 0 if c <= 9 else 1 if c <= 35.4 else 2 if c <= 55.4 else 3 if c <= 125.4 else 4 if c <= 225.4 else 5
+
+
+UDOT = "🟢🟡🟠🔴🟣🟤"   # US colours: green, yellow, orange, red, purple, maroon
+UCOL = ["#00A651", "#E8C200", "#F28C28", "#E5383B", "#8F3F97", "#7E0023"]
+TDOT = "🔵🟢🟡🟠🔴"     # Thailand's colours on the page: blue, green, yellow, orange, red
+
+
 def us_aqi(v):
     c = int(v * 10) / 10
     if c > 325.4:
@@ -51,7 +71,11 @@ def strings():
     assert len(band) >= 2 and len(verd) >= 2 and all(len(x) == 5 for x in band[:2] + verd[:2])
     adv_en = [v.split(". ", 1)[1] if ". " in v else "" for v in verd[0]]
     adv_th = [v.split(" ", 1)[1] if " " in v else "" for v in verd[1]]
-    return band[0], band[1], adv_en, adv_th
+    m = re.search(r'SCX=\{en:\{band:(\[[^\]]*\]),\s*verdict:(\[[^\]]*\])', t)   # the page's US AQI words (21 Dec 2026)
+    uband, uverd = json.loads(m.group(1)), json.loads(m.group(2))
+    assert len(uband) == 6 and len(uverd) == 6
+    uadv = [v.split(". ", 1)[1] if ". " in v else v for v in uverd]
+    return band[0], band[1], adv_en, adv_th, uband, uadv
 
 
 def reading_live():
@@ -92,46 +116,47 @@ def reading(page):
     return v, at
 
 
+HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}
+
+
+def parts(kind, v, at, B):
+    """The English half (US AQI only) and the Thai half (PM2.5 only), 21 Dec 2026."""
+    ben, bth, aen, ath, uband, uadv = B
+    l, u, hm, a = lvl(v), uql(v), at.strftime("%H:%M"), us_aqi(v)
+    he, ht = HEAD.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
+    return {"dot_en": UDOT[u], "dot_th": TDOT[l], "he": he, "ht": ht,
+            "en": f"US AQI {a} at {hm} · {uband[u]}", "en_adv": uadv[u],
+            "th": f"PM2.5 {round(v)} มคก./ลบ.ม. เวลา {hm} น. · {bth[l]}", "th_adv": ath[l]}
+
+
 def message(kind, v, at, B):
     # Short on purpose (15 Dec): one headline and one line of advice per language, then a link to the air card.
-    ben, bth, aen, ath = B
-    l, hm = lvl(v), at.strftime("%H:%M")
-    n = f"{round(v)} (US AQI {us_aqi(v)})"
-    dot = "🔵🟢🟡🟠🔴"[l]   # the page's colours: blue, green, yellow, orange, red
-    if kind == "on":
-        en, th = "Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"
-    elif kind == "up":
-        en, th = "Air got worse", "ฝุ่นแย่ลง"
-    else:
-        en, th = "Air got better", "ฝุ่นดีขึ้น"
-    en = f"{dot} {en} · PM2.5 {n} at {hm}\n{aen[l]}"
-    th = f"{th} · PM2.5 {n} เวลา {hm} น.\n{ath[l]}"
-    return f"{en}\n\n{th}\n\nhttps://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"   # a new link each hour, so LINE and Telegram fetch a fresh preview picture
+    p = parts(kind, v, at, B)
+    return (f"{p['dot_en']} {p['he']} · {p['en']}\n{p['en_adv']}\n\n{p['dot_th']} {p['ht']} · {p['th']}\n{p['th_adv']}"
+            f"\n\nhttps://chiangraitoday.org/s/air/?v={at:%y%m%d%H}")   # a new link each hour, so LINE and Telegram fetch a fresh preview picture
 
 
 def card(kind, v, at, B):
-    """LINE Flex card (15 Dec 2026): the air card's share picture on top, the alert in both languages, and an Open button.
+    """LINE Flex card (15 Dec 2026): the air card's US AQI share picture on top, the alert in both languages, and an Open button.
     LINE counts messages per follower reached, not per message object, so this costs the same as plain text."""
-    ben, bth, aen, ath = B
-    l, hm, n = lvl(v), at.strftime("%H:%M"), f"{round(v)} (US AQI {us_aqi(v)})"
-    head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
-    col = ["#3BA7E0", "#45A862", "#F0C030", "#EE8A2B", "#E5574B"][l]
+    p = parts(kind, v, at, B)
     url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
     t = lambda x, **k: {"type": "text", "text": x, "wrap": True, **k}
-    body = [{"type": "box", "layout": "vertical", "height": "6px", "backgroundColor": col, "cornerRadius": "3px", "contents": [{"type": "filler"}]},
-            t(f"{'🔵🟢🟡🟠🔴'[l]} {head[0]}", weight="bold", size="lg", margin="md", color="#10202F"),
-            t(f"PM2.5 {n} at {hm} · {ben[l]}", size="sm", color="#5A6978"),
-            t(aen[l], size="md", margin="sm", color="#10202F"),
+    body = [{"type": "box", "layout": "vertical", "height": "6px", "backgroundColor": UCOL[uql(v)], "cornerRadius": "3px", "contents": [{"type": "filler"}]},
+            t(f"{p['dot_en']} {p['he']}", weight="bold", size="lg", margin="md", color="#10202F"),
+            t(p["en"], size="sm", color="#5A6978"),
+            t(p["en_adv"], size="md", margin="sm", color="#10202F"),
             {"type": "separator", "margin": "lg"},
-            t(f"{head[1]} · PM2.5 {n} เวลา {hm} น.", weight="bold", size="md", margin="lg", color="#10202F"),
-            t(ath[l], size="md", margin="sm", color="#10202F")]
+            t(f"{p['dot_th']} {p['ht']}", weight="bold", size="md", margin="lg", color="#10202F"),
+            t(p["th"], size="sm", color="#5A6978"),
+            t(p["th_adv"], size="md", margin="sm", color="#10202F")]
     bubble = {"type": "bubble",
-              "hero": {"type": "image", "url": f"https://chiangraitoday.org/s/air/og-en.png?v={at:%y%m%d%H}", "size": "full", "aspectRatio": "1200:630",
+              "hero": {"type": "image", "url": f"https://chiangraitoday.org/s/air/og-us.png?v={at:%y%m%d%H}", "size": "full", "aspectRatio": "1200:630",
                        "aspectMode": "cover", "action": {"type": "uri", "uri": url}},
               "body": {"type": "box", "layout": "vertical", "spacing": "xs", "contents": body},
               "footer": {"type": "box", "layout": "vertical", "contents": [{"type": "button", "style": "primary", "color": "#234E7D", "height": "sm",
                          "action": {"type": "uri", "label": "Open · เปิดดู", "uri": url}}]}}
-    return {"type": "flex", "altText": f"{head[0]} · PM2.5 {n} at {hm}", "contents": bubble}
+    return {"type": "flex", "altText": f"{p['he']} · {p['en']}", "contents": bubble}
 
 
 def send(text, token, flex=None):
@@ -177,14 +202,12 @@ def send_tg(text, token, kind=None, v=None, at=None):
         with urllib.request.urlopen(req, timeout=20) as r:
             return r.status
     if kind and v is not None and at is not None:
-        ben, bth, aen, ath = strings()
-        l, hm, n = lvl(v), at.strftime("%H:%M"), f"{round(v)} (US AQI {us_aqi(v)})"
-        head = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
+        p = parts(kind, v, at, strings())
         url = f"https://chiangraitoday.org/s/air/?v={at:%y%m%d%H}"
-        cap = (f"<b>{'🔵🟢🟡🟠🔴'[l]} {head[0]}</b>\nPM2.5 {n} at {hm} · {ben[l]}\n{aen[l]}\n\n"
-               f"<b>{head[1]} · PM2.5 {n} เวลา {hm} น.</b>\n{ath[l]}")
+        cap = (f"<b>{p['dot_en']} {p['he']}</b>\n{p['en']}\n{p['en_adv']}\n\n"
+               f"<b>{p['dot_th']} {p['ht']}</b>\n{p['th']}\n{p['th_adv']}")
         try:
-            return post("sendPhoto", {"chat_id": TG_CHAT, "photo": f"https://chiangraitoday.org/s/air/og-en.png?v={at:%y%m%d%H}", "caption": cap,
+            return post("sendPhoto", {"chat_id": TG_CHAT, "photo": f"https://chiangraitoday.org/s/air/og-us.png?v={at:%y%m%d%H}", "caption": cap,
                                       "parse_mode": "HTML", "reply_markup": {"inline_keyboard": [[{"text": "Open · เปิดดู", "url": url}]]}})
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
@@ -211,29 +234,35 @@ def line_room(token):
 
 
 def decide(v, at, now, st):
-    """Returns (kind or None, new state or None). Pure, so it can be tested."""
-    l = lvl(v)
+    """Returns (kind or None, new state or None). Pure, so it can be tested. Fires on the alert level (abl), 21 Dec 2026."""
+    l, a = lvl(v), abl(v)
     if now - at > timedelta(hours=3) or at - now > timedelta(hours=1):
         return None, None
     if not st:
-        return "on", {"band": l, "sent": now.isoformat()}
-    last, sent = st["band"], datetime.fromisoformat(st["sent"])
-    if l == last:
-        return None, None
-    if l <= 1 and last <= 1:
-        return None, {"band": l, "sent": st["sent"]}
-    urgent = l == 4 and l > last
+        return "on", {"band": l, "ab": a, "sent": now.isoformat()}
+    added = "ab" not in st
+    if added:                                            # first run on the new rule: start from Thailand's level, quietly
+        st = {**st, "ab": abl_of_band(st)}
+    last, sent = st["ab"], datetime.fromisoformat(st["sent"])
+    if a == last:
+        return None, ({**st, "band": l} if (l != st["band"] or added) else None)
+    urgent = a >= 2 and a > last
     quiet = now.hour >= QUIET[0] or now.hour < QUIET[1]
     if not urgent and (quiet or now - sent < COOL):
         return None, None
-    return ("up" if l > last else "down"), {"band": l, "sent": now.isoformat()}
+    return ("up" if a > last else "down"), {"band": l, "ab": a, "sent": now.isoformat()}
+
+
+def abl_of_band(st):
+    """Alert level to start from when the state only has Thailand's level: 3 and 4 map to orange and red, the rest to 0."""
+    return {3: 1, 4: 2}.get(st.get("band"), 0)
 
 
 def held_reason(v, at, now, st):
     """Why a change worth a message was not sent this run, or None."""
     if not st: return None
-    l, last = lvl(v), st["band"]
-    if l == last or (l <= 1 and last <= 1): return None
+    a, last = abl(v), st.get("ab", abl_of_band(st))
+    if a == last: return None
     if now - at > timedelta(hours=3) or at - now > timedelta(hours=1): return "stale"
     if now.hour >= QUIET[0] or now.hour < QUIET[1]: return "quiet"
     return "cooldown"
@@ -260,13 +289,13 @@ def main():
     now = datetime.fromisoformat(os.environ["ALERT_NOW"]) if os.environ.get("ALERT_NOW") else datetime.now(BKK)
     st = json.load(open(STATE)) if os.path.exists(STATE) else None
     kind, new = decide(v, at, now, st)
-    print(f"alert: PM2.5 {v} at {at:%H:%M}, level {lvl(v)}, last level {st['band'] if st else '-'}: {kind or 'no message'}")
+    print(f"alert: PM2.5 {v} (US AQI {us_aqi(v)}) at {at:%H:%M}, alert level {abl(v)}, last {st.get('ab', abl_of_band(st)) if st else '-'}: {kind or 'no message'}")
     # Telegram joined on 15 Dec 2026 while LINE was already running: post the current level to the channel once, so it is not empty.
     if tg and st and not st.get("tg_on") and not kind and not dry:
         try:
             send_tg(message("on", v, at, strings()), tg, "on", v, at)
             print("alert: Telegram channel started")
-            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "on", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "on", "pm": round(v), "aqi": us_aqi(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                  "to": lvl(v), "from": None, "status": "sent", "ch": {"tg": "sent"}})
             st = {**st, "tg_on": 1}
             json.dump(st, open(STATE, "w"))
@@ -277,7 +306,7 @@ def main():
         if dry:
             print(text)
             return
-        base = {"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": kind, "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+        base = {"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": kind, "pm": round(v), "aqi": us_aqi(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                 "to": lvl(v), "from": st["band"] if st else None}
         ch = {}
         if tg:
@@ -287,7 +316,7 @@ def main():
                 print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
         if token:
             left, fol = line_room(token)
-            if left is not None and left < max(1, fol or 1) and not (LINE_CAP_RED_ONLY and lvl(v) == 4 and kind == "up"):
+            if left is not None and left < max(1, fol or 1) and not (LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up"):
                 print(f"alert: LINE held, {left} messages left this month for {fol} followers"); ch["line"] = "held: quota"
             else:
                 try:
@@ -295,7 +324,7 @@ def main():
                 except Exception as e:
                     print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", "")); ch["line"] = "failed"
         if "sent" not in ch.values():
-            key = f"{lvl(v)}:failed"
+            key = f"{abl(v)}:failed"
             if st and st.get("held") != key:      # a failing send retries every run; log it once
                 log({**base, "status": "failed", "detail": ", ".join(f"{k} {x}" for k, x in ch.items()), "ch": ch})
                 json.dump({**st, "held": key}, open(STATE, "w"))
@@ -304,14 +333,14 @@ def main():
         if ch.get("tg") == "sent" and new: new["tg_on"] = 1
     elif st and not dry:
         why = held_reason(v, at, now, st)
-        key = f"{lvl(v)}:{why}" if why else None
+        key = f"{abl(v)}:{why}" if why else None
         if why and st.get("held") != key:          # log a hold once, not every 10 minutes
-            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "up" if lvl(v) > st["band"] else "down",
-                 "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"), "to": lvl(v), "from": st["band"], "status": "held", "detail": why})
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "up" if abl(v) > st.get("ab", abl_of_band(st)) else "down",
+                 "pm": round(v), "aqi": us_aqi(v), "at": at.strftime("%Y-%m-%dT%H:%M"), "to": lvl(v), "from": st["band"], "status": "held", "detail": why})
             json.dump({**st, "held": key}, open(STATE, "w"))
     if new and not dry:
         if not kind and st and new.get("band") != st.get("band"):   # blue and green swap: no message, but keep it in the history
-            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "silent", "pm": round(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
+            log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "silent", "pm": round(v), "aqi": us_aqi(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                  "to": lvl(v), "from": st["band"], "status": "silent"})
         if st and st.get("tg_on"): new["tg_on"] = 1
         json.dump(new, open(STATE, "w"))

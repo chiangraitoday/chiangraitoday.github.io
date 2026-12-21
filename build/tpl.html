@@ -278,8 +278,8 @@ en:{title:"Chiang Rai Today",where:"Free community page · no ads, no sponsors",
  capHillA:["Weather and smoke: Open-Meteo. The smoke figure is the CAMS model, with no station up there to correct it.","Fires: NASA FIRMS, last 24 hours."],
  wlTabs:["Gauges","Map"],rvTabs:["River","Tap water"],
  mapHead:"Rivers we track",mapTap:"Tap a gauge. A sketch, not to scale.",mapMekong:"Mekong",mapNames:{ruak:"Ruak",kham:"Kham"},mapPl:{ruak:"Golden Triangle",kham:"Chiang Saen",ing:"Chiang Khong"},mapJoin:"joins",
- unitA:"Temperature unit",hlBest:n=>`clearest sky: ${n}`,alB:"Get alerts",alH:"Get alerts for Chiang Rai",alL:"Short messages, only when something changes. Free. No sign-up on this site, and you can stop any time.",alEx:"What you'll get",alUp:"Air got worse",alAt:(v,t)=>`PM2.5 ${v} at ${t}`,
- alLine:["LINE","Most used in Thailand","Add"],alTg:["Telegram","If you don't use LINE","Join"],alFull:"LINE alerts are full for now. Telegram has room for everyone.",alQuiet:"Air alerts pause 23:00 to 06:00 unless the air turns red.",alScan:"Scan with your phone camera",alClose:"Close",trV:["Getting better","About the same","Getting worse"],trD:(p,q)=>`Past 3 days about ${p}, next 3 days about ${q}.`,aqTabs:["Hour by hour","Day by day"],scOursF:"This page's forecast",scModelF:"Worldwide forecast",nbLegLm:"Landmark",alKinds:[["Air quality gets better or worse","","A few a week in smoke season"],["New arsenic results, Kok River","1 point over the limit","About once a month"],["Earthquake felt in the city","Magnitude 5.9 · 138 km north · 14:05","Rare. Day or night"]]},
+ unitA:"Temperature unit",hlBest:n=>`clearest sky: ${n}`,alB:"Get alerts",alH:"Get alerts for Chiang Rai",alL:"Short messages, only when something changes. Free. No sign-up on this site, and you can stop any time.",alEx:"What you'll get",alUp:"Air got worse",alAt:(v,t)=>`US AQI ${aqi(v)} at ${t}`,
+ alLine:["LINE","Most used in Thailand","Add"],alTg:["Telegram","If you don't use LINE","Join"],alFull:"LINE alerts are full for now. Telegram has room for everyone.",alQuiet:"Air alerts pause 23:00 to 06:00 unless the air turns red.",alScan:"Scan with your phone camera",alClose:"Close",trV:["Getting better","About the same","Getting worse"],trD:(p,q)=>`Past 3 days about ${p}, next 3 days about ${q}.`,aqTabs:["Hour by hour","Day by day"],scOursF:"This page's forecast",scModelF:"Worldwide forecast",nbLegLm:"Landmark",alKinds:[["Air quality gets better or worse","","When the air crosses AQI 100 or turns red; most evenings in smoke season"],["New arsenic results, Kok River","1 point over the limit","About once a month"],["Earthquake felt in the city","Magnitude 5.9 · 138 km north · 14:05","Rare. Day or night"]]},
 th:{title:"เชียงรายวันนี้",where:"หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน",today:"วันนี้",tomorrow:"พรุ่งนี้",share:"แชร์ค่าฝุ่นวันนี้",shareDone:"คัดลอกลิงก์แล้ว",shareNow:(v,b)=>`ฝุ่นเชียงรายตอนนี้: ${v} ${b} ดูค่าฝุ่น ไฟป่า และพยากรณ์:`,shareGen:"ค่าฝุ่น ไฟป่า และพยากรณ์อากาศเชียงราย อัปเดตทุกชั่วโมง:",shareCard:(t,s)=>`เชียงรายวันนี้ · ${t}${s?" "+s:""} อัปเดตทุกชั่วโมง:`,scSig:(o,m)=>`พยากรณ์ของหน้านี้ถูก ${o}% ของวัน พยากรณ์ระดับโลกถูก ${m}%`,shareCardA:t=>`แชร์: ${t}`,shareShort:"แชร์",agePre:"ข้อมูล:",ageObs:"วัดถึง",ageFc:"พยากรณ์จัดทำ",ageNb:"ค่าประมาณของ",ageFire:"พบจุดความร้อนล่าสุด",ageEq:"รายการแผ่นดินไหว",ageWl:"อ่านค่าสถานีวัด",ageKok:"เก็บตัวอย่าง",ageHill:"ข้อมูลยอดดอย",ageLate:"ล่าช้า",nowW:(b,v)=>`ตอนนี้: ${b} (${v})`,
  band:["ดีมาก","ดี","ปานกลาง","เริ่มมีผลกระทบต่อสุขภาพ","มีผลกระทบต่อสุขภาพ"],
  verdict:["อากาศสะอาด เหมาะกับการออกไปข้างนอก","คุณภาพอากาศดี ทำกิจกรรมกลางแจ้งได้ทั้งวัน","คุณภาพอากาศปานกลาง คนทั่วไปทำกิจกรรมได้ปกติ กลุ่มเสี่ยงควรลดการออกกำลังกายหนัก","ฝุ่นเริ่มมีผลต่อสุขภาพ สวมหน้ากากเมื่ออยู่กลางแจ้ง และลดเวลาออกกำลังกาย","ฝุ่นมีผลต่อสุขภาพ ควรอยู่ในอาคารถ้าทำได้"],
@@ -372,10 +372,10 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  wlTabs:["จุดวัด","แผนที่"],rvTabs:["แม่น้ำ","น้ำประปา"],
  mapHead:"แม่น้ำที่เราติดตาม",mapTap:"แตะที่จุดวัด ภาพร่าง ไม่ตามมาตราส่วน",mapMekong:"แม่น้ำโขง",mapNames:{ruak:"รวก",kham:"คำ"},mapPl:{ruak:"สามเหลี่ยมทองคำ",kham:"เชียงแสน",ing:"เชียงของ"},mapJoin:"ไหลลง",
  unitA:"หน่วยอุณหภูมิ",hlBest:n=>`ฟ้าเปิดที่สุด: ${n}`,alB:"รับการแจ้งเตือน",alH:"รับการแจ้งเตือนเชียงราย",alL:"ข้อความสั้น ๆ เฉพาะเมื่อมีการเปลี่ยนแปลง ใช้ฟรี ไม่ต้องสมัครกับเว็บนี้ และเลิกรับได้ทุกเมื่อ",alEx:"สิ่งที่คุณจะได้รับ",alUp:"ฝุ่นแย่ลง",alAt:(v,t)=>`PM2.5 ${v} เวลา ${t} น.`,
- alLine:["LINE","คนไทยใช้มากที่สุด","เพิ่มเพื่อน"],alTg:["Telegram","สำหรับผู้ที่ไม่ใช้ LINE","เข้าร่วม"],alFull:"การแจ้งเตือนทาง LINE เต็มแล้วในตอนนี้ ใช้ Telegram ได้ไม่จำกัด",alQuiet:"การแจ้งเตือนฝุ่นหยุดช่วง 23:00–06:00 น. ยกเว้นฝุ่นถึงระดับสีแดง",alScan:"สแกนด้วยกล้องมือถือ",alClose:"ปิด",trV:["ดีขึ้น","ทรงตัว","แย่ลง"],trD:(p,q)=>`3 วันที่ผ่านมาประมาณ ${p} อีก 3 วันข้างหน้าประมาณ ${q}`,aqTabs:["รายชั่วโมง","รายวัน"],scOursF:"พยากรณ์ของหน้านี้",scModelF:"พยากรณ์ระดับโลก",nbLegLm:"จุดสังเกต",alKinds:[["ฝุ่นดีขึ้นหรือแย่ลง","","สัปดาห์ละไม่กี่ครั้งในฤดูหมอกควัน"],["ผลตรวจสารหนูรอบใหม่ แม่น้ำกก","เกินค่ามาตรฐาน 1 จุด","ประมาณเดือนละครั้ง"],["แผ่นดินไหวที่รู้สึกได้ในเมือง","ขนาด 5.9 · ห่าง 138 กม. ทางทิศเหนือ · 14:05 น.","นาน ๆ ครั้ง ทั้งกลางวันและกลางคืน"]]}};
+ alLine:["LINE","คนไทยใช้มากที่สุด","เพิ่มเพื่อน"],alTg:["Telegram","สำหรับผู้ที่ไม่ใช้ LINE","เข้าร่วม"],alFull:"การแจ้งเตือนทาง LINE เต็มแล้วในตอนนี้ ใช้ Telegram ได้ไม่จำกัด",alQuiet:"การแจ้งเตือนฝุ่นหยุดช่วง 23:00–06:00 น. ยกเว้นฝุ่นถึงระดับสีแดง",alScan:"สแกนด้วยกล้องมือถือ",alClose:"ปิด",trV:["ดีขึ้น","ทรงตัว","แย่ลง"],trD:(p,q)=>`3 วันที่ผ่านมาประมาณ ${p} อีก 3 วันข้างหน้าประมาณ ${q}`,aqTabs:["รายชั่วโมง","รายวัน"],scOursF:"พยากรณ์ของหน้านี้",scModelF:"พยากรณ์ระดับโลก",nbLegLm:"จุดสังเกต",alKinds:[["ฝุ่นดีขึ้นหรือแย่ลง","","เมื่อฝุ่นเริ่มมีผลกระทบต่อสุขภาพหรือถึงระดับสีแดง เกือบทุกเย็นในฤดูหมอกควัน"],["ผลตรวจสารหนูรอบใหม่ แม่น้ำกก","เกินค่ามาตรฐาน 1 จุด","ประมาณเดือนละครั้ง"],["แผ่นดินไหวที่รู้สึกได้ในเมือง","ขนาด 5.9 · ห่าง 138 กม. ทางทิศเหนือ · 14:05 น.","นาน ๆ ครั้ง ทั้งกลางวันและกลางคืน"]]}};
 const SCX={en:{band:["Good","Moderate","Unhealthy for sensitive groups","Unhealthy","Very unhealthy","Hazardous"],
   verdict:["Good air quality. Great day to be outside.","Moderate air quality. Fine for most; if very sensitive, ease off long, hard exercise.","Unhealthy for sensitive groups. Children, older people and anyone with heart or lung disease should cut hard exercise outside.","Unhealthy air quality. Wear a mask outside; keep exercise short.","Very unhealthy air quality. Stay indoors if you can.","Hazardous air quality. Stay indoors with windows shut; run an air purifier if you have one."],
-  scaleNote:["The colors follow the US Air Quality Index (AQI), the scale most international apps use, including IQAir. The number is the AQI, worked out from PM2.5.","The US scale is stricter than Thailand's: it calls air moderate from 9.1 µg/m³, where Thailand's starts at 25.1. The WHO's 24-hour guideline is 15.","The AQI is defined for a 24-hour average. Here, as in most apps, it is applied to each hour.","Alerts on LINE and Telegram use Thailand's scale. The forecast score and the smoke-season test follow the scale you pick."],
+  scaleNote:["The colors follow the US Air Quality Index (AQI), the scale most international apps use, including IQAir. The number is the AQI, worked out from PM2.5.","The US scale is stricter than Thailand's: it calls air moderate from 9.1 µg/m³, where Thailand's starts at 25.1. The WHO's 24-hour guideline is 15.","The AQI is defined for a 24-hour average. Here, as in most apps, it is applied to each hour.","Alerts on LINE and Telegram give the US AQI in English and Thailand's PM2.5 scale in Thai. The forecast score and the smoke-season test follow the scale you pick."],
   pmNow:"US AQI",hlPm:"US AQI",rcKey:["Over the US 24-hour standard (35.1 to 55.4)","Over 55.4, unhealthy"],yStd:"35 US 24-hour standard",
   yLead:(o,n,wd,wv,fd,fv)=>`${o} of ${n} measured days were over the US 24-hour standard of 35 µg/m³. The worst was ${wd}, at AQI ${wv}. Fires peaked on ${fd}, with ${fv} seen that day.`,
   rcLead:(a,lo,hi,done,off)=>{const d=a===1?"day":"days";return off?`Last season: ${a} ${d} over the US standard. Earlier ones: ${lo} to ${hi}.`:done?`This season: ${a} ${d} over the US standard. Past ones: ${lo} to ${hi}.`:`${a} ${d} over the US standard so far. Past seasons ended with ${lo} to ${hi}.`},
@@ -1039,6 +1039,28 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 .dc-col .dn{grid-column:1/3;font-size:34px;font-weight:800} .dc-col .dn span{font-weight:400;font-size:26px;color:#9fb0c3} .dc-col .wg{grid-column:1/3} .dc-col .gc{width:62px;height:62px}
 .dc-col .t b{font-size:34px} .dc-col .t span{font-size:28px;color:#8896A3} .dc-col .cc-chip{height:70px} .dc-col .cc-chip b{font-size:40px}
 .dc-rec{margin-top:14px;display:flex;gap:16px;align-items:center;background:#16212C;border-radius:22px;padding:10px 20px;font-size:24px;line-height:1.35;color:#cfd8e3} .dc-rec>svg{width:44px;height:44px;flex:none} .dc-rec b{color:#f2f4f7} .dc-rec .th{display:block;color:#9fb0c3}
+/* simpler daily card for phones (21 Dec 2026): one chip per next day, no key, larger type */
+.dc-lbl{font-size:32px}
+.dc-hero{padding:24px 36px 26px}
+.dc-wx{font-size:34px}.dc-wx b{font-size:46px}.dc-wx .gc{width:96px;height:96px}
+.dc-tiles{margin-top:16px}
+.dc-t{padding:14px 20px;gap:18px}
+.dc-t .cc-chip{width:170px;height:88px}.dc-t .cc-chip b{font-size:54px}
+.dc-t>div:last-child{font-size:32px}.dc-t small{font-size:26px}
+.dc-adv{font-size:34px;margin-top:14px}.dc-adv small{font-size:30px}
+.dc-nx{font-size:30px;margin-top:20px}
+.dc-col{padding:16px 14px 18px;grid-template-rows:auto 76px auto auto;gap:8px 12px}
+.dc-col .dn{font-size:38px}.dc-col .dn span{font-size:30px}
+.dc-col .gc{width:74px;height:74px}
+.dc-col .t b{font-size:40px}.dc-col .t span{font-size:32px}
+.dc-col .cc-pp{font-size:30px}
+.dc-one{grid-column:1/3;width:100%;margin-top:6px}
+.dc-one .cc-dq{display:flex;flex-direction:column;gap:6px;width:100%}
+.dc-one .cc-chip{width:100%;height:84px}.dc-one .cc-chip b{font-size:50px}
+.dc-one .cc-chip.q2{height:56px}.dc-one .cc-chip.q2 b{font-size:34px}.dc-one .cc-chip.q2 small{font-size:24px}
+.dc-rec{font-size:28px;margin-top:20px;padding:14px 22px}.dc-rec>svg{width:52px;height:52px}
+.dc-t>div:last-child{font-size:30px}.dc-t small{font-size:24px}
+.dc-nx{margin-top:16px}.dc-rec{margin-top:16px}
 .wc-h1{font-size:60px;font-weight:800;margin-top:18px;line-height:1.05} .wc-h1t{font-size:34px;color:#9fb0c3;margin-top:6px}
 .wc-sum{margin-top:16px;background:#1e2733;border-left:10px solid;border-radius:18px;padding:18px 28px;font-size:30px;line-height:1.35} .wc-sum .th{display:block;font-size:26px;color:#b7c4cf}
 .wc-grid{display:grid;gap:14px;margin-top:18px} .wc-lab{display:grid;grid-template-rows:52px 34px 92px 42px 86px 80px 80px;row-gap:10px;align-items:center;justify-items:center;color:#8896A3} .wc-lab svg{width:44px;height:44px}
@@ -1065,7 +1087,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   const mark=ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",`<svg style="color:${EN?UQC[0]:"var(--b1)"}"`):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"');
   const rec=!y?"":EN?`<div class="dc-rec">${mark}<div><b>Yesterday:</b> we forecast AQI ${aqi(y[1])}; the city station measured AQI ${aqi(y[3])}.</div></div>`
    :TH?`<div class="dc-rec th">${mark}<div><b>เมื่อวาน</b> เราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</div></div>`
-   :`<div class="dc-rec">${mark}<div><b>Yesterday:</b> forecast ${Math.round(y[1])}, measured ${Math.round(y[3])}${lv&&lv.n?` · right color ${lv.hit} of ${lv.n} days since ${dE(sc.since).replace(/^\w+ /,"")}`:""}<span class="th">เมื่อวานเราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`;
+   :`<div class="dc-rec">${mark}<div><b>Yesterday</b> forecast ${Math.round(y[1])} · measured ${Math.round(y[3])}${lv&&lv.n?` · ${lv.hit} of ${lv.n} days right`:""}<span class="th">เมื่อวาน พยากรณ์ ${Math.round(y[1])} · วัดได้ ${Math.round(y[3])}${lv&&lv.n?` · ถูก ${lv.hit} จาก ${lv.n} วัน`:""}</span></div></div>`;
   const lbl=EN?`Smoke forecast for ${f===today?"today":"tomorrow"}`:TH?`<span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span>`:`Smoke forecast for ${f===today?"today":"tomorrow"} · <span class="th">พยากรณ์ฝุ่น${f===today?"วันนี้":"พรุ่งนี้"}</span>`;
   const bigT=EN?UB[l]:TH?H.band[l]:E.band[l];
   const head=`<div><div class="dc-big${TH?" th":""}" style="font-size:${BI?(l===3?54:l===4?66:78):bigFs(bigT)}px">${bigT}</div>${BI?`<div class="th dc-bth">${H.band[l]}</div>`:""}</div>`;
@@ -1077,8 +1099,8 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
 <div class="dc-hero" style="background:${COL(l)};color:${FG(l)}"><div class="dc-hd">${head}${w0?`<div class="dc-wx">${gC(w0.k)}<div><b>${w0.hi}°</b> ${w0.lo}°<br>${SV(DROP)} ${w0.p}%</div></div>`:""}</div>
 <div class="dc-tiles">${tile(v,"sun","Daytime","กลางวัน","")}${tile(ev,"moon","Evening peak","ช่วงค่ำ 17:00–22:00","17:00–22:00")}</div>
 <div class="dc-adv">${advT}</div></div>
-${nx.length?`<div class="dc-nx">${nxH}</div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${dnX(d)}</div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${chipX(dp(d),"sun")}${chipX(evp(d),"moon")}</div>`}).join("")}</div>`:""}
-${rec}${legX}${ftX}`}}
+${nx.length?`<div class="dc-nx">${nxH}</div><div class="dc-row">${nx.map(d=>{const w=wx(d);return `<div class="dc-col"><div class="dn">${dnX(d)}</div><div class="wg">${gC(w.k)}</div>${pp(w)}<div class="t"><b>${w.hi}°</b> <span>${w.lo}°</span></div>${(()=>{const a=dp(d),b=evp(d),k=b!=null&&b>a;return `<div class="dc-one">${chipX(k?b:a,k?"moon":"sun")}</div>`})()}</div>`}).join("")}</div>`:""}
+${rec}${BI?"":legX}${ftX}`}}
  else if(cardQ==="quake"){
   // Event card (20 Dec 2026): a quake felt or possibly felt in the city in the last 24 h. Measured facts only. ?demo=1 draws a made-up quake for review.
   const felt=(m,k)=>k<=Math.pow(10,.4*m-.05)?2:m>=2.5&&k<=Math.min(350,Math.pow(10,.4*m+.3))?1:0,nowMs=Date.now();
