@@ -26,10 +26,11 @@ def post_text(now, base):
     th = f"{TH_DAY[now.weekday()]} {now.day} {TH_MON[now.month - 1]}"
     # One tag per post and per caption line (18 Dec 2026): fb-daily-<MMDD>-en / -th, so the site can count which post,
     # and which language line, brought each visit. Read with the Facebook insights (Launch t28/t29).
-    tag = f"fb-daily-{now.strftime('%m%d')}"
-    link_en, link_th = f"{base}?from={tag}-en", f"{base}?from={tag}-th"
-    cap = (f"Chiang Rai smoke forecast for today, {en}. Live and updated every hour: {link_en}\n"
-           f"พยากรณ์ฝุ่นเชียงรายวันนี้ {th} ดูข้อมูลล่าสุดทุกชั่วโมงได้ที่ {link_th}")
+    # From 21 Dec 2026 both lines carry one short link, chiangraitoday.org/fb, a forwarding page (site.py) that adds
+    # ?from=fb-daily-<MMDD> on the reader's Bangkok date; the English/Thai split of clicks is no longer counted.
+    short = base.split('://', 1)[-1] + 'fb'
+    cap = (f"Chiang Rai smoke forecast for today, {en}. Live, every hour: {short}\n\n"
+           f"พยากรณ์ฝุ่นเชียงรายวันนี้ {th} ดูข้อมูลล่าสุดทุกชั่วโมงได้ที่ {short}")
     return img, cap
 
 

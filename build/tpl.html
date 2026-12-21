@@ -1061,7 +1061,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   ftE=`<div class="cc-ft${TH?" th":""}"><div><b>chiangraitoday.org</b>${TH?"ฟรี ไม่มีโฆษณา · อัปเดตทุกชั่วโมง":"Free, no ads · updated every hour"}</div><div style="text-align:right">${TH?"เชียงรายวันนี้ · หน้าชุมชน":"Chiang Rai Today · a community page"}</div></div>`;
  if(cardQ==="daily"){const f=hr<18?today:tm,v=dp(f);if(v!=null){const l=LV(v),ev=evp(f),w0=wx(f),adv=(T,i)=>{const s=T.verdict[i],j=T===H?s.indexOf(" "):s.indexOf(". ");return j<0?s:s.slice(j+(T===H?1:2))},advU=i=>{const s=UV[i],j=s.indexOf(". ");return j<0?s:s.slice(j+2)};
   const nx=[1,2,3].map(i=>addDays(f,i)).filter(d=>dp(d)!=null&&wx(d));
-  const sc=D.score||{},y=(sc.days||[]).slice(-1)[0],lv=sc.live,ok=y&&LV(y[1])===LV(y[3]);
+  const sc=D.score||{},ld=(sc.liveDays||[]).slice(-1)[0],y=ld&&ld[3]===addDays(today,-1)?[ld[3],ld[0],ld[1],ld[2]]:null,lv=sc.live,ok=y&&LV(y[1])===LV(y[3]);
   const mark=ok?SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>').replace("<svg",`<svg style="color:${EN?UQC[0]:"var(--b1)"}"`):SV('<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>').replace("<svg",'<svg style="color:#9fb0c3"');
   const rec=!y?"":EN?`<div class="dc-rec">${mark}<div><b>Yesterday:</b> we forecast AQI ${aqi(y[1])}; the city station measured AQI ${aqi(y[3])}.</div></div>`
    :TH?`<div class="dc-rec th">${mark}<div><b>เมื่อวาน</b> เราพยากรณ์ ${Math.round(y[1])} วัดได้จริง ${Math.round(y[3])}${lv&&lv.n?` · ทายระดับสีถูก ${lv.hit} จาก ${lv.n} วัน`:""}</div></div>`

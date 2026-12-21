@@ -51,6 +51,10 @@ try:                                     # today's Facebook post text and pictur
     _now = fb_post.datetime.now(fb_post.BKK); _img, _cap = fb_post.post_text(_now, cfg['url'])
     json.dump({'date': _now.strftime('%Y-%m-%d'), 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
 except Exception as e: print('fb_today.json not written:', type(e).__name__)
+try:                                     # /fb: the short link in the daily Facebook caption (21 Dec 2026); forwards to the page tagged with the reader's Bangkok date
+    os.makedirs('../_site/fb', exist_ok=True)
+    open('../_site/fb/index.html', 'w').write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chiang Rai Today</title><meta name="robots" content="noindex"><link rel="canonical" href="' + cfg['url'] + '"><noscript><meta http-equiv="refresh" content="0;url=/?from=fb-daily"></noscript><script>var d=new Date(Date.now()+7*36e5).toISOString();location.replace("/?from=fb-daily-"+d.slice(5,7)+d.slice(8,10)+location.hash)</script></head><body><p><a href="/?from=fb-daily">Chiang Rai Today</a></p></body></html>\n')
+except Exception as e: print('fb short link page not written:', type(e).__name__)
 open('../_site/robots.txt', 'w').write('User-agent: *\n' + (f"Allow: /\nSitemap: {cfg['url']}sitemap.xml\n" if cfg.get('index') else 'Disallow: /\n'))
 if cfg.get('index'): open('../_site/sitemap.xml', 'w').write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{cfg["url"]}</loc><changefreq>hourly</changefreq></url></urlset>\n')
 open('../_site/.nojekyll', 'w').write('')
