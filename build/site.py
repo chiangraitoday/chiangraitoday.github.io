@@ -49,7 +49,17 @@ open('../_site/index.html', 'w').write(doc)
 try:                                     # today's Facebook post text and picture link, for Make.com to read each morning (19 Dec 2026); never stops the build
     import fb_post
     _now = fb_post.datetime.now(fb_post.BKK); _img, _cap = fb_post.post_text(_now, cfg['url'])
-    json.dump({'date': _now.strftime('%Y-%m-%d'), 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
+    _day, _held = _now.strftime('%Y-%m-%d'), None
+    try:                                 # fail safe (22 Dec 2026): if the city reading or the forecast is over 6 hours old, the card's numbers are old,
+        _h = json.load(open('health.json'))['src']                  # so hold the post: Make.com's "only today's card" filter then skips it and
+        for _n in ('city station', 'weather and air forecast'):     # its fallback sends Sree the "card not today" Telegram note
+            _a = (_h.get(_n) or {}).get('at')
+            _age = (_now - fb_post.datetime.fromisoformat(_a)).total_seconds() / 3600 if _a else 99
+            if _age > 6: _held = f'{_n} is {_age:.0f} hours old'
+    except Exception as e:
+        _held = f'freshness not readable ({type(e).__name__})'
+    if _held: print('fb_today.json: post held,', _held)
+    json.dump({'date': 'held' if _held else _day, 'held': _held, 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
 except Exception as e: print('fb_today.json not written:', type(e).__name__)
 try:                                     # /fb: the short link in the daily Facebook caption (21 Dec 2026); forwards to the page tagged with the reader's Bangkok date
     os.makedirs('../_site/fb', exist_ok=True)
