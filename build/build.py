@@ -176,11 +176,18 @@ if yr:
 # Season card: past smoke seasons, kept in seasons.json (season_make.py adds each finished one). This season is read from the one-year record above.
 ss = json.load(open('seasons.json')) if os.path.exists('seasons.json') else {}
 sy = int(today[:4]); race = {"y": sy, "past": {k: v for k, v in ss.items() if int(k) < sy}} if str(sy - 1) in ss else None
-# Fires by country, season by season (fire_years.py fills ../data/fire_years.json from one satellite, Suomi-NPP). Totals only reach the page.
+# Fires by country, season by season. One satellite for every year: NOAA-20 from 22 Dec 2026 (../data/fire_years_n20.json; Suomi-NPP
+# stopped 2 Nov 2026, and its 2019-2026 counts were within 4% of NOAA-20's each season). Falls back to Suomi-NPP if the NOAA-20 file
+# is missing a season the Suomi-NPP file has. fire_years.py fills both. Totals only reach the page.
 fy = None
-if os.path.exists('../data/fire_years.json'):
+_fp = '../data/fire_years_n20.json'
+try:
+    if not set(json.load(open('../data/fire_years.json')).get('years', {})) <= set(json.load(open(_fp)).get('years', {})): _fp = '../data/fire_years.json'
+except Exception:
+    _fp = '../data/fire_years.json'
+if os.path.exists(_fp):
     try:
-        _f = json.load(open('../data/fire_years.json'))
+        _f = json.load(open(_fp))
         _y = {k: {c: sum(v[c]) for c in ('TH', 'MM', 'LA', 'CN')} | {"nrt": 'NRT' in v.get('src', ''), "empty": v.get('empty', 0), "gap": sum(1 for i in range(31, 120) if not any(v[c][i] for c in ('TH', 'MM', 'LA', 'CN')))} for k, v in sorted(_f.get('years', {}).items())}
         fy = {"y": _y} if len(_y) >= 3 else None
     except Exception as e:
