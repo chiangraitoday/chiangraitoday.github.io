@@ -178,6 +178,8 @@ def send(text, token, flex=None):
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
 LINE_CAP_RED_ONLY = True       # when this month's LINE messages would run out, only a rise to red still goes to LINE
+RED_RESERVE = 4                # LINE free plan: 300 messages a month, counted per follower reached (22 Dec 2026). Other alerts stop while
+                               # fewer than (1 + RED_RESERVE) broadcasts are left, so about four rises to red still reach LINE.
 
 
 def tg_token(raw):
@@ -293,7 +295,7 @@ def main():
     # Telegram joined on 15 Dec 2026 while LINE was already running: post the current level to the channel once, so it is not empty.
     if tg and st and not st.get("tg_on") and not kind and not dry:
         try:
-            send_tg(message("on", v, at, strings()), tg, "on", v, at)
+            send_tg(message("on", v, at, strings()), tg)   # text only (22 Dec 2026)
             print("alert: Telegram channel started")
             log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "on", "pm": round(v), "aqi": us_aqi(v), "at": at.strftime("%Y-%m-%dT%H:%M"),
                  "to": lvl(v), "from": None, "status": "sent", "ch": {"tg": "sent"}})
@@ -311,16 +313,17 @@ def main():
         ch = {}
         if tg:
             try:
-                print("alert: Telegram answered", send_tg(text, tg, kind, v, at)); ch["tg"] = "sent"
+                print("alert: Telegram answered", send_tg(text, tg)); ch["tg"] = "sent"   # text only (22 Dec 2026): alert.py runs before the rebuild, so the picture could be older than the reading
             except Exception as e:
                 print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
         if token:
             left, fol = line_room(token)
-            if left is not None and left < max(1, fol or 1) and not (LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up"):
+            red = LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up"
+            if left is not None and left < max(1, fol or 1) * (1 if red else 1 + RED_RESERVE):
                 print(f"alert: LINE held, {left} messages left this month for {fol} followers"); ch["line"] = "held: quota"
             else:
                 try:
-                    print("alert: LINE answered", send(text, token, card(kind, v, at, strings()))); ch["line"] = "sent"
+                    print("alert: LINE answered", send(text, token)); ch["line"] = "sent"   # text only, as Telegram
                 except Exception as e:
                     print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", "")); ch["line"] = "failed"
         if "sent" not in ch.values():
