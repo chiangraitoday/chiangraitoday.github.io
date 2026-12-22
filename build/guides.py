@@ -17,6 +17,13 @@ MON = {'en': "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
        'th': "ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.".split()}
 
 
+
+def be(s):
+    """Western years to Thai Buddhist years in a text: 2023-2026 becomes 2566-2569."""
+    import re
+    return re.sub(r'\b(19|20)\d\d\b', lambda m: str(int(m[0]) + 543), str(s))
+
+
 def lvl(v): return 0 if v <= 15 else 1 if v <= 25 else 2 if v <= 37.5 else 3 if v <= 75 else 4
 def e(s): return html.escape(str(s), quote=True)
 def pct(a, b): return round(100 * a / b) if b else 0
@@ -158,7 +165,7 @@ def forecast(D, L):
                (f"<p>สถานีในตัวเมืองตอนนี้ (ค่าเฉลี่ย 24 ชั่วโมง): <b>{st['pm']:.0f}</b> · {dot(st['pm'],L)}</p>" if st else "")
         body = [
             ("แม่นแค่ไหน", [x for x in [
-                f"ฤดูหมอกควันปี {se['years']} ({se['n']} วัน) ทายสีของวันถัดไปถูก: หน้านี้ {pct(se['hit'],se['n'])}% แบบจำลองโลก {pct(se['mhit'],se['n'])}% \"เท่ากับเมื่อวาน\" {pct(se['phit'],se['n'])}%" if se.get('n') else None,
+                f"ฤดูหมอกควันปี {be(se['years'])} ({se['n']} วัน) ทายสีของวันถัดไปถูก: หน้านี้ {pct(se['hit'],se['n'])}% แบบจำลองโลก {pct(se['mhit'],se['n'])}% \"เท่ากับเมื่อวาน\" {pct(se['phit'],se['n'])}%" if se.get('n') else None,
                 f"{bk['n']} วันล่าสุด: หน้านี้ถูก {bk['hit']} จาก {bk['n']} วัน แบบจำลองโลก {bk['mhit']} จาก {bk['n']} วัน" if bk.get('n') else None,
                 "ตัวเลขเหล่านี้ทดสอบกับวันที่ผ่านมา ผลจริงเริ่มบันทึก 11 ธ.ค. 2569 และแสดงบนหน้าหลัก",
                 "จุดอ่อน: วันที่ระดับฝุ่นเปลี่ยน ซึ่งทายถูกได้เพียงบางวัน ไม่ใช่ส่วนใหญ่"] if x]),
@@ -482,7 +489,7 @@ def pics(slug, D, seasons, hist, L):
         return [x for x in [
             ("Last three weeks and the next three days" if en else "3 สัปดาห์ที่ผ่านมาและ 3 วันข้างหน้า", fc_chart(D, L) + key(L),
              "Dots: measured 24-hour PM2.5. Dashed: forecasts. Faint bands: the Thai air colors." if en else "จุด: ค่าฝุ่นเฉลี่ย 24 ชั่วโมงที่วัดได้ เส้นประ: พยากรณ์ แถบจาง: สีคุณภาพอากาศของไทย"),
-            (f"Next day's color right, smoke seasons {se.get('years','')}" if en else f"ทายสีวันถัดไปถูก ฤดูหมอกควัน {se.get('years','')}", acc_bars(se, L),
+            (f"Next day's color right, smoke seasons {se.get('years','')}" if en else f"ทายสีวันถัดไปถูก ฤดูหมอกควัน {be(se.get('years',''))}", acc_bars(se, L),
              f"{se.get('n','')} days. In smoke season \"same as yesterday\" is about as good for tomorrow; this page does better two and three days ahead." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน \"เท่ากับเมื่อวาน\" ทายพรุ่งนี้ได้ใกล้เคียงกัน หน้านี้ทำได้ดีกว่าเมื่อทาย 2 และ 3 วันข้างหน้า")] if x[1]]
     if slug == 'kok-river-arsenic':
         pic, names = kok_grid(D.get('riverPts') or {}, L)
