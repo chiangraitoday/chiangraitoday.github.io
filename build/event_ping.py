@@ -78,7 +78,7 @@ def kok_event(D):
           f"Don't drink or cook with river water. Source: Pollution Control Department.")
     th = (f"สารหนูในแม่น้ำกก รอบที่ {r['n']} (เก็บตัวอย่าง {span(r['a'], r['b'], MON_TH)}): เกินมาตรฐาน {len(over)} จาก {n} จุด สูงสุด {r['v'][top]} มก./ล. ที่"
           f"{pt.get(top, {}).get('th', top)} (ค่ามาตรฐาน {RP.get('limit')}) จุดในตัวเมือง{'ผ่านเกณฑ์' if city_ok else 'เกินเกณฑ์'} "
-          f"อย่าดื่มหรือใช้น้ำจากแม่น้ำปรุงอาหาร ที่มา: กรมควบคุมมลพิษ")
+          f"อย่าดื่มน้ำจากแม่น้ำ และอย่านำมาปรุงอาหาร ที่มา: กรมควบคุมมลพิษ")
     return {'key': f"k-{r['n']}", 'what': f"Kok River round {r['n']}: {len(over)} of {n} points over the limit", 'cards': ['kok_en', 'kok_th'], 'en': en, 'th': th}
 
 
@@ -171,7 +171,7 @@ def river_event(D):
     b = abs(w['below'])
     en = (f"{w['en'][0]} is {'over its bank' if ov else 'high'} at {pl(w['en'])}: {round(w['pct'])}% full, {b:.1f} m {'over' if w['below'] < 0 else 'below'} the bank{tE} "
           f"(read at {w['at'][11:16]}). Move cars and valuables to higher ground and stay away from riverbanks. Official warnings: DDPM.")
-    th = (f"{w['th'][0]}ที่{pl(w['th'])}: {'น้ำล้นตลิ่ง' if ov else 'น้ำมาก'} เต็ม {round(w['pct'])}% {b:.1f} ม. {'สูงกว่า' if w['below'] < 0 else 'ต่ำกว่า'}ตลิ่ง{tT} "
+    th = (f"{w['th'][0]}ที่{pl(w['th'])}: {'น้ำล้นตลิ่ง' if ov else 'น้ำมาก'} ระดับน้ำ {round(w['pct'])}% ของความสูงตลิ่ง {'สูงกว่า' if w['below'] < 0 else 'ต่ำกว่า'}ตลิ่ง {b:.1f} ม.{tT} "
           f"วัดเมื่อ {w['at'][11:16]} น. ย้ายรถและของมีค่าขึ้นที่สูง อยู่ห่างจากริมตลิ่ง ติดตามประกาศทางการ: ปภ.")
     return {'group': f"r-{w['id']}", 'lv': lv(w), 'cool': 48, 'what': f"River: {w['en'][0]} at {pl(w['en'])} {round(w['pct'])}% full",
             'cards': ['river_en', 'river_th'], 'en': en, 'th': th}

@@ -136,7 +136,7 @@ def reading(page):
     return v, at
 
 
-HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "ฝุ่นแย่ลง")}
+HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "คุณภาพอากาศแย่ลง")}
 
 
 def parts(kind, v, at, B):
@@ -144,7 +144,7 @@ def parts(kind, v, at, B):
     bth, uband = B
     adv_en, adv_th = advice(v)
     l, u, hm, a = lvl(v), uql(v), at.strftime("%H:%M"), us_aqi(v)
-    he, ht = HEAD.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
+    he, ht = HEAD.get(kind, ("Air got better", "คุณภาพอากาศดีขึ้น"))
     return {"dot_en": UDOT[u], "dot_th": TDOT[l], "he": he, "ht": ht,
             "en": f"US AQI {a} at {hm} · {uband[u]}", "en_adv": adv_en,
             "th": f"PM2.5 {round(v)} มคก./ลบ.ม. เวลา {hm} น. · {bth[l]}", "th_adv": adv_th}
