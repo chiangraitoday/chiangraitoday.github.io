@@ -52,11 +52,18 @@ if Oh:
         med = {hh: statistics.median(v) for hh, v in r.items()}; s_ = mean(list(med.values()))
         P = {hh: v / s_ for hh, v in med.items()}
     if adj: adj["shape"] = len(sd) if P else 0
+# Stopgap (22 Dec 2026, after the 23 Dec forecast fell to 1.1 on the 1.0 floor): when the model's last 24 h is over 2.5 times the
+# station's, the half-change step can push the level below anything ever measured. Then the day level stays at the station's last
+# 24 h (no model change) and the page and cards say the forecast is uncertain. Tested in sree-lab tests/stopgap_test.py: it fires
+# on 5 of 355 smoke-season days and 0 of the last 33; Thai colour 237 -> 237, US 248 -> 249, MAE unchanged. 2.5 is a starting guess.
+UNC = bool(adj) and adj["m24"] > 2.5 * adj["o24"]
+if UNC: adj["unc"] = 1
 def lv(k):                                    # the forecast's day level: station's last 24 h plus half the model's change
+    if UNC: return adj["o24"]
     return max(1.0, adj["o24"] + 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
 def fc(k):                                    # forecast for one future hour
     if not adj: return Mh[k]
-    if not P: return max(1.0, adj["o24"] + (Mh[k] - adj["m24"]) - 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
+    if not P: return adj["o24"] if UNC else max(1.0, adj["o24"] + (Mh[k] - adj["m24"]) - 0.5 * (Md.get(k[:10], adj["m24"]) - adj["m24"]))
     v = lv(k) * P[int(k[11:13])]
     if T in Oh:                               # the first hours start from the last measured hour, fading in 3 h
         hrs = (datetime.datetime.fromisoformat(k) - datetime.datetime.fromisoformat(T)).total_seconds() / 3600
