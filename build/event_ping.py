@@ -1,7 +1,7 @@
 """Event cards (20 Dec 2026, approved by Sree): when something worth posting happens, send Sree a private Telegram note with the
 English and Thai cards and draft captions. Nothing is posted anywhere: Sree says yes in the Chiang Rai Today chat and Claude posts as the Page.
 Events: an earthquake felt or possibly felt in the city (last 24 h, the page's own rule), and a new Kok River test round with a point over the limit.
-Added 20 Dec 13:20 (Sree's yes): smoke (city station orange or red on Thailand's scale; at most once a day, again if it gets worse),
+Added 20 Dec 13:20 (Sree's yes): smoke (city station orange or red on Thailand's scale; at most once in 24 hours, again if it reaches a worse alert level),
 fires (the fire map's record rows 2 to 4: 500+ fires within 150 km, or 150+ with 5+ upwind; at most every 3 days, again if worse),
 rivers (a gauge over 70% full or over its bank; per gauge, at most every 2 days, again if worse).
 Cards are drawn by og_make.py (/<kind>_en.png, /<kind>_th.png). Each event is sent once (data/event_cards.json).
@@ -104,13 +104,17 @@ def smoke_event(D, now):
     if age > 3 or age < -1: return None
     v, l = s['pm'], lvl_th(s['pm'])
     if l < 3: return None
-    from alert import us_aqi
+    from alert import us_aqi, advice, abl
     a, hm, d = us_aqi(v), st['time'][11:16], st['time'][:10]
-    en = (f"Smoke: Chiang Rai's air is {BAND_US[lvl_us(v)].lower()} right now. City station at {hm}: US AQI {a} (PM2.5 {round(v)} µg/m³). "
-          f"Wear an N95 mask outside, keep windows shut, move exercise indoors.")
-    th = (f"ฝุ่น PM2.5 เชียงราย: {BAND_TH[l]} สถานีตัวเมือง เวลา {hm} น. วัดได้ {round(v)} มคก./ลบ.ม. "
-          f"สวมหน้ากาก N95 เมื่อออกนอกบ้าน ปิดหน้าต่าง ออกกำลังกายในร่ม")
-    return {'group': f's-{d}', 'lv': l, 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} at {hm} ({'red' if l == 4 else 'orange'})",
+    nd, m = int(d[8:]), int(d[5:7]) - 1
+    adv_en, adv_th = advice(v)                  # the approved line for this level, the same as the page, the cards and the alerts (23 Dec 2026)
+    en = (f"Air quality in Chiang Rai: {BAND_US[lvl_us(v)]}\n"
+          f"At {hm} on {nd} {MON_EN[m]}, the city station measured US AQI {a}.\n\n{adv_en}\n\n"
+          f"Other parts of the province can differ. Latest reading and the days ahead:\n{BASE}?from=smoke-post")
+    th = (f"คุณภาพอากาศเชียงราย: {BAND_TH[l]}\n"
+          f"วันที่ {nd} {MON_TH[m]} เวลา {hm} น. สถานีในตัวเมืองวัดค่าฝุ่น PM2.5 ได้ {round(v)} มคก./ลบ.ม.\n\n{adv_th}\n\n"
+          f"พื้นที่อื่นในจังหวัดอาจมีค่าต่างจากนี้ ดูค่าล่าสุดและพยากรณ์วันถัดไปได้ที่\n{BASE}?from=smoke-post#th")
+    return {'group': 's', 'lv': abl(v), 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} (US AQI {a}) at {hm}",
             'cards': ['smoke_en', 'smoke_th'], 'en': en, 'th': th}
 
 
