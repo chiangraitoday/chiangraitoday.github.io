@@ -133,7 +133,8 @@ def message(kind, v, at, B):
     # Short on purpose (15 Dec): one headline and one line of advice per language, then a link to the air card.
     p = parts(kind, v, at, B)
     return (f"{p['dot_en']} {p['he']} · {p['en']}\n{p['en_adv']}\n\n{p['dot_th']} {p['ht']} · {p['th']}\n{p['th_adv']}"
-            f"\n\nhttps://chiangraitoday.org/s/air/?v={at:%y%m%d%H}")   # a new link each hour, so LINE and Telegram fetch a fresh preview picture
+            "\n\nhttps://chiangraitoday.org/?from=alert")   # 22 Dec 2026: the home page, whose preview picture is the fixed share.png; the
+                                                          # /s/air/ preview could show an older chart than the reading in the text
 
 
 def card(kind, v, at, B):
@@ -178,6 +179,16 @@ def send(text, token, flex=None):
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
 LINE_CAP_RED_ONLY = True       # when this month's LINE messages would run out, only a rise to red still goes to LINE
+LINE_RED_ONLY_FROM = "2027-02-01"   # from this day, on the free plan only, LINE gets only rises to red (US AQI 151+, PM2.5 55.5+); Telegram keeps every alert (Sree, 22 Dec 2026)
+
+
+def line_free():
+    """True while the LINE account is on the free plan (300 a month), from ../data/line_stats.json. Unknown counts as free."""
+    try:
+        q = json.load(open(os.path.join(HERE, "..", "data", "line_stats.json")))
+        return not (q.get("type") == "limited" and (q.get("limit") or 0) > 300)
+    except Exception:
+        return True
 RED_RESERVE = 4                # LINE free plan: 300 messages a month, counted per follower reached (22 Dec 2026). Other alerts stop while
                                # fewer than (1 + RED_RESERVE) broadcasts are left, so about four rises to red still reach LINE.
 
@@ -214,7 +225,7 @@ def send_tg(text, token, kind=None, v=None, at=None):
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
             print("alert: Telegram refused the picture post, sending text instead")
-    return post("sendMessage", {"chat_id": TG_CHAT, "text": text})
+    return post("sendMessage", {"chat_id": TG_CHAT, "text": text, "link_preview_options": {"is_disabled": True}})   # no preview (22 Dec 2026)
 
 
 def line_room(token):
@@ -319,7 +330,9 @@ def main():
         if token:
             left, fol = line_room(token)
             red = LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up"
-            if left is not None and left < max(1, fol or 1) * (1 if red else 1 + RED_RESERVE):
+            if not red and now.strftime("%Y-%m-%d") >= LINE_RED_ONLY_FROM and line_free():
+                print("alert: LINE held, red alerts only from " + LINE_RED_ONLY_FROM); ch["line"] = "held: red only"
+            elif left is not None and left < max(1, fol or 1) * (1 if red else 1 + RED_RESERVE):
                 print(f"alert: LINE held, {left} messages left this month for {fol} followers"); ch["line"] = "held: quota"
             else:
                 try:

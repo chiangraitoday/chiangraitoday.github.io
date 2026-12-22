@@ -85,10 +85,29 @@ for src in ('log.json', 'live.html'):
         else: log = json.loads(txt)
         if log: break
     except Exception: pass
-if adj and not any(e['d'] == today for e in log):
+_newlog = bool(adj) and not any(e['d'] == today for e in log)   # True only in the build that takes today's entry
+if _newlog:
     log.append({"d": today, "f": {day(k): round(Fd[day(k)], 1) for k in (1, 2, 3) if day(k) in Fd},
                 "m": {day(k): round(Md[day(k)], 1) for k in (1, 2, 3) if day(k) in Md}})
 log = log[-120:]; json.dump(log, open('log.json', 'w'))
+# Level log (22 Dec 2026, independent review): when the forecast log takes today's entry (the first build after midnight), keep the
+# inputs and the day level of each candidate method for the next 3 days, so the permanent method is chosen on live days.
+# page = what the page shows; cur = half the model's change, no stopgap; half = o24 x sqrt(model / m24); same = the last full day
+# measured (yesterday); o24 = the station's last 24 h. Appends to ../data/levels.jsonl. Nothing here reaches the page.
+try:
+    _LF = '../data/levels.jsonl'
+    if _newlog and not (os.path.exists(_LF) and any(json.loads(l).get('d') == today for l in open(_LF) if l.strip())):
+        _o, _m = adj["o24"], adj["m24"]; _y = Od.get(day(-1))
+        _row = {"d": today, "at": bk.strftime('%Y-%m-%dT%H:%M'), "obs": T, "o24": _o, "m24": _m, "unc": int(UNC), "f": {}}
+        for _k in (1, 2, 3):
+            _x = day(_k)
+            if _x in Md:
+                _c = Md[_x]
+                _row["f"][_x] = {"page": round(Fd[_x], 1) if _x in Fd else None, "model": round(_c, 1), "cur": round(max(1.0, _o + 0.5 * (_c - _m)), 1),
+                                 "half": round(_o * math.sqrt(_c / _m), 1) if _m > 0 and _c > 0 else None, "same": round(_y, 1) if _y is not None else None, "o24": _o}
+        open(_LF, 'a').write(json.dumps(_row, separators=(',', ':')) + '\n')
+except Exception as e:
+    print('levels log skipped:', type(e).__name__)
 liveX = [(e['f'][x], e['m'].get(x), Od[x], x) for e in log for x in [(datetime.date.fromisoformat(e['d']) + datetime.timedelta(days=1)).isoformat()] if x in e['f'] and x in Od and x < today]
 live = [r[:3] for r in liveX]   # liveX keeps the date of each checked day (weekly card's forecast check, 20 Dec 2026)
 # Backtest on the station days we hold: yesterday's station level plus half the model's expected change.
@@ -225,14 +244,19 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
 ap = json.load(open('metar.json')) if os.path.exists('metar.json') else None
 D['ap'] = ap and {k: ap[k] for k in ('at', 'vis', 'wind', 'temp', 'wx')}
 sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exists('sat.jpg') else None; D['sat'] = sat and {'day': sat['day']}
-# Alert sign-up (15 Dec 2026; limit fixed 22 Dec): LINE's free plan is 300 messages a month, counted per follower reached (US region, so
-# no paid plan). A 30-day replay gives about 47 alerts a month, so LINE is offered only until it has 6 followers; after that the page
-# offers only the Telegram channel, which has no limit. Telegram is listed first. Followers come from line_stats.py.
+# Alert sign-up (15 Dec 2026; corrected 22 Dec): @469kypvq is a Thailand account (LOG 15 Dec 23:10), so paid plans are available.
+# LINE's own Thai price table (lineforbusiness.com/th/service/line-oa-features, read 22 Dec 2026): Free 300 messages a month,
+# Basic 1,280 baht for 15,000 (extra 0.1 baht each), Pro 1,780 baht for 35,000 (extra 0.06), before 7% VAT. Messages count per
+# follower reached. On the free plan a 30-day replay (about 47 alerts a month) only fits about 6 followers, so LINE is offered until
+# 6; on a paid plan (limit over 300 in line_stats.json) until 150 (Basic: 15,000 / about 100 alerts a month at the season's peak).
+# After that the page offers only the Telegram channel, which has no limit. Telegram is listed first. Numbers come from line_stats.py.
 try:
-    _lf = json.load(open('../data/line_stats.json'))['followers']['followers']
+    _ls = json.load(open('../data/line_stats.json'))
 except Exception:
-    _lf = None
-D['subs'] = {"line": "@469kypvq", "lineOpen": _lf is None or _lf < 6, "tg": "chiangraitoday"}
+    _ls = {}
+_lf = (_ls.get('followers') or {}).get('followers')
+_free = not (_ls.get('type') == 'limited' and (_ls.get('limit') or 0) > 300)   # unknown counts as free, the safe side
+D['subs'] = {"line": "@469kypvq", "lineOpen": _lf is None or _lf < (6 if _free else 150), "lineFree": _free, "tg": "chiangraitoday"}
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
