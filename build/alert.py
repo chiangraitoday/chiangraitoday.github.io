@@ -10,11 +10,14 @@
 # Rule (from 21 Dec 2026; before that, any change touching Thailand's moderate, about 87 messages a month):
 #   - Only a fresh measured reading counts (under 3 hours old). Never the forecast.
 #   - Alert levels on the US AQI: 0 up to 100 (good and moderate), 1 to 150 (unhealthy for sensitive groups),
-#     2 to 200 (unhealthy), 3 to 300 (very unhealthy), 4 above. A message goes out when the alert level changes,
+#     2 to 200 (unhealthy), 3 the same band but PM2.5 over 75 (from 23 Dec 2026: Thailand's advice turns to "stay indoors" there),
+#     4 to 300 (very unhealthy), 5 above. A message goes out when the alert level changes,
 #     so mostly when the air crosses AQI 100 (PM2.5 35.4), about 36 to 48 a month in the 30-day replay.
 #   - At most one message every 3 hours, and none from 23:00 to 06:00 Bangkok time,
 #     except a rise to level 2 (red, AQI 151) or above, which always goes out. A change held back is looked at again next run.
 #   - Words: the English part gives only the US AQI and its band; the Thai part gives only PM2.5 and Thailand's band.
+#   - Advice (from 23 Dec 2026, Sree approved each line): one line per PM2.5 level, the same in both languages (ADVICE below).
+#     It follows Thailand's Department of Health levels, plus the US caution at the low end.
 #   - state "band" keeps Thailand's level for the desk history; "ab" is the alert level.
 #   - The first run with secrets sends one "alerts are on" message with the current reading.
 # ALERT_DRY=1 prints the message instead of sending it, and does not save the state.
@@ -39,15 +42,36 @@ AQB = [(0, 9, 0, 50), (9.1, 35.4, 51, 100), (35.5, 55.4, 101, 150), (55.5, 125.4
 
 
 def abl(v):
-    """Alert level on the US AQI (21 Dec 2026): 0 up to 100, 1 to 150, 2 to 200, 3 to 300, 4 above."""
+    """Alert level: US AQI 0 up to 100, 1 to 150, 2 to 200, 3 the same but PM2.5 over 75 (23 Dec 2026), 4 to 300, 5 above."""
     a = us_aqi(v)
-    return 0 if a <= 100 else 1 if a <= 150 else 2 if a <= 200 else 3 if a <= 300 else 4
+    return 0 if a <= 100 else 1 if a <= 150 else (2 if v <= 75 else 3) if a <= 200 else 4 if a <= 300 else 5
 
 
 def uql(v):
     """US band index, as on the page: 0 good ... 5 hazardous."""
     c = int(v * 10) / 10
     return 0 if c <= 9 else 1 if c <= 35.4 else 2 if c <= 55.4 else 3 if c <= 125.4 else 4 if c <= 225.4 else 5
+
+
+RISK_EN = "Children, older people and anyone with heart or lung disease"
+RISK_TH = "เด็ก ผู้สูงอายุ และผู้ที่มีโรคหัวใจหรือโรคปอด"
+ADVICE = [   # (PM2.5 up to, English, Thai). Approved by Sree 23 Dec 2026; the Thai was back-translated. Change only with his yes.
+    (15, "If you are very sensitive to dust, cut back on long, hard exercise outside.",
+         "ผู้ที่ไวต่อฝุ่นมากควรลดการออกกำลังกายหนักกลางแจ้งเป็นเวลานาน"),
+    (25, f"{RISK_EN}: avoid exercise outside.",
+         f"{RISK_TH} ควรหลีกเลี่ยงการออกกำลังกายกลางแจ้ง"),
+    (35.4, f"Everyone: avoid hard exercise outside. {RISK_EN}: wear a mask and cut time outside.",
+         f"ทุกคนควรหลีกเลี่ยงการออกกำลังกายหนักกลางแจ้ง {RISK_TH} ควรสวมหน้ากากและลดเวลาอยู่กลางแจ้ง"),
+    (75, f"Wear an N95 mask outside and cut time outside. {RISK_EN}: exercise indoors.",
+         f"สวมหน้ากาก N95 เมื่ออยู่กลางแจ้ง และลดเวลาอยู่กลางแจ้ง {RISK_TH} ควรออกกำลังกายในร่ม"),
+    (float("inf"), "Avoid all outdoor activity. Stay indoors with windows shut, and run an air purifier if you have one. If you must go out, wear an N95 mask.",
+         "งดกิจกรรมกลางแจ้ง อยู่ในอาคาร ปิดหน้าต่าง และเปิดเครื่องฟอกอากาศถ้ามี หากจำเป็นต้องออกไปข้างนอก ให้สวมหน้ากาก N95")]
+
+
+def advice(v):
+    """(English, Thai) for a PM2.5 reading. 35.4 is cut like the US AQI cuts it (one decimal), so the line changes with the alert."""
+    c = int(v * 10) / 10
+    return next((en, th) for top, en, th in ADVICE if (c if top == 35.4 else v) <= top)
 
 
 UDOT = "🟢🟡🟠🔴🟣🟤"   # US colours: green, yellow, orange, red, purple, maroon
@@ -64,18 +88,14 @@ def us_aqi(v):
 
 
 def strings():
-    # The page's own words, so the message never drifts from the page. First match English, second Thai.
+    # The page's own band names, so the message never drifts from the page: Thailand's in Thai, the US AQI's in English.
     t = open(os.path.join(HERE, "tpl.html"), encoding="utf-8").read()
     band = [json.loads(m) for m in re.findall(r'\bband:(\[[^\]]*\])', t)]
-    verd = [json.loads(m) for m in re.findall(r'\bverdict:(\[[^\]]*\])', t)]
-    assert len(band) >= 2 and len(verd) >= 2 and all(len(x) == 5 for x in band[:2] + verd[:2])
-    adv_en = [v.split(". ", 1)[1] if ". " in v else "" for v in verd[0]]
-    adv_th = [v.split(" ", 1)[1] if " " in v else "" for v in verd[1]]
-    m = re.search(r'SCX=\{en:\{band:(\[[^\]]*\]),\s*verdict:(\[[^\]]*\])', t)   # the page's US AQI words (21 Dec 2026)
-    uband, uverd = json.loads(m.group(1)), json.loads(m.group(2))
-    assert len(uband) == 6 and len(uverd) == 6
-    uadv = [v.split(". ", 1)[1] if ". " in v else v for v in uverd]
-    return band[0], band[1], adv_en, adv_th, uband, uadv
+    assert len(band) >= 2 and all(len(x) == 5 for x in band[:2])
+    m = re.search(r'SCX=\{en:\{band:(\[[^\]]*\])', t)   # the page's US AQI words (21 Dec 2026)
+    uband = json.loads(m.group(1))
+    assert len(uband) == 6
+    return band[1], uband
 
 
 def reading_live():
@@ -121,12 +141,13 @@ HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตื�
 
 def parts(kind, v, at, B):
     """The English half (US AQI only) and the Thai half (PM2.5 only), 21 Dec 2026."""
-    ben, bth, aen, ath, uband, uadv = B
+    bth, uband = B
+    adv_en, adv_th = advice(v)
     l, u, hm, a = lvl(v), uql(v), at.strftime("%H:%M"), us_aqi(v)
     he, ht = HEAD.get(kind, ("Air got better", "ฝุ่นดีขึ้น"))
     return {"dot_en": UDOT[u], "dot_th": TDOT[l], "he": he, "ht": ht,
-            "en": f"US AQI {a} at {hm} · {uband[u]}", "en_adv": uadv[u],
-            "th": f"PM2.5 {round(v)} มคก./ลบ.ม. เวลา {hm} น. · {bth[l]}", "th_adv": ath[l]}
+            "en": f"US AQI {a} at {hm} · {uband[u]}", "en_adv": adv_en,
+            "th": f"PM2.5 {round(v)} มคก./ลบ.ม. เวลา {hm} น. · {bth[l]}", "th_adv": adv_th}
 
 
 def message(kind, v, at, B):
@@ -267,8 +288,8 @@ def decide(v, at, now, st):
 
 
 def abl_of_band(st):
-    """Alert level to start from when the state only has Thailand's level: 3 and 4 map to orange and red, the rest to 0."""
-    return {3: 1, 4: 2}.get(st.get("band"), 0)
+    """Alert level to start from when the state only has Thailand's level: 3 and 4 map to orange and over 75, the rest to 0."""
+    return {3: 1, 4: 3}.get(st.get("band"), 0)
 
 
 def held_reason(v, at, now, st):
