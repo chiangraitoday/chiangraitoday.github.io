@@ -1,6 +1,8 @@
-"""Quiet log of ten DustBoy community sensors (Chiang Mai University, CCDC). Appends to ../data/dustboy.csv. Nothing here reaches the page.
+"""Quiet log of the DustBoy community sensors in Chiang Rai province (Chiang Mai University, CCDC). Appends to ../data/dustboy.csv. Nothing here reaches the page.
 Why: to see how these low-cost sensors compare with the official stations before any of them is shown as a measurement.
-One call per hour at most: the free account allows ten calls an hour and returns only the ten sensors picked in its settings, and only those online.
+Since 22 Dec 2026 one province call returns every sensor online (37 that day; province set at open-api.cmuccdc.org/setting#province). The first ten keep src "db"; the others are "db2",
+so counts built on the ten (hours_log.py, spikes.py) mean the same as before. The account allows ten calls an hour: the call stops once the hour is logged, and the old ten-sensor call is
+tried only from minute 30, if the province call gave none of the ten.
 Beside each sensor reading it notes GISTDA's estimate for the same district at that moment (from nb.json), because GISTDA keeps only 24 hours of history.
 Official station hours are not logged: Air4Thai's history feed still has them later.
 Only ids and numbers are kept. The reply also carries sensor names; they are not written anywhere.
@@ -18,14 +20,14 @@ def num(v):
     except (TypeError, ValueError): return None
 def fmt(v): return '' if v is None else ('%g' % round(v, 1))
 def sensor_rows(reply):
-    """Rows from the DustBoy reply: one per sensor on our list with a usable hour and PM2.5."""
+    """Rows from the DustBoy reply: one per sensor with a usable hour and PM2.5: "db" for the first ten, "db2" for the rest."""
     out = []
     for s in reply if isinstance(reply, list) else []:
         sid, t, pm = str(s.get('id')), str(s.get('log_datetime') or ''), num(s.get('pm25'))
-        if sid not in NEAR or pm is None: continue
+        if not sid.isdigit() or pm is None: continue
         try: h = datetime.datetime.fromisoformat(t.replace(' ', 'T')).strftime('%Y-%m-%dT%H:00')
         except ValueError: continue
-        out.append([h, 'db', sid, fmt(pm), fmt(num(s.get('daily_pm25'))), ''])
+        out.append([h, 'db' if sid in NEAR else 'db2', sid, fmt(pm), fmt(num(s.get('daily_pm25'))), ''])
     return out
 def gistda_rows(nb):
     """Rows from nb.json for the areas beside our sensors."""
@@ -49,10 +51,13 @@ def main():
         key = (os.environ.get('DUSTBOY_KEY') or (open('dustboy.key').read() if os.path.exists('dustboy.key') else '')).strip()
         if not key: print('dustboy: no key here, sensors not logged')
         else:
-            try:
-                req = urllib.request.Request('https://open-api.cmuccdc.org/api/dustboy/station', headers={'Authorization': 'Bearer ' + key, 'User-Agent': 'chiangraitoday.org community page'})
-                new += sensor_rows(json.load(urllib.request.urlopen(req, timeout=40)))
-            except Exception as e: print('dustboy: no answer this time (%s)' % type(e).__name__)
+            def call(path):
+                req = urllib.request.Request('https://open-api.cmuccdc.org/api/dustboy/' + path, headers={'Authorization': 'Bearer ' + key, 'User-Agent': 'chiangraitoday.org community page'})
+                try: return sensor_rows(json.load(urllib.request.urlopen(req, timeout=40)))
+                except Exception as e: print('dustboy: no answer from %s this time (%s)' % (path, type(e).__name__)); return []
+            got = call('province')
+            if not any(r[1] == 'db' for r in got) and datetime.datetime.now().minute >= 30: got += call('station')
+            new += got
     try: new += gistda_rows(json.load(open('nb.json')))
     except Exception: pass
     new = [r for r in new if tuple(r[:3]) not in have]
@@ -63,7 +68,7 @@ def main():
             w = csv.writer(f, lineterminator='\n')
             if fresh: w.writerow(HEAD)
             w.writerows(sorted(new))
-    print('dustboy log: %d sensor rows and %d estimate rows added' % (sum(r[1] == 'db' for r in new), sum(r[1] == 'gis' for r in new)))
+    print('dustboy log: %d of our ten, %d other sensors and %d estimate rows added' % tuple(sum(r[1] == k for r in new) for k in ('db', 'db2', 'gis')))
 if __name__ == '__main__':
     try: main()
     except Exception as e: print('dustboy log skipped (%s)' % type(e).__name__); sys.exit(0)
