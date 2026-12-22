@@ -58,6 +58,9 @@ def smoke(D, seasons, L):
     last = max(fy) if fy else None
     st = next((s for s in (D.get('st') or {}).get('list', []) if s['id'] == '57t'), None)
     t = (D.get('st') or {}).get('time', '')
+    # From 1 Feb 2027 (Sree's yes, 22 Dec 2026): how often a clean day turns smoky within 3 days. Checked on build/seasons.json,
+    # Feb-Apr 2019-2026: US scale 93 of 219 clean days (AQI 100 or less) went over 100 within 3 days; Thai scale 110 of 256 (37.5).
+    feb = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7))).date() >= dt.date(2027, 2, 1)
     if L == 'en':
         title = "Chiang Rai smoke season: when it starts and how bad it gets"
         desc = f"When is burning season in Chiang Rai? Typically {day(a,L,0)} to {day(b,L,0)}, worst around {day(p,L,0)}. Eight seasons of official PM2.5 data, fires by country, and today's reading."
@@ -68,7 +71,8 @@ def smoke(D, seasons, L):
             ("When it happens", [
                 f"Typical day over the {LIM} limit: {day(a,L,0)} to {day(b,L,0)} (median of the {len(ys)} seasons {ys[0]} to {ys[-1]}).",
                 f"Worst stretch, typically over 75: {day(ba,L,0)} to {day(bb,L,0)}. Peak around {day(p,L,0)}, near {max(med):.0f}." if bad else f"Peak around {day(p,L,0)}, near {max(med):.0f}.",
-                "Rain ends it. The first storms of late April or May usually clear the air within days."]),
+                "Rain ends it. The first storms of late April or May usually clear the air within days."] + ([
+                "From February to April in 2019 to 2026, when a day was at AQI 100 or below, the air went over AQI 100 within the next 3 days about 4 times in 10. One clear day in smoke season doesn't mean the next few will be clear."] if feb else [])),
             ("How bad each season was", [f"Days over {LIM}, by season (1 Jan to 15 May, city station):"] + [
                 f"{y}: {o} days ({o75} over 75)" for y, o, o75 in rows] + [
                 f"Worst: {worst[0]} ({worst[1]} days). Best: {best[0]} ({best[1]} days). Weather drives much of the swing."]),
@@ -94,7 +98,7 @@ def smoke(D, seasons, L):
             ("ช่วงเวลาที่เกิด", [
                 f"ช่วงที่ค่าฝุ่นมักเกิน {LIM}: {day(a,L,0)} ถึง {day(b,L,0)} (ค่ามัธยฐานของ {len(ys)} ฤดู ปี {int(ys[0])+543} ถึง {int(ys[-1])+543})",
                 f"ช่วงหนักที่สุด มักเกิน 75: {day(ba,L,0)} ถึง {day(bb,L,0)} สูงสุดราว {day(p,L,0)} ประมาณ {max(med):.0f}" if bad else f"สูงสุดราว {day(p,L,0)} ประมาณ {max(med):.0f}",
-                "ฝนช่วยยุติฤดูหมอกควัน พายุฝนแรกปลายเมษายนหรือพฤษภาคมมักทำให้อากาศดีขึ้นภายในไม่กี่วัน"]),
+                "ฝนช่วยยุติฤดูหมอกควัน พายุฝนแรกปลายเมษายนหรือพฤษภาคมมักทำให้อากาศดีขึ้นภายในไม่กี่วัน"] + (["ช่วงกุมภาพันธ์ถึงเมษายน ปี 2562 ถึง 2569 วันที่ค่า PM2.5 ไม่เกิน 37.5 มคก./ลบ.ม. ประมาณ 4 ใน 10 ครั้ง ค่าฝุ่นจะเกิน 37.5 ภายใน 3 วันถัดไป อากาศดีหนึ่งวันในฤดูหมอกควันจึงไม่ได้แปลว่าวันถัดไปจะดีด้วย"] if feb else [])),
             ("แต่ละฤดูหนักแค่ไหน", [f"จำนวนวันที่เกิน {LIM} แยกตามฤดู (1 ม.ค. ถึง 15 พ.ค. สถานีในตัวเมือง):"] + [
                 f"{int(y)+543}: {o} วัน (เกิน 75: {o75} วัน)" for y, o, o75 in rows] + [
                 f"หนักที่สุด: {int(worst[0])+543} ({worst[1]} วัน) เบาที่สุด: {int(best[0])+543} ({best[1]} วัน) สภาพอากาศมีผลต่อความแตกต่างมาก"]),
