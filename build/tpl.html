@@ -278,7 +278,7 @@ en:{title:"Chiang Rai Today",where:"Free community page · no ads, no sponsors",
  capEqA:t=>["Small quakes (under 2.5) are shown only within 100 km.",...(t?[]:["The US list shows only larger quakes here."]),"Updated with the page, about once an hour."],
  wlAbout:["The channel shape in the picture is a sketch; the heights are measured.","ThaiWater is run by the Hydro-Informatics Institute. Rivers can rise fast."],
  kgWhere:"Official test points on the Kok, from the Myanmar border to the Mekong.",
- rLeadTap:" Town tap water tests within it.",tapChk:c=>`Last checked: ${c}.`,
+ rLeadTap:"",tapChk:c=>`Last checked: ${c}.`,
  capHillA:["Weather and smoke: Open-Meteo. The smoke figure is the CAMS model, with no station up there to correct it.","Fires: NASA FIRMS, last 24 hours."],
  wlTabs:["Gauges","Map"],rvTabs:["River","Tap water"],
  mapHead:"Rivers we track",mapTap:"Tap a gauge. A sketch, not to scale.",mapMekong:"Mekong",mapNames:{ruak:"Ruak",kham:"Kham"},mapPl:{ruak:"Golden Triangle",kham:"Chiang Saen",ing:"Chiang Khong"},mapJoin:"joins",
@@ -371,7 +371,7 @@ th:{title:"เชียงรายวันนี้",where:"หน้าชุ
  capEqA:t=>["แผ่นดินไหวขนาดเล็ก (ต่ำกว่า 2.5) แสดงเฉพาะในรัศมี 100 กม.",...(t?[]:["ข้อมูลของ USGS แสดงเฉพาะแผ่นดินไหวขนาดใหญ่ในพื้นที่นี้"]),"อัปเดตพร้อมหน้าเว็บ ประมาณชั่วโมงละครั้ง"],
  wlAbout:["รูปร่างร่องน้ำในภาพเป็นภาพร่าง ส่วนระดับความสูงเป็นค่าที่วัดจริง","ThaiWater ดำเนินการโดยสถาบันสารสนเทศทรัพยากรน้ำ ระดับน้ำอาจเพิ่มขึ้นเร็ว"],
  kgWhere:"จุดตรวจวัดของทางการบนแม่น้ำกก จากชายแดนเมียนมาถึงแม่น้ำโขง",
- rLeadTap:" น้ำประปาในเมืองอยู่ในเกณฑ์",tapChk:c=>`ตรวจสอบล่าสุด: ${c}`,
+ rLeadTap:"",tapChk:c=>`ตรวจสอบล่าสุด: ${c}`,
  capHillA:["อากาศและฝุ่นควัน: Open-Meteo ค่าฝุ่นเป็นค่าจากแบบจำลอง CAMS ไม่มีสถานีบนดอยมาปรับแก้","จุดความร้อน: NASA FIRMS ย้อนหลัง 24 ชั่วโมง"],
  wlTabs:["จุดวัด","แผนที่"],rvTabs:["แม่น้ำ","น้ำประปา"],
  mapHead:"แม่น้ำที่เราติดตาม",mapTap:"แตะที่จุดวัด ภาพร่าง ไม่ตามมาตราส่วน",mapMekong:"แม่น้ำโขง",mapNames:{ruak:"รวก",kham:"คำ"},mapPl:{ruak:"สามเหลี่ยมทองคำ",kham:"เชียงแสน",ing:"เชียงของ"},mapJoin:"ไหลลง",
@@ -813,7 +813,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;
      sv.addEventListener("click",pick);sv.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")pick(e)});sv.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")show(null)});
      lg.onclick=e=>{const b=e.target.closest("button");if(b){const i=+b.dataset.i;show(i===csel?null:i)}};show(csel)}}}
   const rv=D.river;$("rvSec").hidden=!rv;
-  if(rv){$("hRiver").textContent=T.hRiver;$("rLead").textContent=T.rLead+(rv.tap&&parseFloat(rv.tap.avg)<parseFloat(rv.tap.limit)?T.rLeadTap:"");$("rAdv").innerHTML=T.rAdv.map(x=>`<li>${x}</li>`).join("");$("rMore").textContent=T.rMore;
+  if(rv){$("hRiver").textContent=T.hRiver;$("rLead").textContent=T.rLead;   // no tap-water reassurance in the summary (Sree, 22 Dec 2026: readers do not trust Thai tap tests; the result stays in the Tap water tab with date and source)$("rAdv").innerHTML=T.rAdv.map(x=>`<li>${x}</li>`).join("");$("rMore").textContent=T.rMore;
     const rm=rv.round.date?Math.floor((Date.now()-Date.parse(rv.round.date))/2629800000):0;
     $("rInfo").innerHTML=[T.rRound(rv.round,lang==="th"?rv.round.when_th:rv.round.when_en),...(rm>=4?[T.rOld(rm)]:[]),`<a href="${rv.round.url}" target="_blank" rel="noopener">${rv.round.official?T.rSrcO:T.rSrc}${(lang==="th"?rv.round.src_th:rv.round.src_en)||"Lanner"}</a>`,`<a href="${rv.map}" target="_blank" rel="noopener">${T.rMap}</a>`,T.rChecked(wd(rv.checked,{day:"numeric",month:"long",year:"numeric"}))].map(x=>`<li>${x}</li>`).join("")}
   {const tp=rv&&rv.tap;$("tapSec").hidden=!tp;if(tp){const dl=x=>wd(x,{day:"numeric",month:"long",year:"numeric"});$("tapHead").textContent=T.tapHead;{const ds=x=>wd(x,{day:"numeric",month:"short",year:"numeric"}),a=parseFloat(tp.avg),L=parseFloat(tp.limit),mx=L*1.4,pc=v=>Math.min(100,v/mx*100).toFixed(1),fi=["river","plant","tap"],ti=["none","lab","day"],r=a/L;
@@ -1138,7 +1138,7 @@ ${aft?`<div class="ev-note${TH?" th":""}">${TH?`อาฟเตอร์ช็�
 <g><circle cx="430" cy="360" r="7" fill="#f2f4f7"/><text x="442" y="367" class="cl2">${TH?"ตัวเมืองเชียงราย":"Chiang Rai city"}</text></g></svg>`;
     const rng=(loc)=>{const d1=fmt(loc,{day:"numeric"}),mo=fmt(loc,{month:"short"});return mo(r.a)===mo(r.b)?`${d1(r.a)}–${d1(r.b)} ${mo(r.b)}`:`${d1(r.a)} ${mo(r.a)} – ${d1(r.b)} ${mo(r.b)}`};
     const tiles=TH?[["รอบที่",String(r.n)],["เก็บตัวอย่าง",rng("th-TH")],["เกินมาตรฐาน",`${over.length} จาก ${n} จุด`],["จุดในตัวเมือง",cityOk?"ผ่านเกณฑ์":"เกินเกณฑ์"]]:[["Test round",String(r.n)],["Sampled",rng("en-GB")],["Over the limit",`${over.length} of ${n} points`],["City points",cityOk?"within":"over"]];
-    const tips=TH?["อย่าดื่มหรือใช้น้ำจากแม่น้ำปรุงอาหาร","งดกินหอยจากแม่น้ำ","น้ำประปาในเมืองผ่านเกณฑ์"]:["Don't drink or cook with river water","Skip river shellfish","Town tap water tests within the limit"];
+    const tips=TH?["อย่าดื่มหรือใช้น้ำจากแม่น้ำปรุงอาหาร","งดกินหอยจากแม่น้ำ"]:["Don't drink or cook with river water","Skip river shellfish"];   // no tap-water line (22 Dec 2026)
     body=`${topX(today)}<div class="ev-ban" style="background:#EE8A2B;color:var(--on-band)"><div class="ev-k${TH?" th":""}">${TH?"สารหนูในแม่น้ำกก":"KOK RIVER ARSENIC"}</div><div class="ev-h${TH?" th":""}">${TH?`ผลรอบใหม่: เกินมาตรฐาน ${over.length} จุด`:`New results: ${over.length} point${over.length>1?"s":""} over the limit`}</div></div>
 <div class="ev-big"><b>${r.v[top]}</b><span>${TH?"มก./ล.":"mg/L"}</span><div class="ev-bs${TH?" th":""}">${nm(top)} · ${TH?"ค่ามาตรฐาน":"limit"} ${RP.limit}</div></div>
 ${map}
