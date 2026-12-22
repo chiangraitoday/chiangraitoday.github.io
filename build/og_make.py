@@ -77,10 +77,11 @@ def main():
     print(f"og: {made} share pages, {shot} pictures" + ("" if exe else " (no Chrome found, general picture used)"))
     # The cards, 1080x1350, drawn from this page's own numbers (?card= in tpl.html):
     # today.png and week.png carry both languages and both numbers (the Page's daily post, launch t20; weekly card t07, approved 20 Dec 2026);
+    # from 22 Dec 2026 today.png is ?cv=bu: US AQI numbers and colours first, Thai lines in PM2.5 and Thailand's bands (Sree's yes).
     # quake_, kok_, smoke_, fire_ and river_*.png are event cards (rules in event_ping.py), sent to Sree by event_ping.py.
     # *_en.png are English only in US AQI (expat groups), *_th.png Thai only in PM2.5 and Thailand's colors (Thai groups, partners). Added 20 Dec 2026.
     if exe:
-        for name, q in [('today', 'daily'), ('week', 'week'), ('today_en', 'daily&cv=en'), ('today_th', 'daily&cv=th'), ('week_en', 'week&cv=en'), ('week_th', 'week&cv=th'),
+        for name, q in [('today', 'daily&cv=bu'), ('week', 'week'), ('today_en', 'daily&cv=en'), ('today_th', 'daily&cv=th'), ('week_en', 'week&cv=en'), ('week_th', 'week&cv=th'),
                         ('quake_en', 'quake&cv=en'), ('quake_th', 'quake&cv=th'), ('kok_en', 'kok&cv=en'), ('kok_th', 'kok&cv=th'),
                         ('smoke_en', 'smoke&cv=en'), ('smoke_th', 'smoke&cv=th'), ('fire_en', 'fire&cv=en'), ('fire_th', 'fire&cv=th'), ('river_en', 'river&cv=en'), ('river_th', 'river&cv=th')]:   # event cards: blank, so not kept, when there is no event
             out = os.path.join(SITE, name + '.png')
