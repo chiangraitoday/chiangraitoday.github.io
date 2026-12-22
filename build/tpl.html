@@ -498,9 +498,9 @@ function scrub(e){const svg=$("strip").querySelector("svg");if(!AIR||!svg)return
 function drawTrend(){const T=L[lang],box=$("trend"),by={};for(const k in AQ)(by[k.slice(0,10)]=by[k.slice(0,10)]||[]).push(AQ[k]);
   const ds=Object.keys(by).filter(d=>by[d].length>=18).sort(),ms=ds.map(d=>avg(by[d])),n=ds.length;if(n<2){box.innerHTML="";$("trLead").innerHTML="";return}
   const ti=ds.indexOf(today),past=ds.map((d,i)=>[d,ms[i]]).filter(x=>x[0]<today).slice(-3).map(x=>x[1]),next=ds.map((d,i)=>[d,ms[i]]).filter(x=>x[0]>today).slice(0,3).map(x=>x[1]);
-  if(past.length&&next.length&&UNC)$("trLead").innerHTML=`<span class="trv tr1">? ${T.trU}</span><span class="trd">${T.trUD(Math.round(avg(past)))}</span>`;
+  if(past.length&&next.length&&UNC)$("trLead").innerHTML=`<span class="trv tr1">${T.trU}</span><span class="trd">${T.trUD(pmV(avg(past)))}</span>`;
   else if(past.length&&next.length){const p=Math.round(avg(past)),q=Math.round(avg(next)),df=q-p,k=df>=3?2:df<=-3?0:1;
-    $("trLead").innerHTML=`<span class="trv tr${k}">${["↘","→","↗"][k]} ${T.trV[k]}</span><span class="trd">${T.trD(p,q)}</span>`}else $("trLead").innerHTML="";
+    $("trLead").innerHTML=`<span class="trv tr${k}">${["↘","→","↗"][k]} ${T.trV[k]}</span><span class="trd">${T.trD(pmV(avg(past)),pmV(avg(next)))}</span>`}else $("trLead").innerHTML="";
   const ph=matchMedia("(max-width:560px)").matches,W=Math.max(280,Math.round(box.clientWidth||330)),H=220,l=2,r=30,t=24,bb=40,pw=W-l-r,phh=H-t-bb,ymax=Math.max(40,Math.max(...ms)*1.15),
    x=i=>l+(i+.5)*pw/n,y=v=>t+(1-Math.min(v,ymax)/ymax)*phh,yb=t+phh,f=v=>v.toFixed(1),line=ms.map((v,i)=>(i?"L":"M")+f(x(i))+" "+f(y(v))).join("");
   let m=`<defs><clipPath id="trclip"><path d="M${l} ${f(y(ms[0]))}L${line.slice(1)}L${l+pw} ${f(y(ms[n-1]))}L${l+pw} ${yb}L${l} ${yb}Z"/></clipPath></defs>`;

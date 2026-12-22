@@ -188,10 +188,10 @@ def kok(D, L):
     src = rv.get('round', {}).get('url') or "https://epo01.pcd.go.th/th/information/more/358"
     if L == 'en':
         title = "Kok River arsenic: latest official test results"
-        desc = f"Arsenic in the Kok River at Chiang Rai: the latest Pollution Control Department round ({rd.get('when_en','')}), every round since March 2025, and tap water."
+        desc = f"Arsenic in the Kok River at Chiang Rai: the latest Pollution Control Department round ({rd.get('when_en','')}), every round since March 2025."
         h1 = "Kok River arsenic"
         lead = e(rd.get('text_en', ''))
-        live = (f"<p>Tap water: average {e(tap['avg'])} mg/L ({e(day(tap['avg_date'],L))}), limit {e(tap['limit'])}.</p>" if tap.get('avg') else "")
+        live = ""   # no tap-water figure here (22 Dec 2026 rule): the measured result stays only in the Kok card's Tap water tab
         body = [("Recent rounds", [hline(*h) for h in hist] + [f"Limit {lim:.3f} mg/L. Source: <a href=\"{e(src)}\">Pollution Control Department reports</a>."]),
                 ("What it means", [
                     "The highest readings are often at the Myanmar border (Tha Ton), so the arsenic is coming from upstream.",
@@ -201,14 +201,14 @@ def kok(D, L):
                     "Skin irritation after river contact: call 1422 (disease control).",
                     "New official results appear here and in the free alerts, usually 3 to 4 weeks after sampling."])]
         faq = [("Is the Kok River safe to swim in?", "The WHO says water with arsenic in it can still be used for bathing; the concern is drinking and cooking with it. If your skin is irritated after river contact, call 1422. Check the latest round for the point nearest you."),
-               ("Is Chiang Rai tap water safe from arsenic?", f"Tests reported an average of {tap.get('avg','')} mg/L in town tap water, under the {tap.get('limit','0.010')} limit." if tap.get('avg') else "Town water is treated; see the live card for the latest tests.")]
+               ("Is Chiang Rai tap water safe from arsenic?", "We don't rate tap water. The latest official test, with its date and source, is in the Kok River card's Tap water tab. If you have doubts, use bottled or filtered water for drinking and cooking.")]
         btn = "Open the Kok River map"
     else:
         title = "สารหนูแม่น้ำกก ผลตรวจทางการล่าสุด"
-        desc = f"สารหนูในแม่น้ำกก จังหวัดเชียงราย ผลตรวจรอบล่าสุดของกรมควบคุมมลพิษ ({rd.get('when_th','')}) ทุกรอบตั้งแต่มีนาคม 2568 และน้ำประปา"
+        desc = f"สารหนูในแม่น้ำกก จังหวัดเชียงราย ผลตรวจรอบล่าสุดของกรมควบคุมมลพิษ ({rd.get('when_th','')}) ทุกรอบตั้งแต่มีนาคม 2568"
         h1 = "สารหนูในแม่น้ำกก"
         lead = e(rd.get('text_th', ''))
-        live = (f"<p>น้ำประปา: เฉลี่ย {e(tap['avg'])} มก./ล. ({e(day(tap['avg_date'],L))}) ค่ามาตรฐาน {e(tap['limit'])}</p>" if tap.get('avg') else "")
+        live = ""
         body = [("ผลตรวจรอบล่าสุด", [hline(*h) for h in hist] + [f"ค่ามาตรฐาน {lim:.3f} มก./ล. ที่มา: <a href=\"{e(src)}\">รายงานของกรมควบคุมมลพิษ</a>"]),
                 ("หมายความว่าอย่างไร", [
                     "ค่าสูงสุดมักอยู่ที่ชายแดนเมียนมา (ท่าตอน) แสดงว่าสารหนูมาจากต้นน้ำ",
@@ -218,7 +218,7 @@ def kok(D, L):
                     "ระคายเคืองผิวหนังหลังสัมผัสน้ำในแม่น้ำ โทร 1422 (กรมควบคุมโรค)",
                     "ผลทางการรอบใหม่จะขึ้นที่นี่และในการแจ้งเตือนฟรี โดยปกติ 3 ถึง 4 สัปดาห์หลังเก็บตัวอย่าง"])]
         faq = [("เล่นน้ำในแม่น้ำกกปลอดภัยไหม", "องค์การอนามัยโลกระบุว่าน้ำที่มีสารหนูยังใช้อาบน้ำได้ ความกังวลหลักคือการดื่มและประกอบอาหาร หากผิวหนังระคายเคืองหลังสัมผัสน้ำในแม่น้ำ โทร 1422 ดูผลรอบล่าสุดของจุดที่ใกล้คุณ"),
-               ("น้ำประปาเชียงรายมีสารหนูไหม", f"ผลตรวจรายงานค่าเฉลี่ย {tap.get('avg','')} มก./ล. ในน้ำประปาในเมือง ต่ำกว่าค่ามาตรฐาน {tap.get('limit','0.010')}" if tap.get('avg') else "น้ำประปาในเมืองผ่านการบำบัด ดูผลล่าสุดบนหน้าหลัก")]
+               ("น้ำประปาเชียงรายมีสารหนูไหม", "เราไม่ประเมินความปลอดภัยของน้ำประปา ผลตรวจทางการล่าสุด พร้อมวันที่และแหล่งที่มา อยู่ในแท็บ \"น้ำประปา\" ของการ์ดแม่น้ำกก ถ้าไม่แน่ใจ ใช้น้ำขวดหรือน้ำกรองสำหรับดื่มและประกอบอาหาร")]
         btn = "เปิดแผนที่แม่น้ำกก"
     return title, desc, h1, lead, live, body, faq, ('rvSec', btn)
 
