@@ -72,6 +72,23 @@ def send(kind, en, th, url='https://chiangraitoday.org/?from=push', hours=3, pos
         print('push: skipped,', type(x).__name__); return 'failed'
 
 
+def count(now=None):
+    """Once a day: how many devices have it on, English and Thai, kept in ../data/push_stats.json for the desk. No codes are kept or printed."""
+    from datetime import datetime, timedelta, timezone
+    try:
+        c, key = cfg(), os.environ.get('PUSH_KEY', '').strip()
+        if not c.get('store') or not key: return
+        p = os.path.join(HERE, '..', 'data', 'push_stats.json'); day = (now or datetime.now(timezone(timedelta(hours=7)))).strftime('%Y-%m-%d')
+        try: st = json.load(open(p))
+        except FileNotFoundError: st = {}
+        if day in st: return
+        r = store(c['store'], {'op': 'list', 'token': token(key)})
+        if not r.get('ok'): print('push: count refused'); return
+        s = [x for x in r['subs'] if good(x)]; th = sum(x.get('lang') == 'th' for x in s)
+        st[day] = {'en': len(s) - th, 'th': th}; json.dump(st, open(p, 'w')); print('push: devices with it on', len(s))
+    except Exception as x: print('push: count skipped,', type(x).__name__)
+
+
 if __name__ == '__main__':
     if os.environ.get('PUSH_TEST') == '1':
         print('push test:', send('test', ('Test: notifications work', 'This is a test from Chiang Rai Today. Nothing has changed in the air.'), ('ทดสอบ: การแจ้งเตือนใช้งานได้', 'ข้อความทดสอบจากเชียงรายวันนี้ คุณภาพอากาศไม่ได้เปลี่ยนแปลง')))

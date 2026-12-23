@@ -91,4 +91,7 @@ if __name__ == '__main__':
     try:                                       # event cards (event_ping.py, 20 Dec 2026): private note to Sree with cards and draft captions
         import event_ping; event_ping.run()
     except Exception as e: print('event card: skipped,', type(e).__name__)
+    try:                                       # once a day: how many devices have notifications on (push_send.py, 24 Dec 2026)
+        import push_send; push_send.count()
+    except Exception as e: print('push: count skipped,', type(e).__name__)
     sys.exit(0)
