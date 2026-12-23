@@ -144,6 +144,12 @@ def main():
             try: print("eq: LINE answered", post_line(T, url, pic, line, l)); ch["line"] = "sent"
             except Exception as x: print("eq: LINE send failed:", type(x).__name__, getattr(x, "code", "")); ch["line"] = "failed"
     ok = "sent" in ch.values()
+    if ok:
+        try:
+            from push_send import send as push
+            r = push("quake", (T["en"], T["den"]), (T["th"], T["dth"]), url, 1)
+            if r != "off": ch["push"] = r
+        except Exception as x: print("eq: push skipped,", type(x).__name__)
     entry = {"t": now.isoformat(timespec="minutes"), "rule": "eq-felt", "kind": f"level{l}", "quake": e[0], "m": e[1], "km": e[5],
              "status": "sent" if ok else "failed", "ch": ch}
     log = (st.get("log") or [])[-49:] + [entry]

@@ -123,6 +123,11 @@ def main():
         if st.get("failed") != r["date"]:          # retried every run; logged once
             log({**entry, "status": "failed"}); json.dump({**st, "failed": r["date"]}, open(STATE, "w"))
         return
+    try:
+        from push_send import send as push
+        r2 = push("kok", (T["head_en"], T["line_en"]), (T["head_th"], T["line_th"]), url, 24)
+        if r2 != "off": ch["push"] = r2
+    except Exception as e: print("kok: push skipped,", type(e).__name__)
     log({**entry, "status": "sent"})
     json.dump({"date": r["date"], "sent": now.isoformat(timespec="minutes")}, open(STATE, "w"))
 

@@ -9,5 +9,27 @@
   "caption": "Chiang Rai next week, {en}: air, rain and temperature. Live, every hour: chiangraitoday.org\n\nสัปดาห์หน้าที่เชียงราย {th}: ฝุ่น ฝน และอุณหภูมิ ดูข้อมูลล่าสุดทุกชั่วโมงได้ที่ chiangraitoday.org",
   "ok": "2026-12-23",
   "from": "2026-12-27"
+ },
+ {
+  "id": "hills-dec31",
+  "date": "2026-12-30",
+  "check": "hills",
+  "img": [
+   "hills_en.png",
+   "hills_th.png"
+  ],
+  "caption": "ใครจะขึ้นดอยไปดูพระอาทิตย์ขึ้นในเช้าวันสุดท้ายของปีบ้าง\nเราบอกไม่ได้ว่าจะมีทะเลหมอกหรือไม่ แต่เตรียมเสื้อกันหนาวไปด้วย และขับรถอย่างระมัดระวัง\nพรุ่งนี้เย็นเราจะลงพยากรณ์สำหรับแสงแรกของปีใหม่\nhttps://chiangraitoday.org/?from=ny-hills-31#th\n\nHeading up for the last sunrise of 2026?\nWe can't promise a sea of mist, but bring a warm layer and drive carefully.\nTomorrow evening: the forecast for the first sunrise of 2027.\nhttps://chiangraitoday.org/?from=ny-hills-31",
+  "ok": "2026-12-23"
+ },
+ {
+  "id": "hills-jan1",
+  "date": "2026-12-31",
+  "check": "hills",
+  "img": [
+   "hills_en.png",
+   "hills_th.png"
+  ],
+  "caption": "ใครจะขึ้นดอยไปรับแสงแรกของปี 2570 บ้าง\nนี่คือพยากรณ์ยามเช้าของวันที่ 1 มกราคม ที่ 5 จุดในเชียงราย มีอุณหภูมิ เมฆ และโอกาสฝน\nเราบอกไม่ได้ว่าจะมีทะเลหมอกหรือไม่ แต่เตรียมเสื้อกันหนาวไปด้วย และขับรถอย่างระมัดระวัง\nดูพยากรณ์ล่าสุดก่อนเดินทาง\nhttps://chiangraitoday.org/?from=ny-hills-01#th\n\nHeading up for the first sunrise of 2027?\nHere is the dawn forecast for 1 January at five spots in Chiang Rai: temperature, cloud and chance of rain.\nWe can't promise a sea of mist, but bring a warm layer and drive carefully.\nCheck the latest forecast before you go.\nhttps://chiangraitoday.org/?from=ny-hills-01",
+  "ok": "2026-12-23"
  }
 ]

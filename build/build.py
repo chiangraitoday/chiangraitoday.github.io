@@ -254,6 +254,8 @@ try:
 except Exception:
     _ls = {}
 _free = not (_ls.get('type') == 'limited' and (_ls.get('limit') or 0) > 300)   # unknown counts as free, the safe side
+_pu = json.load(open('../site.json')).get('push') or {}                 # phone notifications (push_send.py); left out until the key and the list exist
+if _pu.get('key') and str(_pu.get('store', '')).startswith('https://script.google.com/macros/s/'): D['push'] = {"on": bool(_pu.get('on')), "key": _pu['key'], "store": _pu['store']}
 D['subs'] = {"line": "@469kypvq", "lineOpen": True, "lineFree": _free, "tg": "chiangraitoday"}
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None

@@ -96,6 +96,7 @@ def main():
                 ok = False
             if not ok and os.path.exists(out): os.remove(out)
             print('og: card', name, 'made' if ok else 'not made')
+        import hills_post; hills_post.draw(exe, D)   # New Year's hills pictures, 30 and 31 Dec only
 
 
 if __name__ == '__main__':

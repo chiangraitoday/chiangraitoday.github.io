@@ -93,8 +93,13 @@ for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):   # raw NASA fire lists and w
         os.makedirs('../_site/firms', exist_ok=True)
         open(f'../_site/firms/f_{S}.csv', 'w').write(open(f'f_{S}.csv').read()); open(f'../_site/firms/at_{S}.txt', 'w').write(open(f'fat_{S}.txt').read())
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
+if os.path.exists('../assets/sw.js'): open('../_site/sw.js', 'w').write(open('../assets/sw.js').read())   # phone notifications only; no offline copy
+if home:                                       # the test phone's home-screen copy opens with ?push=1 (step 74)
+    _m = json.load(open('../_site/manifest.webmanifest')); _m['start_url'] = '/?push=1'; json.dump(_m, open('../_site/manifest-test.webmanifest', 'w'), ensure_ascii=False)
 if os.path.exists('../assets/privacy.html'):   # /privacy/, required by Meta for the app that posts the daily card to our Page
-    os.makedirs('../_site/privacy', exist_ok=True); open('../_site/privacy/index.html', 'w').write(open('../assets/privacy.html').read())
+    os.makedirs('../_site/privacy', exist_ok=True); _p = open('../assets/privacy.html', encoding='utf-8').read(); _on = bool((cfg.get('push') or {}).get('on'))
+    _p = re.sub(r'<!--push:(on|off)-->(.*?)<!--/push-->', lambda m: m.group(2) if (m.group(1) == 'on') == _on else '', _p, flags=re.S)      # the notification lines appear the day push.on turns true
+    open('../_site/privacy/index.html', 'w', encoding='utf-8').write(_p)
 try:                                     # topic pages /<slug>/ and /th/<slug>/ for search engines; also rewrites sitemap.xml with them. Never stops the build.
     import guides; guides.main()
 except Exception as x:

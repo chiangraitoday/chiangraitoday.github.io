@@ -366,6 +366,14 @@ def main():
                 log({**base, "status": "failed", "detail": ", ".join(f"{k} {x}" for k, x in ch.items()), "ch": ch})
                 json.dump({**st, "held": key}, open(STATE, "w"))
             return
+        try:                                          # phone notifications (24 Dec 2026): same alert, same words; after LINE and Telegram, so it can never hold them up
+            from push_send import send as push
+            p = parts(kind, v, at, strings())
+            bth, uband = strings()                                      # short title for a lock screen: the number; band, hour and advice below it
+            r = push("air", (f"{p['dot_en']} {p['he']}: US AQI {us_aqi(v)}", f"{uband[uql(v)]} at {at:%H:%M}. {p['en_adv']}"),
+                     (f"{p['dot_th']} {p['ht']}: PM2.5 {round(v)}", f"{bth[lvl(v)]} เวลา {at:%H:%M} น.\n{p['th_adv']}"))
+            if r != "off": ch["push"] = r
+        except Exception as e: print("alert: push skipped,", type(e).__name__)
         log({**base, "status": "sent", "ch": ch})
         if ch.get("tg") == "sent" and new: new["tg_on"] = 1
     elif st and not dry:

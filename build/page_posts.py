@@ -1,6 +1,8 @@
 """Approved posts for our own Facebook Page, sent from the cloud so nothing waits for Sree's Mac (his yes, 23 Dec 2026). Page only, never groups.
 The list is ../posts/queue.json. An entry goes out only when it carries "ok" (the day Sree approved those exact pictures and that text).
   one-time:  {"id", "date": "2027-01-03", "img": ["name_en.png", "name_th.png"] (kept in ../posts/, copied to the site by site.py), "caption", "ok"}
+  hills:     a one-time entry with "check": "hills": the build draws its pictures (hills_post.py) and it goes out only if that file's checks pass, and only until
+             17:34; the task on Sree's Mac looks at 17:40 and takes over if it is not on the Page by then.
   weekly:    {"id", "weekday": "Sun", "img": ["week_en.png", "week_th.png"] (cards the build draws), "caption" with {en} and {th} for the next six days, "ok", "from" and "until" (optional)}
 Goes out with the first build from 17:00 to 20:59 Bangkok time, through the smoky-day route (smoke_post.py call, Make.com scenario 9368809): one post,
 both pictures, and a Telegram note to Sree. Free Make plan: 2 active scenarios, both used, so this shares one. The id starts with the date, as that route asks.
@@ -33,13 +35,16 @@ def pick(q, now):
 def copy():
     """site.py: puts the finished pictures of approved one-time entries on the site."""
     for x in queue():
-        if x.get('ok') and x.get('date'):
+        if x.get('ok') and x.get('date') and not x.get('check'):
             for n in map(os.path.basename, x['img']):
                 os.makedirs(os.path.join(SITE, 'posts'), exist_ok=True); shutil.copy(os.path.join(SRC, n), os.path.join(SITE, 'posts', n))
 
 
+def built(x): return 'weekday' in x or 'check' in x       # its pictures are drawn by this build, not kept in ../posts/
+
+
 def payload(x, now, base):
-    sub = '' if 'weekday' in x else 'posts/'
+    sub = '' if built(x) else 'posts/'
     a, b = (f"{base}{sub}{os.path.basename(n)}?v={now:%Y%m%d%H%M}" for n in x['img'])
     s = span(now)
     return {'id': f"{now:%Y%m%d}-{x['id']}", 'test': False, 'what': f"Planned post '{x['id']}' on our Page.", 'caption': x['caption'].replace('{en}', s['en']).replace('{th}', s['th']), 'img1': a, 'img2': b}
@@ -65,7 +70,10 @@ def run(now=None, call=None):
     day = now.strftime('%Y-%m-%d')
     if any(p['t'][:10] == day for p in st['posts']): print('page post: already sent today'); return
     why = stale(now) if 'weekday' in x else None
-    folder = SITE if 'weekday' in x else os.path.join(SITE, 'posts')
+    if x.get('check') == 'hills':
+        if (now.hour, now.minute) >= (17, 34): print('page post: hills, left to the 17:40 task'); return
+        import hills_post; why = hills_post.why_not(now)
+    folder = SITE if built(x) else os.path.join(SITE, 'posts')
     if not why and not all(os.path.exists(os.path.join(folder, os.path.basename(n))) for n in x['img']): why = 'a picture is missing'
     if why:                                            # looked at again with the next build, until 21:00
         print('page post: held,', why)
