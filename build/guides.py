@@ -7,7 +7,7 @@ A problem here never stops the build: site.py calls it inside try/except."""
 import html, json, os, re, statistics as S, datetime as dt
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath('../_site')
-SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes']
+SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa']
 LIM = 37.5                                       # Thai 24-hour PM2.5 standard since June 2023
 BAND = {'en': ["Very good", "Good", "Moderate", "Starting to affect health", "Affects health"],
         'th': ["ดีมาก", "ดี", "ปานกลาง", "เริ่มมีผลกระทบต่อสุขภาพ", "มีผลกระทบต่อสุขภาพ"]}
@@ -496,6 +496,10 @@ def pics(slug, D, seasons, hist, L):
         if not pic: return []
         return [("Every official round at every point" if en else "ทุกรอบตรวจที่ทุกจุด", pic + f'<details class="pn"><summary>{"Which point is which" if en else "จุดตรวจแต่ละหมายเลข"}</summary>{names}</details>',
                  "Columns run from the Myanmar border (1) down to where the Kok meets the Mekong. Tap a square for the value." if en else "คอลัมน์เรียงจากชายแดนเมียนมา (1) ไปถึงจุดที่แม่น้ำกกไหลลงแม่น้ำโขง แตะช่องเพื่อดูค่า")]
+    if slug == 'phu-chi-fa':
+        return [("Clear mornings by month" if en else "ช่วงเช้าที่ฟ้าโปร่ง แยกตามเดือน", pcf_months(L),
+                 "Bars: % of mornings that were mostly clear at dawn. Below: usual dawn low in °C. From 10 years of weather-model history (2016 to 2025), not a sensor." if en else
+                 "แท่ง: ร้อยละของช่วงเช้าที่ฟ้าโปร่ง ตัวเลขด้านล่าง: อุณหภูมิต่ำสุดช่วงเช้าที่พบบ่อย (°C) จากข้อมูลย้อนหลังของแบบจำลองอากาศ 10 ปี (2559 ถึง 2568) ไม่ใช่ค่าจากเครื่องวัด")]
     if slug == 'earthquakes':
         pic = eq_scatter(hist, L)
         return [("Strong quakes since 1976" if en else "แผ่นดินไหวรุนแรงตั้งแต่ปี 2519", pic,
@@ -503,12 +507,130 @@ def pics(slug, D, seasons, hist, L):
     return []
 
 
-OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set()}   # body sections left open; the rest fold behind a tap
+
+# ---------- Phu Chi Fa at sunrise (24 Dec 2026): the next mornings, and what dawn is usually like in each month ----------
+USB = {'en': ["Good", "Moderate", "Unhealthy for sensitive groups", "Unhealthy", "Very unhealthy", "Hazardous"]}
+USC = ['#2EA86E', '#F5CE2E', '#F7851B', '#DC2F2F', '#8E44AD', '#6E1530']
+
+
+def aqi(v):
+    """US AQI from PM2.5: same table and rounding as the page (tpl.html aqi)."""
+    c = int(v * 10) / 10
+    if c > 325.4: return 500
+    r = next(b for b in ((0, 9, 0, 50), (9.1, 35.4, 51, 100), (35.5, 55.4, 101, 150), (55.5, 125.4, 151, 200), (125.5, 225.4, 201, 300), (225.5, 325.4, 301, 500)) if c <= b[1])
+    return int((r[3] - r[2]) / (r[1] - r[0]) * (c - r[0]) + r[2] + .5)
+
+
+def air(v, L):
+    """English in US AQI, Thai in PM2.5 and Thailand's levels (house rule)."""
+    if v is None: return "–"
+    if L == 'th': return f"PM2.5 {rnd(v)}<br>{dot(v, L)}"
+    k = 0 if v <= 9 else 1 if v < 35.5 else 2 if v < 55.5 else 3 if v < 125.5 else 4 if v < 225.5 else 5
+    nm = USB["en"][k]; nw = ' style="white-space:nowrap"' if len(nm) < 15 else ''
+    return f'US\xa0AQI\xa0{aqi(v)}<br><small{nw}><span class="dot" style="background:{USC[k]};margin-left:0"></span>{e(nm)}</small>'
+
+
+def rnd(x): return int(x + .5)                              # rounds halves up, as the page does
+
+
+def tmp(c, L): return f"{rnd(c)}°C" if L == 'th' else f"{rnd(c)}°C ({rnd(c * 9 / 5 + 32)}°F)"
+
+
+def sky(cc, L):
+    k = 0 if cc < 30 else 1 if cc < 70 else 2
+    return (["Mostly clear", "Partly cloudy", "Cloudy"] if L == 'en' else ["ฟ้าโปร่ง", "มีเมฆบางส่วน", "เมฆมาก"])[k]
+
+
+WDAY = {'en': "Mon Tue Wed Thu Fri Sat Sun".split(), 'th': "จ. อ. พ. พฤ. ศ. ส. อา.".split()}
+MONF = {'en': "January February March April May June July August September October November December".split(),
+        'th': "มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม".split()}
+
+
+def phuchifa(D, L):
+    H = D.get('hills') or {}
+    s = next((x for x in H.get('spots', []) if x['en'] == 'Phu Chi Fa'), None)
+    M = json.load(open('pcf_months.json'))['m']
+    mor = (s.get('mor') or [dict(s, day=H['day'])]) if s else []
+    today = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7)))
+    mor = [m for m in mor if m['day'] > today.date().isoformat() or (m['day'] == today.date().isoformat() and today.hour < 9)]
+    en = L == 'en'
+    rows = "".join(f"<tr><td style=\"white-space:nowrap\">{WDAY[L][dt.date.fromisoformat(m['day']).weekday()]} {e(day(m['day'], L, 0))}<br><small>{'sunrise' if en else 'ตะวันขึ้น'} {m['rise']}</small></td>"
+                   f"<td style=\"white-space:nowrap\"><b>{rnd(m['t'])}°C</b>{'' if L == 'th' else '<br><small>' + str(rnd(m['t'] * 9 / 5 + 32)) + '°F</small>'}</td><td>{sky(m['cc'], L)}<br><small>{'rain' if en else 'ฝน'} {m['pp']}%</small></td><td>{air(m['pm'], L)}</td></tr>" for m in mor)
+    at = dt.datetime.fromisoformat(H['at']).astimezone(dt.timezone(dt.timedelta(hours=7))) if H.get('at') else None
+    n = s.get('fires', 0) if s else 0
+    mm = today.month - 1; x = M[mm]
+    clear3 = [M[i]['clear'] for i in (11, 0, 1)]; wet = [M[i] for i in (5, 6, 7)]
+    if en:
+        head = "<tr><th>Morning</th><th>Dawn low</th><th>Sky</th><th>Air</th></tr>"
+        live = (f"<table>{head}{rows}</table><p>Fires seen by satellite within 20 km in the last 24 hours: <b>{n}</b>.</p><p class=\"cap\">Weather forecast made {at:%H:%M}. The table is a forecast, not measured on the hill.</p>") if rows else ""
+        title = "Phu Chi Fa sunrise forecast: dawn temperature, sky, rain and air"
+        desc = "The next mornings at Phu Chi Fa (Phu Chi Fah), Chiang Rai: dawn temperature, cloud, chance of rain, air quality and sunrise time. And what dawn is usually like in each month."
+        h1 = "Phu Chi Fa at sunrise"
+        lead = "The forecast for the next mornings on the hill, and what dawn is usually like in each month."
+        body = [("How to read this", [
+                    "Dawn low is the coldest hour from 05:00 to 07:59, at about 1,490 m. Wind makes it feel colder.",
+                    "Sky is cloud cover at dawn. It does not tell you whether there will be a sea of mist in the valley below.",
+                    "Rain is the highest chance from 05:00 to 09:59.",
+                    "Air is the average from 05:00 to 09:59 from a worldwide model, which often reads low in this area.",
+                    "Weather and air from Open-Meteo, asked again about every three hours."]),
+                ("Which month to go", [
+                    f"December to February is the best mix: {min(clear3)} to {max(clear3)}% of mornings were mostly clear, and it is usually before the worst smoke.",
+                    f"December and January are the coldest: usually about {rnd(M[0]['t'])}°C at dawn, and {rnd(M[0]['lo'])} to {rnd(M[11]['lo'])}°C or below on one morning in ten.",
+                    f"March is often clear of cloud too, but smoke builds up. See <a href=\"/smoke-season/\">smoke season</a>.",
+                    f"June to August: {min(w['clear'] for w in wet)} to {max(w['clear'] for w in wet)}% of mornings were mostly clear, and {min(w['rain'] for w in wet)} to {max(w['rain'] for w in wet)}% had rain."]),
+                ("Before you go", ["Bring a warm layer and a light for the walk up in the dark.", "Trails may close in fire season and heavy rain: check park notices.",
+                    'Roads: <a href="tel:1586">1586</a> (24 h) · Highway Police <a href="tel:1193">1193</a>'])]
+        faq = ([(f"What time is sunrise at Phu Chi Fa?", f"On {day(mor[0]['day'], L)} the sun rises at {mor[0]['rise']}. The sky starts to get light about 25 minutes earlier.")] if mor else []) + [
+               ("How cold is Phu Chi Fa in the morning?", f"In {MONF[L][mm]} the coldest dawn hour is usually about {tmp(x['t'], L)}. On one morning in ten it is {tmp(x['lo'], L)} or below."),
+               ("Will there be a sea of mist?", "We do not forecast it. Valley mist is more likely after a clear, still and damp night, but no forecast here can promise it.")]
+        btn = "All five hill spots on the live page"
+    else:
+        head = "<tr><th>วัน</th><th>ต่ำสุดยามเช้า</th><th>ท้องฟ้า</th><th>ฝุ่น</th></tr>"
+        live = (f"<table>{head}{rows}</table><p>จุดความร้อนจากดาวเทียมในรัศมี 20 กม. ใน 24 ชั่วโมงที่ผ่านมา: <b>{n}</b> จุด</p><p class=\"cap\">พยากรณ์อากาศเมื่อ {at:%H:%M} น. ตารางนี้เป็นค่าพยากรณ์ ไม่ใช่ค่าที่วัดบนดอย</p>") if rows else ""
+        title = "พยากรณ์อากาศภูชี้ฟ้า ช่วงพระอาทิตย์ขึ้น: อุณหภูมิ ท้องฟ้า ฝน และฝุ่น"
+        desc = "ภูชี้ฟ้าเช้าวันพรุ่งนี้หนาวแค่ไหน ฟ้าโปร่งไหม ฝนตกหรือเปล่า ค่าฝุ่นเท่าไร และพระอาทิตย์ขึ้นกี่โมง พร้อมข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
+        h1 = "ภูชี้ฟ้า ช่วงพระอาทิตย์ขึ้น"
+        lead = "พยากรณ์เช้าวันถัดไปบนภูชี้ฟ้า และข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
+        body = [("อ่านตารางนี้อย่างไร", [
+                    "ต่ำสุดยามเช้า คืออุณหภูมิต่ำสุดช่วง 05:00 ถึง 07:59 น. ที่ความสูงประมาณ 1,490 เมตร ถ้ามีลมจะรู้สึกหนาวกว่านี้",
+                    "ท้องฟ้า คือปริมาณเมฆในช่วงเช้า ไม่ได้บอกว่าจะมีทะเลหมอกในหุบเขาด้านล่างหรือไม่",
+                    "ฝน คือโอกาสฝนสูงสุดช่วง 05:00 ถึง 09:59 น.",
+                    "ฝุ่น คือค่าเฉลี่ยช่วง 05:00 ถึง 09:59 น. จากแบบจำลองโลก ซึ่งมักให้ค่าต่ำกว่าความจริงในพื้นที่นี้",
+                    "ข้อมูลอากาศและฝุ่นจาก Open-Meteo อัปเดตประมาณทุก 3 ชั่วโมง"]),
+                ("ไปเดือนไหนดี", [
+                    f"ธันวาคมถึงกุมภาพันธ์เหมาะที่สุด: {min(clear3)} ถึง {max(clear3)}% ของช่วงเช้ามีฟ้าโปร่ง และมักยังไม่ถึงช่วงที่ควันหนักที่สุด",
+                    f"ธันวาคมและมกราคมหนาวที่สุด: ช่วงเช้ามักอยู่ที่ประมาณ {rnd(M[0]['t'])}°C และราว 1 ใน 10 วันจะลดลงถึง {rnd(M[0]['lo'])} ถึง {rnd(M[11]['lo'])}°C หรือต่ำกว่า",
+                    f"มีนาคมเมฆน้อยเช่นกัน แต่ควันเริ่มสะสม ดู<a href=\"/th/smoke-season/\">ฤดูหมอกควัน</a>",
+                    f"มิถุนายนถึงสิงหาคม: ช่วงเช้าที่ฟ้าโปร่งมีเพียง {min(w['clear'] for w in wet)} ถึง {max(w['clear'] for w in wet)}% และมีฝนตก {min(w['rain'] for w in wet)} ถึง {max(w['rain'] for w in wet)}% ของช่วงเช้า"]),
+                ("ก่อนออกเดินทาง", ["เตรียมเสื้อกันหนาว และไฟฉายสำหรับเดินขึ้นตอนที่ยังมืด", "เส้นทางอาจปิดในฤดูไฟป่าและช่วงฝนตกหนัก โปรดตรวจสอบประกาศของอุทยาน",
+                    'สภาพเส้นทาง: <a href="tel:1586">1586</a> (24 ชม.) · ตำรวจทางหลวง <a href="tel:1193">1193</a>'])]
+        faq = ([("พระอาทิตย์ขึ้นที่ภูชี้ฟ้ากี่โมง", f"วันที่ {day(mor[0]['day'], L)} พระอาทิตย์ขึ้นเวลา {mor[0]['rise']} น. ท้องฟ้าจะเริ่มสว่างก่อนหน้านั้นประมาณ 25 นาที")] if mor else []) + [
+               ("ภูชี้ฟ้าตอนเช้าหนาวแค่ไหน", f"เดือน{MONF[L][mm]} อุณหภูมิต่ำสุดช่วงเช้ามักอยู่ที่ประมาณ {tmp(x['t'], L)} และราว 1 ใน 10 วันจะอยู่ที่ {tmp(x['lo'], L)} หรือต่ำกว่า"),
+               ("จะมีทะเลหมอกไหม", "เราไม่ได้พยากรณ์ทะเลหมอก หมอกในหุบเขามักเกิดหลังคืนที่ฟ้าโปร่ง ลมสงบ และอากาศชื้น แต่ข้อมูลในหน้านี้ยืนยันไม่ได้ว่าจะมี")]
+        btn = "ดูยอดดอยทั้ง 5 จุดบนหน้าหลัก"
+    return title, desc, h1, lead, live, body, faq, ('hillSec', btn)
+
+
+def pcf_months(L):
+    """Twelve bars: share of mostly clear mornings, with the usual dawn temperature under each month."""
+    M = json.load(open('pcf_months.json'))['m']; en = L == 'en'
+    x0, w, H0, top = 4, (VW - 8) / 12, 118, 20
+    out = []
+    for i, m in enumerate(M):
+        x = x0 + i * w; h = max(2, (H0 - top) * m['clear'] / 100); best = i in (11, 0, 1)
+        out.append(f'<rect x="{x + 3:.1f}" y="{H0 - h:.1f}" width="{w - 6:.1f}" height="{h:.1f}" rx="3" style="fill:var({"--accent" if best else "--ink3"});opacity:{1 if best else .45}"><title>{MONF[L][i]}: {m["clear"]}%, {rnd(m["t"])}°C</title></rect>'
+                   f'<text class="lb{" b" if best else ""}" x="{x + w / 2:.1f}" y="{H0 - h - 5:.1f}" text-anchor="middle">{m["clear"]}</text>'
+                   f'<text class="ax" x="{x + w / 2:.1f}" y="{H0 + 15}" text-anchor="middle">{MON[L][i]}</text>'
+                   f'<text class="lb{" b" if best else ""}" x="{x + w / 2:.1f}" y="{H0 + 32}" text-anchor="middle">{rnd(m["t"])}°</text>')
+    return svg(H0 + 38, "".join(out), "Percent of mostly clear mornings and usual dawn temperature by month" if en else "ร้อยละของช่วงเช้าที่ฟ้าโปร่ง และอุณหภูมิช่วงเช้าที่พบบ่อย แยกตามเดือน")
+
+
+OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}}   # body sections left open; the rest fold behind a tap
 
 
 # ---------- page shell ----------
-NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes"},
-       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว"}}
+NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn"},
+       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า"}}
 UI = {'en': {'home': "Chiang Rai Today", 'live': "Live now", 'upd': "Updated", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
       'th': {'home': "เชียงรายวันนี้", 'live': "ตอนนี้", 'upd': "อัปเดต", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
@@ -537,7 +659,8 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
     url = f"{base}{'th/' if L == 'th' else ''}{slug}/"
     alt = f"{base}{'' if L == 'th' else 'th/'}{slug}/"
     en, th = f"{base}{slug}/", f"{base}th/{slug}/"
-    home = f"/?from=g-{slug}#{L}"
+    root = "/th/" if L == "th" else "/"            # Thai guides lead to the Thai front page (24 Dec 2026)
+    home = f"{root}?from=g-{slug}" + ("" if L == "th" else "#en")
     secs = "".join((f'<section class="card"><h2>{e(h)}</h2><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></section>' if k in OPEN.get(slug, ()) else
                     f'<details class="card"><summary>{e(h)}</summary><ul>{"".join(f"<li>{x}</li>" for x in xs)}</ul></details>') for k, (h, xs) in enumerate(body) if xs)
     figs = "".join(f'<section class="card fig"><h2>{e(h)}</h2>{p}<p class="cap">{e(c)}</p></section>' for h, p, c in pix if p)
@@ -569,13 +692,13 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <div class="top"><a href="{home}">← {e(UI[L]['home'])}</a><a href="{alt}" hreflang="{'en' if L == 'th' else 'th'}" lang="{'en' if L == 'th' else 'th'}">{e(UI[L]['other'])}</a></div>
 <h1>{e(h1)}</h1>
 <p class="lead">{lead}</p>
-{f'<section class="card live"><p class="k">{e(UI[L]["live"])} · {e(UI[L]["upd"])} {e(day(upd.date(),L))} {upd:%H:%M}</p>{live}</section>' if live else ''}
+{f'<section class="card live"><p class="k">{e(("Next mornings" if L == "en" else "เช้าวันถัดไป") if slug == "phu-chi-fa" else UI[L]["live"])} · {e(UI[L]["upd"])} {e(day(upd.date(),L))} {upd:%H:%M}</p>{live}</section>' if live else ''}
 {figs}
-<p><a class="btn" href="/?from=g-{slug}#{sec}">{e(btn)}</a></p>
+<p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a></p>
 {secs}
 {q}
 <p class="foot nav">{e(UI[L]['more'])}: {nav}</p>
-<p class="foot">{e(UI[L]['free'])} <a href="/">chiangraitoday.org</a></p>
+<p class="foot">{e(UI[L]['free'])} <a href="{root}">chiangraitoday.org</a></p>
 </div>
 </body>
 </html>
@@ -595,7 +718,7 @@ def main():
         for slug in SLUGS:
             try:
                 parts = {'smoke-season': lambda: smoke(D, seasons, L), 'air-quality-forecast': lambda: forecast(D, L),
-                         'kok-river-arsenic': lambda: kok(D, L), 'earthquakes': lambda: quakes(D, hist, L)}[slug]()
+                         'kok-river-arsenic': lambda: kok(D, L), 'earthquakes': lambda: quakes(D, hist, L), 'phu-chi-fa': lambda: phuchifa(D, L)}[slug]()
             except Exception as x:
                 print(f"guides: {slug} {L} skipped ({type(x).__name__}: {x})"); continue
             d = os.path.join(SITE, *(['th'] if L == 'th' else []), slug)
@@ -608,7 +731,8 @@ def main():
             made.append((L, slug))
     if cfg.get('index'):                                   # sitemap: the main page plus each guide with its language pair
         b = cfg['url']
-        urls = [f'<url><loc>{b}</loc><changefreq>hourly</changefreq></url>']
+        pair = f'<xhtml:link rel="alternate" hreflang="en" href="{b}"/><xhtml:link rel="alternate" hreflang="th" href="{b}th/"/>'
+        urls = [f'<url><loc>{b}</loc>{pair}<changefreq>hourly</changefreq></url>', f'<url><loc>{b}th/</loc>{pair}<changefreq>hourly</changefreq></url>']
         for slug in SLUGS:
             if ('en', slug) in made and ('th', slug) in made:
                 pair = f'<xhtml:link rel="alternate" hreflang="en" href="{b}{slug}/"/><xhtml:link rel="alternate" hreflang="th" href="{b}th/{slug}/"/>'

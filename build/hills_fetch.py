@@ -26,8 +26,8 @@ if old and old.get('day') == day and age < 3: keep(f'{age:.1f} h old')
 else:
     try:
         la = ",".join(str(x[2]) for x in SPOTS); lo = ",".join(str(x[3]) for x in SPOTS)
-        w = get(f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m&daily=temperature_2m_max,sunrise&forecast_days=3&timezone=Asia%2FBangkok")
-        a = get(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={la}&longitude={lo}&hourly=pm2_5&forecast_days=3&timezone=Asia%2FBangkok")
+        w = get(f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&hourly=temperature_2m,precipitation_probability,cloud_cover,wind_speed_10m&daily=temperature_2m_max,sunrise&forecast_days=4&timezone=Asia%2FBangkok")
+        a = get(f"https://air-quality-api.open-meteo.com/v1/air-quality?latitude={la}&longitude={lo}&hourly=pm2_5&forecast_days=4&timezone=Asia%2FBangkok")
         out = []
         for (en, th, lat, lon), x, y in zip(SPOTS, w, a):
             h = x['hourly']; pick = lambda key, a0, a1: [v for t, v in zip(h['time'], h[key]) if t[:10] == day and a0 <= int(t[11:13]) <= a1 and v is not None]
@@ -36,6 +36,16 @@ else:
             out.append({"en": en, "th": th, "lat": lat, "lon": lon, "elev": round(x['elevation'] / 10) * 10, "t": round(min(t), 1), "hi": round(x['daily']['temperature_2m_max'][i], 1),
                         "pp": max(pick('precipitation_probability', 5, 9)), "cc": round(sum(pick('cloud_cover', 5, 7)) / 3), "ws": round(max(pick('wind_speed_10m', 5, 7))),
                         "rise": x['daily']['sunrise'][i][11:16], "pm": round(sum(pm) / len(pm), 1) if pm else None})
+        try:                                              # the next mornings at Phu Chi Fa, for its own page (guides.py, 24 Dec 2026); same rules as the card
+            x, y = w[0], a[0]; h, mor = x['hourly'], []
+            for i, d in enumerate(x['daily']['time']):
+                if d < day: continue
+                p = lambda key, a0, a1: [v for t, v in zip(h['time'], h[key]) if t[:10] == d and a0 <= int(t[11:13]) <= a1 and v is not None]
+                pm = [v for t, v in zip(y['hourly']['time'], y['hourly']['pm2_5']) if t[:10] == d and 5 <= int(t[11:13]) <= 9 and v is not None]
+                mor.append({"day": d, "rise": x['daily']['sunrise'][i][11:16], "t": round(min(p('temperature_2m', 5, 7)), 1), "pp": max(p('precipitation_probability', 5, 9)),
+                            "cc": round(sum(p('cloud_cover', 5, 7)) / 3), "ws": round(max(p('wind_speed_10m', 5, 7))), "pm": round(sum(pm) / len(pm), 1) if len(pm) == 5 else None})
+            out[0]['mor'] = mor[:3]
+        except Exception as e: print('hills: mornings skipped,', type(e).__name__)
         json.dump({"at": now.isoformat(timespec='seconds'), "day": day, "spots": out}, open('hills.json', 'w'), ensure_ascii=False); print('hills fetched for', day)
     except Exception as e:
         if old and old.get('day') == day: keep('fetch did not work')

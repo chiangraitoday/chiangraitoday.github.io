@@ -16,20 +16,29 @@ img = cfg['url'] + 'share.png?v=dark1' if os.path.exists('../assets/share.png') 
 home = all(os.path.exists(f'../assets/icon-{n}.png') for n in (180, 192, 512))
 app = '<link rel="apple-touch-icon" href="/icon-180.png?v=2"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#E8EEEC"><meta name="apple-mobile-web-app-title" content="Chiang Rai"><meta name="mobile-web-app-capable" content="yes">' if home else ''
 og = f'<meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">' if img else ''
-doc = f'''<!doctype html>
-<html>
+# Two front pages, one page (24 Dec 2026): / and /th/ carry the same body; only the title, description, address and default language differ,
+# so search engines can show each language. / keeps following the phone's language, as before.
+FRONT = {
+ 'en': ("Chiang Rai air quality today: PM2.5, AQI, weather and fires · Chiang Rai Today", "Air quality (AQI, PM2.5), smoke, fires, weather, rivers and earthquakes for Chiang Rai on one page, updated through the day. Free, no ads."),
+ 'th': ("ฝุ่น PM2.5 เชียงรายวันนี้ สภาพอากาศ และจุดความร้อน · เชียงรายวันนี้", "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย ในหน้าเดียว อัปเดตตลอดวัน ใช้ฟรี ไม่มีโฆษณา")}
+def front(g):
+  title, desc = FRONT[g]; url = cfg['url'] + ('th/' if g == 'th' else '')
+  head_ = re.sub(r'<title>.*?</title>', lambda m: f'<title>{title}</title>', head, count=1, flags=re.S)
+  return f'''<!doctype html>
+<html{' lang="th"' if g == 'th' else ''}>
 <head>
 <meta charset="utf-8">
-<script>/* The html tag carries no language on purpose: this sets it before anything loads, so browsers do not offer to "translate" English as if it were Thai. Say the page's real language before it loads, so browsers do not offer to "translate" English as if it were Thai. Same rule as the page: #th or #en, then the saved choice, then the phone. */try{{var h=location.hash.slice(1).toLowerCase(),s=null;try{{s=localStorage.getItem("cr-lang")}}catch(e){{}}document.documentElement.lang=(h==="th"||h==="en")?h:(s==="th"||s==="en")?s:((navigator.language||"").toLowerCase().indexOf("th")===0?"th":"en")}}catch(e){{}}</script>
+<script>/* The html tag carries no language on purpose: this sets it before anything loads, so browsers do not offer to "translate" English as if it were Thai. Say the page's real language before it loads, so browsers do not offer to "translate" English as if it were Thai. Same rule as the page: #th or #en, then the saved choice, then the phone. */try{{var h=location.hash.slice(1).toLowerCase(),s=null;try{{s=localStorage.getItem("cr-lang")}}catch(e){{}}if(/^\\/th\\/?$/.test(location.pathname))s="th";document.documentElement.lang=(h==="th"||h==="en")?h:(s==="th"||s==="en")?s:((navigator.language||"").toLowerCase().indexOf("th")===0?"th":"en")}}catch(e){{}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="{desc}">
 {'' if cfg.get('index') else '<meta name="robots" content="noindex">'}
-<link rel="canonical" href="{cfg['url']}">
+<link rel="canonical" href="{url}">
+<link rel="alternate" hreflang="en" href="{cfg['url']}"><link rel="alternate" hreflang="th" href="{cfg['url']}th/"><link rel="alternate" hreflang="x-default" href="{cfg['url']}">
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": "Chiang Rai Today", "alternateName": ["เชียงรายวันนี้", "chiangraitoday.org"], "url": cfg["url"], "inLanguage": ["th", "en"]}, ensure_ascii=False)}</script>
 <meta property="og:title" content="Chiang Rai Today · เชียงรายวันนี้">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
-<meta property="og:url" content="{cfg['url']}">
+<meta property="og:url" content="{url}">
 {og}
 {fb}
 <link rel="icon" href="{icon}">
@@ -37,15 +46,17 @@ doc = f'''<!doctype html>
 {gc}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
-{head.strip()}
+{head_.strip()}
 </head>
 <body>
 {body.strip()}
 </body>
 </html>
 '''
-os.makedirs('../_site', exist_ok=True)
+doc = front('en')
+os.makedirs('../_site/th', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)
+open('../_site/th/index.html', 'w').write(front('th'))
 try:                                     # today's Facebook post text and picture link, for Make.com to read each morning (19 Dec 2026); never stops the build
     import fb_post
     _now = fb_post.datetime.now(fb_post.BKK); _img, _cap = fb_post.post_text(_now, cfg['url'])
@@ -60,7 +71,8 @@ try:                                     # today's Facebook post text and pictur
         _held = f'freshness not readable ({type(e).__name__})'
     if _held: print('fb_today.json: post held,', _held)
     json.dump({'date': 'held' if _held else _day, 'held': _held, 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
-except Exception as e: print('fb_today.json not written:', type(e).__name__)
+    import page_posts; page_posts.write(_now, cfg['url'], _held)      # approved Page posts (24 Dec 2026): /fb_extra.json, read by Make.com at 17:30
+except Exception as e: print('fb_today.json or fb_extra.json not written:', type(e).__name__)
 try:                                     # /fb: the short link in the daily Facebook caption (21 Dec 2026); forwards to the page tagged with the reader's Bangkok date
     os.makedirs('../_site/fb', exist_ok=True)
     open('../_site/fb/index.html', 'w').write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chiang Rai Today</title><meta name="robots" content="noindex"><link rel="canonical" href="' + cfg['url'] + '"><noscript><meta http-equiv="refresh" content="0;url=/?from=fb-daily"></noscript><script>var d=new Date(Date.now()+7*36e5).toISOString();location.replace("/?from=fb-daily-"+d.slice(5,7)+d.slice(8,10)+location.hash)</script></head><body><p><a href="/?from=fb-daily">Chiang Rai Today</a></p></body></html>\n')
