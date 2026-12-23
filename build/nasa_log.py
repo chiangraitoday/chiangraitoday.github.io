@@ -62,3 +62,7 @@ if __name__ == '__main__':
         import gistda_log; gistda_log.run()
     except Exception as e:
         print('gistda: skipped,', type(e).__name__)
+    try:   # Kok River flood rules, silent (step 31, 23 Dec 2026)
+        import flood_log; flood_log.run()
+    except Exception as e:
+        print('flood: skipped,', type(e).__name__)
