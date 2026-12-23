@@ -71,8 +71,8 @@ try:                                     # today's Facebook post text and pictur
         _held = f'freshness not readable ({type(e).__name__})'
     if _held: print('fb_today.json: post held,', _held)
     json.dump({'date': 'held' if _held else _day, 'held': _held, 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
-    import page_posts; page_posts.write(_now, cfg['url'], _held)      # approved Page posts (24 Dec 2026): /fb_extra.json, read by Make.com at 17:30
-except Exception as e: print('fb_today.json or fb_extra.json not written:', type(e).__name__)
+    import page_posts; page_posts.copy()      # pictures of approved one-time Page posts (24 Dec 2026)
+except Exception as e: print('fb_today.json or post pictures not written:', type(e).__name__)
 try:                                     # /fb: the short link in the daily Facebook caption (21 Dec 2026); forwards to the page tagged with the reader's Bangkok date
     os.makedirs('../_site/fb', exist_ok=True)
     open('../_site/fb/index.html', 'w').write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chiang Rai Today</title><meta name="robots" content="noindex"><link rel="canonical" href="' + cfg['url'] + '"><noscript><meta http-equiv="refresh" content="0;url=/?from=fb-daily"></noscript><script>var d=new Date(Date.now()+7*36e5).toISOString();location.replace("/?from=fb-daily-"+d.slice(5,7)+d.slice(8,10)+location.hash)</script></head><body><p><a href="/?from=fb-daily">Chiang Rai Today</a></p></body></html>\n')
