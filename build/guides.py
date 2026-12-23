@@ -7,7 +7,7 @@ A problem here never stops the build: site.py calls it inside try/except."""
 import html, json, os, re, statistics as S, datetime as dt
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath('../_site')
-SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa']
+SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa', 'mae-sai-air', 'kok-river-level']
 LIM = 37.5                                       # Thai 24-hour PM2.5 standard since June 2023
 BAND = {'en': ["Very good", "Good", "Moderate", "Starting to affect health", "Affects health"],
         'th': ["ดีมาก", "ดี", "ปานกลาง", "เริ่มมีผลกระทบต่อสุขภาพ", "มีผลกระทบต่อสุขภาพ"]}
@@ -496,6 +496,12 @@ def pics(slug, D, seasons, hist, L):
         if not pic: return []
         return [("Every official round at every point" if en else "ทุกรอบตรวจที่ทุกจุด", pic + f'<details class="pn"><summary>{"Which point is which" if en else "จุดตรวจแต่ละหมายเลข"}</summary>{names}</details>',
                  "Columns run from the Myanmar border (1) down to where the Kok meets the Mekong. Tap a square for the value." if en else "คอลัมน์เรียงจากชายแดนเมียนมา (1) ไปถึงจุดที่แม่น้ำกกไหลลงแม่น้ำโขง แตะช่องเพื่อดูค่า")]
+    if slug == 'mae-sai-air':
+        return [("Bad-air days each season" if en else "จำนวนวันที่ฝุ่นเกินมาตรฐานในแต่ละฤดู", maesai_bars(L),
+                 "Days over US AQI 100 (24-hour average), 1 January to 15 May." if en else "จำนวนวันที่ค่าเฉลี่ย 24 ชั่วโมงเกิน 37.5 มคก./ลบ.ม. ช่วง 1 ม.ค. ถึง 15 พ.ค.")]
+    if slug == 'kok-river-level':
+        return [] if not kok_years(D, L) else [("Highest level each year" if en else "ระดับน้ำสูงสุดของแต่ละปี", kok_years(D, L),
+                 "Meters above or below the top of the bank (dashed line) at the city gauge. Red: over the bank." if en else "หน่วยเป็นเมตร เทียบกับขอบตลิ่ง (เส้นประ) ที่จุดวัดในตัวเมือง สีแดง: น้ำล้นตลิ่ง")]
     if slug == 'phu-chi-fa':
         return [("Clear mornings by month" if en else "ช่วงเช้าที่ฟ้าโปร่ง แยกตามเดือน", pcf_months(L),
                  "Bars: % of mornings that were mostly clear at dawn. Below: usual dawn low in °C. From 10 years of weather-model history (2016 to 2025), not a sensor." if en else
@@ -624,13 +630,166 @@ def pcf_months(L):
                    f'<text class="lb{" b" if best else ""}" x="{x + w / 2:.1f}" y="{H0 + 32}" text-anchor="middle">{rnd(m["t"])}°</text>')
     return svg(H0 + 38, "".join(out), "Percent of mostly clear mornings and usual dawn temperature by month" if en else "ร้อยละของช่วงเช้าที่ฟ้าโปร่ง และอุณหภูมิช่วงเช้าที่พบบ่อย แยกตามเดือน")
 
+# ---------- Mae Sai air and Kok River level (24 Dec 2026). Past figures: place_stats.json (made by tests/place_stats.py in the private repo) ----------
+def md(s, L): return day('2025-' + s, L, 0)                # '02-13' as a date without a year
 
-OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}}   # body sections left open; the rest fold behind a tap
+
+def line_now(v, L):
+    """English in US AQI, Thai in PM2.5, on one line."""
+    return air(v, L).replace('<br>', ' · ')
+
+
+def maesai(D, L):
+    P = json.load(open('place_stats.json'))['maesai']; en = L == 'en'; Q = P['us' if en else 'th']
+    st = D.get('st') or {}; by = {s['id']: s for s in st.get('list', [])}; m, c = by.get('73t'), by.get('57t'); t = st.get('time', '')
+    gen = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7)))
+    if t and (gen - dt.datetime.fromisoformat(t + ':00+07:00')).total_seconds() > 6 * 3600: m = None          # an old reading is not "now"
+    sai = next((w for w in (D.get('wl') or {}).get('st', []) if w['id'] == 1225531), None)
+    p, n = pct(P['higher'], P['pairs']), len(Q['days']); mo = Q['months']; worst = max(Q['days'], key=lambda y: Q['days'][y][0]); best = min(Q['days'], key=lambda y: Q['days'][y][0])
+    adv = ''
+    if m:
+        from alert import advice
+        adv = advice(m['pm'])[0 if en else 1]
+    if en:
+        live = (f"<p>Mae Sai: <b>{line_now(m['pm'], L)}</b></p>" + (f"<p>Chiang Rai city: {line_now(c['pm'], L)}</p>" if c else "") + f"<p>{e(adv)}</p>"
+                f"<p class=\"cap\">Official stations, average of the last 24 hours, read at {t[11:16]}. Mae Sai's is at the Mae Sai Health Office. Advice based on Thai health guidance.</p>") if m else "<p>The Mae Sai station has no recent reading. Please check again later.</p>"
+        title = "Mae Sai air quality today: AQI and smoke season"
+        desc = f"Mae Sai's official air quality reading, beside Chiang Rai city's. In eight smoke seasons Mae Sai's air was worse than the city's on {p}% of days, and its season starts earlier."
+        h1 = "Mae Sai air quality"
+        lead = f"The official reading for Mae Sai, beside Chiang Rai city's. In smoke season, Mae Sai's air was worse than the city's on <b>{p}% of days</b>."
+        body = [("When smoke season comes to Mae Sai", [
+                    f"In a typical year Mae Sai's air is over US AQI 100 from about {md(Q['season'][0], L)} to {md(Q['season'][1], L)}. In Chiang Rai city that starts about {md(Q['city'][0], L)}.",
+                    f"February shows the difference most: {mo['2'][0]}% of days over US AQI 100 in Mae Sai, {mo['2'][1]}% in the city.",
+                    f"March is the worst month: {mo['3'][0]}% of days in Mae Sai, {mo['3'][1]}% in the city. April: {mo['4'][0]}% and {mo['4'][1]}%."]),
+                ("How bad it gets", [
+                    f"Most days over US AQI 100 in one season: {Q['days'][worst][0]} of 135, in {worst}. Fewest: {Q['days'][best][0]}, in {best}.",
+                    f"The worst day was {day(P['max'][1], L)}, when the day's average went past the top of the US scale (500)."]),
+                ("What this page can't tell you", [
+                    "It is one station in the town. Air near a fire or a busy road can be much worse.",
+                    "We don't make a forecast for Mae Sai. Our forecast is for Chiang Rai city.",
+                    f"Past figures: {P['pairs']:,} days with a reading at both stations, 1 January to 15 May, {P['from']} to {P['to']}, from the Pollution Control Department's yearly reports."])]
+        if sai: body.append(("The Sai River", [f"At the First Friendship Bridge the water is <b>{abs(sai['below']):.1f} m {'below' if sai['below'] >= 0 else 'above'}</b> the top of the bank (read {sai['at'][11:16]}).", "More rivers: <a href=\"/kok-river-level/\">river levels</a>."]))
+        faq = [("Is the air in Mae Sai worse than in Chiang Rai city?", f"In smoke season, usually yes: on {p}% of days from January to mid-May, {P['from']} to {P['to']}."),
+               ("When is smoke season in Mae Sai?", f"Typically from about {md(Q['season'][0], L)} to {md(Q['season'][1], L)}, worst in March and early April.")]
+        btn = "See every area on the live page"
+    else:
+        live = (f"<p>แม่สาย: <b>{line_now(m['pm'], L)}</b></p>" + (f"<p>ตัวเมืองเชียงราย: {line_now(c['pm'], L)}</p>" if c else "") + f"<p>{e(adv)}</p>"
+                f"<p class=\"cap\">สถานีทางการ ค่าเฉลี่ย 24 ชั่วโมงล่าสุด ณ เวลา {t[11:16]} น. สถานีแม่สายตั้งอยู่ที่สำนักงานสาธารณสุขอำเภอแม่สาย คำแนะนำอ้างอิงกรมอนามัย</p>") if m else "<p>ขณะนี้ไม่มีค่าล่าสุดจากสถานีแม่สาย โปรดกลับมาดูใหม่ภายหลัง</p>"
+        title = "ฝุ่น PM2.5 แม่สายวันนี้ และฤดูหมอกควัน"
+        desc = f"ค่าฝุ่น PM2.5 แม่สายจากสถานีทางการ เทียบกับตัวเมืองเชียงราย ใน 8 ฤดูหมอกควันที่ผ่านมา แม่สายมีฝุ่นสูงกว่าตัวเมือง {p}% ของจำนวนวัน และเริ่มเร็วกว่า"
+        h1 = "ฝุ่น PM2.5 แม่สาย"
+        lead = f"ค่าฝุ่นแม่สายจากสถานีทางการ เทียบกับตัวเมืองเชียงราย ในฤดูหมอกควัน แม่สายมีฝุ่นสูงกว่าตัวเมือง <b>{p}% ของจำนวนวัน</b>"
+        body = [("ฤดูหมอกควันของแม่สาย", [
+                    f"ในปีปกติ ค่าฝุ่นแม่สายเกินมาตรฐาน 37.5 ตั้งแต่ราว {md(Q['season'][0], L)} ถึง {md(Q['season'][1], L)} ส่วนตัวเมืองเชียงรายเริ่มราว {md(Q['city'][0], L)}",
+                    f"เดือนกุมภาพันธ์ต่างกันมากที่สุด: แม่สายเกินมาตรฐาน {mo['2'][0]}% ของจำนวนวัน ตัวเมือง {mo['2'][1]}%",
+                    f"เดือนมีนาคมหนักที่สุด: แม่สาย {mo['3'][0]}% ของจำนวนวัน ตัวเมือง {mo['3'][1]}% เดือนเมษายน: {mo['4'][0]}% และ {mo['4'][1]}%"]),
+                ("หนักแค่ไหน", [
+                    f"ฤดูที่เกินมาตรฐานมากวันที่สุด: {Q['days'][worst][0]} จาก 135 วัน ในปี {be(worst)} น้อยที่สุด: {Q['days'][best][0]} วัน ในปี {be(best)}",
+                    f"วันที่หนักที่สุดคือ {day(P['max'][1], L)} ค่าเฉลี่ย 24 ชั่วโมงสูงถึง {P['max'][0]:.0f} มคก./ลบ.ม."]),
+                ("สิ่งที่หน้านี้บอกไม่ได้", [
+                    "ค่านี้มาจากสถานีเดียวในตัวอำเภอ บริเวณใกล้จุดเผาหรือถนนที่รถมากอาจมีฝุ่นสูงกว่านี้มาก",
+                    "เราไม่ได้พยากรณ์ฝุ่นของแม่สาย พยากรณ์ของเราเป็นของตัวเมืองเชียงราย",
+                    f"ข้อมูลย้อนหลัง: {P['pairs']:,} วันที่มีค่าจากทั้งสองสถานี 1 ม.ค. ถึง 15 พ.ค. ปี {be(P['from'])} ถึง {be(P['to'])} จากรายงานประจำปีของกรมควบคุมมลพิษ"])]
+        if sai: body.append(("แม่น้ำสาย", [f"ที่สะพานมิตรภาพแห่งที่ 1 ระดับน้ำ<b>{'ต่ำกว่า' if sai['below'] >= 0 else 'สูงกว่า'}ขอบตลิ่ง {abs(sai['below']):.1f} เมตร</b> (เวลา {sai['at'][11:16]} น.)", "แม่น้ำอื่น ๆ ในจังหวัด: <a href=\"/th/kok-river-level/\">ระดับน้ำ</a>"]))
+        faq = [("ฝุ่นแม่สายหนักกว่าตัวเมืองเชียงรายไหม", f"ในฤดูหมอกควันมักหนักกว่า: {p}% ของจำนวนวันช่วงมกราคมถึงกลางพฤษภาคม ปี {be(P['from'])} ถึง {be(P['to'])}"),
+               ("ฤดูหมอกควันแม่สายช่วงไหน", f"โดยทั่วไปราว {md(Q['season'][0], L)} ถึง {md(Q['season'][1], L)} หนักที่สุดในเดือนมีนาคมและต้นเดือนเมษายน")]
+        btn = "ดูทุกพื้นที่บนหน้าหลัก"
+    return title, desc, h1, lead, live, body, faq, ('nbSec', btn)
+
+
+def koklevel(D, L):
+    P = json.load(open('place_stats.json'))['kok']; en = L == 'en'; W = D.get('wl') or {}; S_ = W.get('st') or []; w = next((x for x in S_ if x['id'] == 479230), None)
+    gen = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7)))
+    if w and (gen - dt.datetime.fromisoformat(w['at'] + ':00+07:00')).total_seconds() > 6 * 3600: w = None
+    side = lambda x: (f"{abs(x['below']):.1f} m {'below' if x['below'] >= 0 else 'above'}" if en else f"{'ต่ำกว่า' if x['below'] >= 0 else 'สูงกว่า'} {abs(x['below']):.1f} ม.")
+    rows = "".join(f"<tr><td>{e((x['en'] if en else x['th'])[0])}<br><small>{e((x['en'] if en else x['th'])[1])}</small></td><td><b style=\"white-space:nowrap\">{side(x)}</b></td><td>{max(0, round(x['pct']))}%</td></tr>" for x in S_)
+    near = P['near']; ov = P['over']; ys = [y for y in (W.get('years') or {}).get('y', []) if y[1] > 0]; top = max(ys, key=lambda y: y[1]) if ys else None
+    yl = ", ".join(str(y[0]) for y in ys[:-1]) + " and " + str(ys[-1][0]) if len(ys) > 1 else ""; ylt = " ".join(be(y[0]) for y in ys[:-1]) + " และ " + be(ys[-1][0]) if len(ys) > 1 else ""
+    if en:
+        live = (f"<p>Kok River at Mae Fah Luang Bridge: <b>{side(w)}</b> the top of the bank ({max(0, round(w['pct']))}% full).</p>"
+                f"<table><tr><th>River</th><th>From the top of the bank</th><th>Full</th></tr>{rows}</table>"
+                f"<p class=\"cap\">Gauges read at {w['at'][11:16]}. These are readings, not a forecast. In heavy rain, check official warnings. Disaster hotline: <a href=\"tel:1784\">1784</a>.</p>") if w else "<p>The city gauge has no recent reading. In heavy rain, check official warnings. Disaster hotline: <a href=\"tel:1784\">1784</a>.</p>"
+        title = "Kok River level in Chiang Rai now, and past floods"
+        desc = "How high the Kok River is in Chiang Rai city right now against the top of its bank, with five more gauges in the province, and how high it has gone each year since 2020."
+        h1 = "Kok River level"
+        lead = "How far the water is from the top of the bank in Chiang Rai city, and how high it has gone since 2020."
+        body = [("When the river runs high", [
+                    f"August and September: the water came within 2 m of the top of the bank on {near['8']}% of days in August and {near['9']}% in September.",
+                    f"July {near['7']}%, October {near['10']}%. May, June and November: almost never.",
+                    f"It went over the bank at the city gauge in {yl}, always between late July and mid-September." if yl else None]),
+                ("How fast it can rise", [
+                    f"The fastest rise since 2020 was in September 2024: about {P['rise'][0]:.1f} m in 24 hours.",
+                    f"A rise of more than 1 m in 24 hours is rare: {P['fast'][0]} of the {P['fast'][1]:,} days measured."]),
+                ("How to read this", [
+                    "0% is the riverbed at the gauge and 100% is the top of the bank there. Low ground elsewhere can flood earlier.",
+                    "The level says nothing about water quality. For that, see <a href=\"/kok-river-arsenic/\">Kok River arsenic</a>.",
+                    f"Gauges: ThaiWater. Past figures: May to November, {P['from']} to {P['to']}."])]
+        body = [(h, [x for x in xs if x]) for h, xs in body]
+        faq = ([("How high is the Kok River right now?", f"At {w['at'][11:16]} on {day(w['at'], L)} the water at Mae Fah Luang Bridge was {side(w)} the top of the bank, {max(0, round(w['pct']))}% full.")] if w else []) + \
+              ([("When did the Kok River last flood Chiang Rai city?", f"The city gauge last went over the bank around {day(ys[-1][2], L)}, by {ys[-1][1]:.1f} m. The highest since 2020 was {day(top[2], L)}, {top[1]:.1f} m over the bank.")] if top and yl else []) + \
+              [("Is there a flood forecast here?", "No. This page shows readings only. For warnings, follow the Thai Meteorological Department and the disaster hotline, 1784.")]
+        btn = "See the rivers on the live page"
+    else:
+        live = (f"<p>แม่น้ำกกที่สะพานแม่ฟ้าหลวง: <b>{'ต่ำกว่า' if w['below'] >= 0 else 'สูงกว่า'}ขอบตลิ่ง {abs(w['below']):.1f} เมตร</b> (เต็ม {max(0, round(w['pct']))}%)</p>"
+                f"<table><tr><th>แม่น้ำ</th><th>เทียบกับขอบตลิ่ง</th><th>เต็ม</th></tr>{rows}</table>"
+                f"<p class=\"cap\">ค่าจากเครื่องวัดเวลา {w['at'][11:16]} น. เป็นค่าที่วัดได้ ไม่ใช่การพยากรณ์ หากฝนตกหนัก โปรดติดตามประกาศเตือนของทางการ สายด่วนนิรภัย <a href=\"tel:1784\">1784</a></p>") if w else "<p>ขณะนี้ไม่มีค่าล่าสุดจากเครื่องวัดในตัวเมือง หากฝนตกหนัก โปรดติดตามประกาศเตือนของทางการ สายด่วนนิรภัย <a href=\"tel:1784\">1784</a></p>"
+        title = "ระดับน้ำแม่น้ำกก เชียงราย ตอนนี้ และน้ำท่วมที่ผ่านมา"
+        desc = "ระดับน้ำแม่น้ำกกในตัวเมืองเชียงรายตอนนี้เทียบกับขอบตลิ่ง พร้อมจุดวัดอีก 5 แห่งในจังหวัด และระดับสูงสุดของแต่ละปีตั้งแต่ปี 2563"
+        h1 = "ระดับน้ำแม่น้ำกก"
+        lead = "ระดับน้ำในตัวเมืองเชียงรายห่างจากขอบตลิ่งเท่าไร และเคยขึ้นสูงแค่ไหนตั้งแต่ปี 2563"
+        body = [("ช่วงที่น้ำมาก", [
+                    f"สิงหาคมและกันยายน: ระดับน้ำขึ้นมาห่างจากขอบตลิ่งไม่ถึง 2 เมตร {near['8']}% ของจำนวนวันในเดือนสิงหาคม และ {near['9']}% ในเดือนกันยายน",
+                    f"กรกฎาคม {near['7']}% ตุลาคม {near['10']}% ส่วนพฤษภาคม มิถุนายน และพฤศจิกายนแทบไม่เคยเกิดขึ้น",
+                    f"น้ำล้นตลิ่งที่จุดวัดในตัวเมืองในปี {ylt} ทุกครั้งอยู่ในช่วงปลายกรกฎาคมถึงกลางกันยายน" if ylt else None]),
+                ("น้ำขึ้นเร็วแค่ไหน", [
+                    f"เร็วที่สุดตั้งแต่ปี 2563 คือเดือนกันยายน 2567: ประมาณ {P['rise'][0]:.1f} เมตรใน 24 ชั่วโมง",
+                    f"น้ำขึ้นเกิน 1 เมตรใน 24 ชั่วโมงเกิดไม่บ่อย: {P['fast'][0]} วัน จาก {P['fast'][1]:,} วันที่มีการวัด"]),
+                ("อ่านค่าอย่างไร", [
+                    "0% คือท้องน้ำที่จุดวัด และ 100% คือขอบตลิ่งที่จุดนั้น พื้นที่ลุ่มต่ำบริเวณอื่นอาจท่วมก่อน",
+                    "ระดับน้ำไม่ได้บอกคุณภาพน้ำ ดูเรื่องนี้ที่<a href=\"/th/kok-river-arsenic/\">สารหนูแม่น้ำกก</a>",
+                    f"ข้อมูลจาก ThaiWater ข้อมูลย้อนหลัง: พฤษภาคมถึงพฤศจิกายน ปี {be(P['from'])} ถึง {be(P['to'])}"])]
+        body = [(h, [x for x in xs if x]) for h, xs in body]
+        faq = ([("ตอนนี้แม่น้ำกกสูงแค่ไหน", f"วันที่ {day(w['at'], L)} เวลา {w['at'][11:16]} น. ระดับน้ำที่สะพานแม่ฟ้าหลวง{'ต่ำกว่า' if w['below'] >= 0 else 'สูงกว่า'}ขอบตลิ่ง {abs(w['below']):.1f} เมตร เต็ม {max(0, round(w['pct']))}%")] if w else []) + \
+              ([("แม่น้ำกกล้นตลิ่งในตัวเมืองเชียงรายครั้งล่าสุดเมื่อไร", f"ครั้งล่าสุดที่น้ำล้นตลิ่งที่จุดวัดในตัวเมืองคือราววันที่ {day(ys[-1][2], L)} สูงกว่าขอบตลิ่ง {ys[-1][1]:.1f} เมตร ครั้งที่สูงที่สุดตั้งแต่ปี 2563 คือ {day(top[2], L)} สูงกว่าขอบตลิ่ง {top[1]:.1f} เมตร")] if top and ylt else []) + \
+              [("หน้านี้พยากรณ์น้ำท่วมไหม", "ไม่ หน้านี้แสดงเฉพาะค่าที่วัดได้ หากต้องการคำเตือน โปรดติดตามกรมอุตุนิยมวิทยาและสายด่วนนิรภัย 1784")]
+        btn = "ดูแม่น้ำบนหน้าหลัก"
+    return title, desc, h1, lead, live, body, faq, ('wlSec', btn)
+
+
+def maesai_bars(L):
+    """Days over the line in each season: Mae Sai beside the city."""
+    P = json.load(open('place_stats.json'))['maesai']; en = L == 'en'; T = P['us' if en else 'th']['days']; w = (VW - 8) / len(T); H0, top = 128, 18
+    out = []
+    for i, (y, (a, b)) in enumerate(T.items()):
+        x = 4 + i * w
+        for k, (v, col) in enumerate(((a, "var(--accent)"), (b, "var(--ink3)"))):
+            h = (H0 - top) * v / 100; bx = x + 4 + k * (w - 8) / 2
+            out.append(f'<rect x="{bx:.1f}" y="{H0 - h:.1f}" width="{(w - 8) / 2 - 1.5:.1f}" height="{h:.1f}" rx="2" style="fill:{col};opacity:{1 if k == 0 else .5}"><title>{y if en else be(y)}: {v}</title></rect>'
+                       f'<text class="lb{" b" if k == 0 else ""}" x="{bx + (w - 8) / 4:.1f}" y="{H0 - h - 4:.1f}" text-anchor="middle">{v}</text>')
+        out.append(f'<text class="ax" x="{x + w / 2:.1f}" y="{H0 + 15}" text-anchor="middle">{y if en else be(y)}</text>')
+    k = "".join(f'<span><i style="background:{c};opacity:{o}"></i>{n}</span>' for n, c, o in ((("Mae Sai" if en else "แม่สาย"), "var(--accent)", 1), (("Chiang Rai city" if en else "ตัวเมืองเชียงราย"), "var(--ink3)", .5)))
+    return svg(H0 + 22, "".join(out), "Days over US AQI 100 each season, Mae Sai and Chiang Rai city" if en else "จำนวนวันที่เกินมาตรฐานในแต่ละฤดู แม่สายและตัวเมืองเชียงราย") + f'<div class="key">{k}</div>'
+
+
+def kok_years(D, L):
+    """Each year's highest level at the city gauge, against the top of the bank."""
+    Y = ((D.get('wl') or {}).get('years') or {}).get('y') or []; en = L == 'en'
+    if not Y: return ""
+    hi, lo = max(1, max(y[1] for y in Y)) + .5, -4.5; t, b = 10, 150; yy = lambda v: t + (hi - v) / (hi - lo) * (b - t); w = (VW - 8) / len(Y); out = []
+    for i, (y, v, _d) in enumerate(Y):
+        x = 4 + i * w; over = v > 0
+        out.append(f'<rect x="{x + 9:.1f}" y="{yy(v):.1f}" width="{w - 18:.1f}" height="{b - yy(v):.1f}" rx="3" style="fill:var({"--fire" if over else "--accent"});opacity:{1 if over else .55}"><title>{y if en else be(y)}: {v:+.1f} m</title></rect>'
+                   f'<text class="lb b" x="{x + w / 2:.1f}" y="{yy(v) - 5 if over else yy(v) + 15:.1f}" text-anchor="middle">{v:+.1f}</text><text class="ax" x="{x + w / 2:.1f}" y="{b + 15}" text-anchor="middle">{y if en else be(y)}</text>')
+    out.append(f'<line x1="0" x2="{VW}" y1="{yy(0):.1f}" y2="{yy(0):.1f}" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4"/>')
+    return svg(b + 22, "".join(out), "Highest level each year in metres above or below the top of the bank" if en else "ระดับน้ำสูงสุดของแต่ละปี เทียบกับขอบตลิ่ง (เมตร)")
+
+
+OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}, 'mae-sai-air': {0}, 'kok-river-level': {0}}   # body sections left open; the rest fold behind a tap
 
 
 # ---------- page shell ----------
-NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn"},
-       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า"}}
+NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level"},
+       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก"}}
 UI = {'en': {'home': "Chiang Rai Today", 'live': "Live now", 'upd': "Updated", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
       'th': {'home': "เชียงรายวันนี้", 'live': "ตอนนี้", 'upd': "อัปเดต", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
@@ -718,7 +877,8 @@ def main():
         for slug in SLUGS:
             try:
                 parts = {'smoke-season': lambda: smoke(D, seasons, L), 'air-quality-forecast': lambda: forecast(D, L),
-                         'kok-river-arsenic': lambda: kok(D, L), 'earthquakes': lambda: quakes(D, hist, L), 'phu-chi-fa': lambda: phuchifa(D, L)}[slug]()
+                         'kok-river-arsenic': lambda: kok(D, L), 'earthquakes': lambda: quakes(D, hist, L), 'phu-chi-fa': lambda: phuchifa(D, L),
+                         'mae-sai-air': lambda: maesai(D, L), 'kok-river-level': lambda: koklevel(D, L)}[slug]()
             except Exception as x:
                 print(f"guides: {slug} {L} skipped ({type(x).__name__}: {x})"); continue
             d = os.path.join(SITE, *(['th'] if L == 'th' else []), slug)
