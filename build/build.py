@@ -247,16 +247,14 @@ sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exis
 # Alert sign-up (15 Dec 2026; corrected 22 Dec): @469kypvq is a Thailand account (LOG 15 Dec 23:10), so paid plans are available.
 # LINE's own Thai price table (lineforbusiness.com/th/service/line-oa-features, read 22 Dec 2026): Free 300 messages a month,
 # Basic 1,280 baht for 15,000 (extra 0.1 baht each), Pro 1,780 baht for 35,000 (extra 0.06), before 7% VAT. Messages count per
-# follower reached. On the free plan a 30-day replay (about 47 alerts a month) only fits about 6 followers, so LINE is offered until
-# 6; on a paid plan (limit over 300 in line_stats.json) until 150 (Basic: 15,000 / about 100 alerts a month at the season's peak).
-# After that the page offers only the Telegram channel, which has no limit. Telegram is listed first. Numbers come from line_stats.py.
+# follower reached. No follower cap (Sree, 23 Dec 2026; it was 6 on the free plan and 150 on a paid one): anyone can join. When the
+# month's messages run low, alert.py keeps the last ones for red alerts, then stops LINE; Telegram has no limit and is listed first.
 try:
     _ls = json.load(open('../data/line_stats.json'))
 except Exception:
     _ls = {}
-_lf = (_ls.get('followers') or {}).get('followers')
 _free = not (_ls.get('type') == 'limited' and (_ls.get('limit') or 0) > 300)   # unknown counts as free, the safe side
-D['subs'] = {"line": "@469kypvq", "lineOpen": _lf is None or _lf < (6 if _free else 150), "lineFree": _free, "tg": "chiangraitoday"}
+D['subs'] = {"line": "@469kypvq", "lineOpen": True, "lineFree": _free, "tg": "chiangraitoday"}
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
