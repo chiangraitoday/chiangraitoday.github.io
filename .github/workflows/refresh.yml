@@ -117,6 +117,7 @@ jobs:
           TG_ME: ${{ secrets.TG_ME }}
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_FORCE: ${{ github.event.inputs.source == 'fbtest' && '1' || '' }}
+          MAKE_SMOKE_HOOK: ${{ secrets.MAKE_SMOKE_HOOK }}
         run: cd build && python3 eq_alert.py; python3 eve_ping.py || true; python3 fb_post.py || true
       - name: Keep the forecast log and the sensor log
         run: |
