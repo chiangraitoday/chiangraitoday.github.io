@@ -1,7 +1,7 @@
 """Event cards (20 Dec 2026, approved by Sree): when something worth posting happens, send Sree a private Telegram note with the
 English and Thai cards and draft captions. Nothing is posted anywhere: Sree says yes in the Chiang Rai Today chat and Claude posts as the Page.
 Events: an earthquake felt or possibly felt in the city (last 24 h, the page's own rule), and a new Kok River test round with a point over the limit.
-Added 20 Dec 13:20 (Sree's yes): smoke (city station orange or red on Thailand's scale; at most once in 24 hours, again if it reaches a worse alert level),
+Added 20 Dec 13:20 (Sree's yes): smoke (city station's newest hour orange or red on Thailand's scale; until smoke_post.py is switched on; at most once in 24 hours, again if it reaches a worse alert level),
 fires (the fire map's record rows 2 to 4: 500+ fires within 150 km, or 150+ with 5+ upwind; at most every 3 days, again if worse),
 rivers (a gauge over 70% full or over its bank; per gauge, at most every 2 days, again if worse).
 Cards are drawn by og_make.py (/<kind>_en.png, /<kind>_th.png). Each event is sent once (data/event_cards.json).
@@ -97,15 +97,17 @@ def lvl_us(v):
 
 
 def smoke_event(D, now):
-    st = D.get('st') or {}
-    s = next((x for x in st.get('list') or [] if x.get('id') == '57t'), None)
-    if not s or s.get('pm') is None or not st.get('time'): return None
-    age = (now - datetime.fromisoformat(st['time']).replace(tzinfo=BKK)).total_seconds() / 3600
+    # The newest measured HOUR of the city station (aq), not st, which is the 24-hour average (23 Dec 2026: the caption says "at 10:00").
+    aq = D.get('aq') or {}
+    t = aq.get('obsUntil')
+    v = dict(zip(aq.get('time') or [], aq.get('pm') or [])).get(t) if t else None
+    if v is None: return None
+    age = (now - datetime.fromisoformat(t[:16]).replace(tzinfo=BKK)).total_seconds() / 3600
     if age > 3 or age < -1: return None
-    v, l = s['pm'], lvl_th(s['pm'])
+    l = lvl_th(v)
     if l < 3: return None
     from alert import us_aqi, advice, abl
-    a, hm, d = us_aqi(v), st['time'][11:16], st['time'][:10]
+    a, hm, d = us_aqi(v), t[11:16], t[:10]
     nd, m = int(d[8:]), int(d[5:7]) - 1
     adv_en, adv_th = advice(v)                  # the approved line for this level, the same as the page, the cards and the alerts (23 Dec 2026)
     en = (f"Air quality in Chiang Rai: {BAND_US[lvl_us(v)]}\n"
@@ -215,7 +217,9 @@ def run(page=None, now=None):
                 if send(text): sent[tid] = now.isoformat(timespec='minutes'); print('event card: test note sent')
             try: os.remove(TEST_FLAG)
             except OSError: pass
-        for ev in [quake_event(D, now), kok_event(D), smoke_event(D, now), fire_event(D, now), river_event(D)]:
+        import smoke_post
+        smoke = None if smoke_post.live(now) else smoke_event(D, now)      # once the automatic Page post is on, no draft note
+        for ev in [quake_event(D, now), kok_event(D), smoke, fire_event(D, now), river_event(D)]:
             if not ev: continue
             if 'group' in ev:
                 if not due(ev, sent, now): continue

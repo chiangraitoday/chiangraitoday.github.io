@@ -1161,18 +1161,18 @@ ${map}
 <div class="ev-src${TH?" th":""}">${TH?"ที่มา: "+(r.src_th||"กรมควบคุมมลพิษ"):"Source: "+r.src}</div>${ftE}`}}}
  else if(cardQ==="smoke"){
   // Event card (20 Dec 2026): the city station reaches orange or worse on Thailand's scale. Measured, not a forecast. ?demo=1 draws made-up smoke for review.
-  const demo=!!new URLSearchParams(location.search).get("demo"),SL=(D.st&&D.st.list)||[];let st=SL.find(x=>x.id==="57t"),tH=D.st?D.st.time:null,others=SL.filter(x=>x.id!=="57t").slice(0,3),ser=[];
-  {const ou=D.aq.obsUntil||nowKey;ser=D.aq.time.map((t,i)=>[t,D.aq.pm[i]]).filter(x=>x[0]<=ou&&x[1]!=null).slice(-24)}
+  const demo=!!new URLSearchParams(location.search).get("demo"),SL=(D.st&&D.st.list)||[];let st=null,tH=null,others=SL.filter(x=>x.id!=="57t").slice(0,3),ser=[];   // the city number is the newest measured hour; the other towns are 24-hour averages (labelled)
+  {const ou=D.aq.obsUntil||nowKey;ser=D.aq.time.map((t,i)=>[t,D.aq.pm[i]]).filter(x=>x[0]<=ou&&x[1]!=null).slice(-24);if(D.aq.obsUntil&&ser.length&&ser[ser.length-1][0]===ou){st={pm:ser[ser.length-1][1]};tH=ou}}
   if(demo){st={pm:82};tH=today+"T10:00";others=[{pm:96,en:["Mae Sai"],th:["แม่สาย"]},{pm:71,en:["Chiang Khong"],th:["เชียงของ"]},{pm:48,en:["Phayao city"],th:["ตัวเมืองพะเยา"]}];ser=Array.from({length:24},(_,i)=>[today+"T"+pad(i)+":00",Math.round(34+48*Math.pow(i/23,1.6)+6*Math.sin(i*.9))])}
   if(st&&st.pm!=null&&lvl(st.pm)>=3){const v=st.pm,l=LV(v),bg=COL(l),fg=FG(l),hm=(tH||"").slice(11,16),nf=new Set(D.fire.pts.filter(p=>Math.hypot(p[0]-D.map.cities[0][0],p[1]-D.map.cities[0][1])<=225).map(p=>p[0]+","+p[1])).size;
    const lab=EN?UB[l]:H.band[l],mx=Math.max(...ser.map(x=>x[1]),TH?80:60),gl=EN?35.4:37.5,W=968,Hh=170,bw=W/24;
    const bars=`<svg viewBox="0 0 ${W} ${Hh+34}" class="ev-sp">${ser.map((x,i)=>{const h=Math.max(4,x[1]/mx*Hh);return `<rect x="${(i*bw+3).toFixed(1)}" y="${(Hh-h).toFixed(1)}" width="${(bw-6).toFixed(1)}" height="${h.toFixed(1)}" rx="5" fill="${COL(LV(x[1]))}"/>`}).join("")}
 <line x1="0" x2="${W}" y1="${(Hh-gl/mx*Hh).toFixed(1)}" y2="${(Hh-gl/mx*Hh).toFixed(1)}" class="gl"/>${ser.length?`<text x="0" y="${Hh+30}" class="ax">${ser[0][0].slice(11,16)}</text><text x="${W}" y="${Hh+30}" class="ax" style="text-anchor:end">${ser[ser.length-1][0].slice(11,16)}</text>`:""}</svg>`;
-   const nm=x=>(TH?x.th:x.en)[0],tiles=others.map(x=>[nm(x),x.pm]).concat([[TH?"จุดความร้อนในระยะ 150 กม.":"Fires within 150 km",null,nf]]);
+   const nm=x=>(TH?x.th:x.en)[0],tiles=others.map(x=>[nm(x)+(TH?" · ค่าเฉลี่ย 24 ชั่วโมง":" · 24-hour average"),x.pm]).concat([[TH?"จุดความร้อนในระยะ 150 กม.":"Fires within 150 km",null,nf]]);
    const tips=v>75?(TH?["งดกิจกรรมกลางแจ้ง","อยู่ในอาคาร ปิดหน้าต่าง และเปิดเครื่องฟอกอากาศถ้ามี","หากจำเป็นต้องออกไปข้างนอก ให้สวมหน้ากาก N95"]:["Avoid all outdoor activity","Stay indoors with windows shut, and run an air purifier if you have one","If you must go out, wear an N95 mask"])
     :(TH?["สวมหน้ากาก N95 เมื่ออยู่กลางแจ้ง","ลดเวลาอยู่กลางแจ้ง","เด็ก ผู้สูงอายุ และผู้ที่มีโรคหัวใจหรือโรคปอด ควรออกกำลังกายในร่ม"]:["Wear an N95 mask outside","Cut time outside","Children, older people and anyone with heart or lung disease: exercise indoors"]);   // the approved advice (ADVICE in alert.py), in three steps
-   body=`${topX(demo?today:(tH||nowKey).slice(0,10))}<div class="ev-ban" style="background:${bg};color:${fg}"><div class="ev-k${TH?" th":""}">${TH?"ฝุ่น PM2.5":"SMOKE"}</div><div class="ev-h${TH?" th":""}">${TH?lab:"Air now: "+lab}</div></div>
-<div class="ev-big"><b style="color:${bg}">${NUM(v)}</b><span>${EN?"US AQI":"µg/m³"}</span><div class="ev-bs${TH?" th":""}">${EN?`City station at ${hm} · PM2.5 ${Math.round(v)} µg/m³`:`PM2.5 สถานีตัวเมือง เวลา ${hm} น.`}</div></div>
+   body=`${topX(demo?today:(tH||nowKey).slice(0,10))}<div class="ev-ban" style="background:${bg};color:${fg}"><div class="ev-k${TH?" th":""}">${TH?"ฝุ่น PM2.5":"SMOKE"}${demo?" · TEST, NOT REAL":""}</div><div class="ev-h${TH?" th":""}">${TH?lab:"Air now: "+lab}</div></div>
+<div class="ev-big"><b style="color:${bg}">${NUM(v)}</b><span>${EN?"US AQI":"µg/m³"}</span><div class="ev-bs${TH?" th":""}">${EN?`City station at ${hm}`:`PM2.5 สถานีตัวเมือง เวลา ${hm} น.`}</div></div>
 <div class="ev-cap${TH?" th":""}">${TH?"24 ชั่วโมงที่ผ่านมา · เส้นประ = มาตรฐาน 37.5":"Last 24 hours · dashed line = AQI 100"}</div>${bars}
 <div class="ev-tl four">${tiles.map(([a,b,c])=>`<div class="ev-t"><small class="${TH?"th":""}">${a}</small>${b!=null?`<b><i class="ev-dot" style="background:${COL(LV(b))}"></i>${NUM(b)}</b>`:`<b>${c}</b>`}</div>`).join("")}</div>
 <div class="ev-tips">${tips.map((x,i)=>`<div class="ev-tip${TH?" th":""}"><i>${i+1}</i>${x}</div>`).join("")}</div>

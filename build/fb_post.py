@@ -82,6 +82,9 @@ if __name__ == '__main__':
     try:                                       # quiet-failure checks (ops_check.py), here so the workflow needs no change
         import ops_check; ops_check.run()
     except Exception as e: print('ops check: skipped,', type(e).__name__)
+    try:                                       # automatic smoky-day post on the Page (smoke_post.py, 23 Dec 2026)
+        import smoke_post; smoke_post.run()
+    except Exception as e: print('smoke post: skipped,', type(e).__name__)
     try:                                       # event cards (event_ping.py, 20 Dec 2026): private note to Sree with cards and draft captions
         import event_ping; event_ping.run()
     except Exception as e: print('event card: skipped,', type(e).__name__)

@@ -81,9 +81,10 @@ def main():
     # quake_, kok_, smoke_, fire_ and river_*.png are event cards (rules in event_ping.py), sent to Sree by event_ping.py.
     # *_en.png are English only in US AQI (expat groups), *_th.png Thai only in PM2.5 and Thailand's colors (Thai groups, partners). Added 20 Dec 2026.
     if exe:
+        TEST = [(f'smoke_test_{l}', f'smoke&cv={l}&demo=1') for l in ('en', 'th')] if os.path.exists('../data/smoke_test.flag') else []   # practice run of smoke_post.py
         for name, q in [('today', 'daily&cv=bu'), ('week', 'week&cv=bu'), ('today_en', 'daily&cv=en'), ('today_th', 'daily&cv=th'), ('week_en', 'week&cv=en'), ('week_th', 'week&cv=th'),
                         ('quake_en', 'quake&cv=en'), ('quake_th', 'quake&cv=th'), ('kok_en', 'kok&cv=en'), ('kok_th', 'kok&cv=th'),
-                        ('smoke_en', 'smoke&cv=en'), ('smoke_th', 'smoke&cv=th'), ('fire_en', 'fire&cv=en'), ('fire_th', 'fire&cv=th'), ('river_en', 'river&cv=en'), ('river_th', 'river&cv=th')]:   # event cards: blank, so not kept, when there is no event
+                        ('smoke_en', 'smoke&cv=en'), ('smoke_th', 'smoke&cv=th'), ('fire_en', 'fire&cv=en'), ('fire_th', 'fire&cv=th'), ('river_en', 'river&cv=en'), ('river_th', 'river&cv=th')] + TEST:   # event cards: blank, so not kept, when there is no event
             out = os.path.join(SITE, name + '.png')
             url = 'file://' + os.path.join(SITE, 'index.html') + '?card=' + q + '#en'
             cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
