@@ -61,3 +61,4 @@
 {"t":"2026-12-23T06:13+07:00","rule":"line-air","kind":"silent","pm":15,"aqi":62,"at":"2026-12-23T05:00","to":0,"from":1,"status":"silent"}
 {"t":"2026-12-23T10:28+07:00","rule":"line-air","kind":"silent","pm":18,"aqi":68,"at":"2026-12-23T09:00","to":1,"from":0,"status":"silent"}
 {"t":"2026-12-23T12:18+07:00","rule":"line-air","kind":"silent","pm":14,"aqi":60,"at":"2026-12-23T11:00","to":0,"from":1,"status":"silent"}
+{"t":"2026-12-23T13:28+07:00","rule":"line-air","kind":"silent","pm":32,"aqi":94,"at":"2026-12-23T12:00","to":2,"from":0,"status":"silent"}
