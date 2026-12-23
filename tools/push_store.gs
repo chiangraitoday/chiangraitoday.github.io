@@ -9,7 +9,7 @@
  *
  * Anyone can add or remove a code they hold. Reading the list needs the pass; only its fingerprint is written here, so this file is not secret.
  */
-const PASS_FINGERPRINT = '__PASS_FINGERPRINT__';
+const PASS_FINGERPRINT = 'e3508f7cdac0147eea739783615d1727361fe4f30be3c03623285e672f17ff86';
 const MAX = 900;   // Google keeps about 500 KB here; one phone takes about 500 characters
 
 function doPost(e) {
