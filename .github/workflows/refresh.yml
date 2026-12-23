@@ -50,7 +50,9 @@ jobs:
         env:
           LINE_TOKEN: ${{ secrets.LINE_TOKEN }}
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-        run: cd build && python3 alert.py && python3 kok_alert.py && python3 line_stats.py
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
+          PUSH_TEST: ${{ github.event.inputs.source == 'pushtest' && '1' || '' }}
+        run: cd build && (python3 push_send.py || true) && python3 alert.py && python3 kok_alert.py && python3 line_stats.py
       - name: Keep the alert state
         run: |
           if [ -n "$(git status --porcelain data/alert.json data/kok_alert.json data/alerts_log.jsonl data/line_stats.json)" ]; then
@@ -118,6 +120,7 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_FORCE: ${{ github.event.inputs.source == 'fbtest' && '1' || '' }}
           MAKE_SMOKE_HOOK: ${{ secrets.MAKE_SMOKE_HOOK }}
+          PUSH_KEY: ${{ secrets.PUSH_KEY }}
         run: cd build && python3 eq_alert.py; python3 eve_ping.py || true; python3 fb_post.py || true
       - name: Keep the forecast log and the sensor log
         run: |
