@@ -66,3 +66,7 @@ if __name__ == '__main__':
         import flood_log; flood_log.run()
     except Exception as e:
         print('flood: skipped,', type(e).__name__)
+    try:   # Air forecast days 5 and 6, silent trial (step 77, 24 Dec 2026)
+        import week_log; week_log.run()
+    except Exception as e:
+        print('week_log: skipped,', type(e).__name__)
