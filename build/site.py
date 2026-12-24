@@ -49,10 +49,15 @@ def front(g):
 {head_.strip()}
 </head>
 <body>
-{body.strip()}
+{put(g).strip()}
 </body>
 </html>
 '''
+try:      # today's air in plain text inside the first section: search engines, AI assistants and phones without scripts see it; the page replaces it when its script runs (24 Dec 2026)
+    import plain
+    D_ = json.JSONDecoder().raw_decode(s[s.index('const D=') + 8:])[0]
+    assert body.count('<section class="hero" id="hero"></section>') == 1; put = lambda g: body.replace('<section class="hero" id="hero"></section>', '<section class="hero" id="hero">' + plain.block(D_, g) + '</section>', 1)
+except Exception as x: put = lambda g, b=body: b; print('plain text skipped:', type(x).__name__, x)
 doc = front('en')
 os.makedirs('../_site/th', exist_ok=True)
 open('../_site/index.html', 'w').write(doc)

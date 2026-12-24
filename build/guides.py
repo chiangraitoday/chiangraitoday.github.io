@@ -7,7 +7,7 @@ A problem here never stops the build: site.py calls it inside try/except."""
 import html, json, os, re, statistics as S, datetime as dt
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath('../_site')
-SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa', 'mae-sai-air', 'kok-river-level']
+SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa', 'mae-sai-air', 'kok-river-level', 'about']
 LIM = 37.5                                       # Thai 24-hour PM2.5 standard since June 2023
 BAND = {'en': ["Very good", "Good", "Moderate", "Starting to affect health", "Affects health"],
         'th': ["ดีมาก", "ดี", "ปานกลาง", "เริ่มมีผลกระทบต่อสุขภาพ", "มีผลกระทบต่อสุขภาพ"]}
@@ -161,14 +161,15 @@ def forecast(D, L):
             rows += f"<tr><td>{e(day(d,L,0))}</td><td><b>{num(v,L)}</b> {udot(v,L)}</td><td>{'' if w is None else num(w,L)}</td></tr>"
     if L == 'en':
         title = "Chiang Rai PM2.5 forecast for the next 3 days, and how accurate it is"
-        desc = "Tomorrow's PM2.5 and AQI for Chiang Rai city, built on the official station and checked every day. Right on 7 in 10 days in past smoke seasons, against about 4 in 10 for the raw world model."
+        desc = "Tomorrow's PM2.5 and AQI for Chiang Rai city, built on the official station and checked every day. In past smoke seasons right on 7 in 10 days for the first 24 hours and 6 in 10 for the next, against about 4 in 10 for the raw world model."
         h1 = "Chiang Rai PM2.5 forecast"
         lead = "Daily air quality for the city for the next three days, in US AQI worked out from 24-hour PM2.5, beside the worldwide model it starts from. Hour by hour is on the live page."
         live = (f"<p>Forecast made {e(day(last['d'],L))}:</p><table><tr><th>Day</th><th>This page, US AQI</th><th>Worldwide model</th></tr>{rows}</table>" if rows else "") + \
                (f"<p>City station now (24-hour average): US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else "")
         body = [
             ("How accurate it is", [x for x in [
-                f"Smoke seasons {se['years']} ({se['n']} days), next day's color right: this page {pct(se['hit'],se['n'])}%, worldwide model {pct(se['mhit'],se['n'])}%, \"same as yesterday\" {pct(se['phit'],se['n'])}%." if se.get('n') else None,
+                f"Smoke seasons {se['years']} ({se['n']} days), right color for the first 24 hours: this page {pct(se['hit'],se['n'])}%, worldwide model {pct(se['mhit'],se['n'])}%, guessing \"no change\" {pct(se['phit'],se['n'])}%." if se.get('n') else None,
+                f"For the 24 hours after that: this page {pct(se['h2'],se['n'])}%, worldwide model {pct(se['m2'],se['n'])}%, guessing \"no change\" {pct(se['p2'],se['n'])}%. What the page calls tomorrow falls between the two." if se.get('h2') else None,
                 f"Last {bk['n']} days: this page {bk['hit']} of {bk['n']}, worldwide model {bk['mhit']} of {bk['n']}." if bk.get('n') else None,
                 "These are tests on past days. The live record started 11 Dec 2026 and is shown on the live page as it grows.",
                 "Weak spot: the days the air turns. It catches some rises and falls, not most."] if x]),
@@ -177,19 +178,20 @@ def forecast(D, L):
                 "Add half the change the worldwide model (CAMS, from Open-Meteo) expects. The raw model reads low here.",
                 "Hour by hour it follows the city's own daily rhythm, so evening smoke is not missed.",
                 "Everything is checked against what the station later measures. The method and data are public."])]
-        faq = [("How accurate is the Chiang Rai air forecast?", f"In past smoke seasons this page had the next day's color right on {pct(se.get('hit',0),se.get('n',0))}% of days, against {pct(se.get('mhit',0),se.get('n',0))}% for the raw worldwide model." if se.get('n') else "It is checked daily against the official station."),
+        faq = [("How accurate is the Chiang Rai air forecast?", f"In past smoke seasons this page had the right color for the first 24 hours on {pct(se.get('hit',0),se.get('n',0))}% of days, and for the 24 hours after that on {pct(se.get('h2',0),se.get('n',0))}%. The raw worldwide model was right on {pct(se.get('mhit',0),se.get('n',0))}%. Guessing that nothing changes does about as well as this page." if se.get('n') else "It is checked daily against the official station."),
                ("Where does the forecast come from?", "The official city station's last 24 hours plus half the change the CAMS worldwide model expects.")]
         btn = "Open the hour-by-hour forecast"
     else:
         title = "พยากรณ์ฝุ่น PM2.5 เชียงราย 3 วันข้างหน้า และแม่นแค่ไหน"
-        desc = "พยากรณ์ฝุ่น PM2.5 ตัวเมืองเชียงรายวันพรุ่งนี้ อิงสถานีตรวจวัดทางการ ตรวจสอบทุกวัน ในฤดูหมอกควันที่ผ่านมาถูกราว 2 ใน 3 วัน เทียบกับ 3 ใน 10 ของแบบจำลองโลก"
+        desc = "พยากรณ์ฝุ่น PM2.5 ตัวเมืองเชียงรายวันพรุ่งนี้ อิงสถานีตรวจวัดทางการ ตรวจสอบทุกวัน ในฤดูหมอกควันที่ผ่านมา ช่วง 24 ชั่วโมงแรกถูกราว 2 ใน 3 วัน ช่วงถัดไปถูกราวครึ่งหนึ่ง เทียบกับ 3 ใน 10 ของแบบจำลองโลก"
         h1 = "พยากรณ์ฝุ่น PM2.5 เชียงราย"
         lead = "ค่าฝุ่นเฉลี่ย 24 ชั่วโมงของตัวเมือง 3 วันข้างหน้า เทียบกับแบบจำลองโลกที่ใช้เป็นจุดตั้งต้น รายชั่วโมงดูได้ที่หน้าหลัก"
         live = (f"<p>พยากรณ์เมื่อ {e(day(last['d'],L))}:</p><table><tr><th>วัน</th><th>หน้านี้</th><th>แบบจำลองโลก</th></tr>{rows}</table>" if rows else "") + \
                (f"<p>สถานีในตัวเมืองตอนนี้ (ค่าเฉลี่ย 24 ชั่วโมง): <b>{st['pm']:.0f}</b> · {dot(st['pm'],L)}</p>" if st else "")
         body = [
             ("แม่นแค่ไหน", [x for x in [
-                f"ฤดูหมอกควันปี {be(se['years'])} ({se['n']} วัน) ทายสีของวันถัดไปถูก: หน้านี้ {pct(se['hit'],se['n'])}% แบบจำลองโลก {pct(se['mhit'],se['n'])}% \"เท่ากับเมื่อวาน\" {pct(se['phit'],se['n'])}%" if se.get('n') else None,
+                f"ฤดูหมอกควันปี {be(se['years'])} ({se['n']} วัน) ทายสีของ 24 ชั่วโมงแรกถูก: หน้านี้ {pct(se['hit'],se['n'])}% แบบจำลองโลก {pct(se['mhit'],se['n'])}% เดาว่าไม่เปลี่ยนแปลง {pct(se['phit'],se['n'])}%" if se.get('n') else None,
+                f"24 ชั่วโมงถัดไป: หน้านี้ {pct(se['h2'],se['n'])}% แบบจำลองโลก {pct(se['m2'],se['n'])}% เดาว่าไม่เปลี่ยนแปลง {pct(se['p2'],se['n'])}% ส่วนคำว่าพรุ่งนี้บนหน้าเว็บอยู่ระหว่างสองช่วงนี้" if se.get('h2') else None,
                 f"{bk['n']} วันล่าสุด: หน้านี้ถูก {bk['hit']} จาก {bk['n']} วัน แบบจำลองโลก {bk['mhit']} จาก {bk['n']} วัน" if bk.get('n') else None,
                 "ตัวเลขเหล่านี้ทดสอบกับวันที่ผ่านมา ผลจริงเริ่มบันทึก 11 ธ.ค. 2569 และแสดงบนหน้าหลัก",
                 "จุดอ่อน: วันที่ระดับฝุ่นเปลี่ยน ซึ่งทายถูกได้เพียงบางวัน ไม่ใช่ส่วนใหญ่"] if x]),
@@ -198,7 +200,7 @@ def forecast(D, L):
                 "บวกครึ่งหนึ่งของการเปลี่ยนแปลงที่แบบจำลองโลก (CAMS ผ่าน Open-Meteo) คาดไว้ ค่าจากแบบจำลองโดยตรงมักต่ำกว่าความจริงในพื้นที่นี้",
                 "รายชั่วโมงใช้จังหวะประจำวันของตัวเมืองเอง จึงไม่พลาดควันช่วงเย็น",
                 "ทุกค่าตรวจกับค่าที่สถานีวัดได้ภายหลัง วิธีและข้อมูลเปิดเผยทั้งหมด"])]
-        faq = [("พยากรณ์ฝุ่นเชียงรายแม่นแค่ไหน", f"ในฤดูหมอกควันที่ผ่านมา หน้านี้ทายสีของวันถัดไปถูก {pct(se.get('hit',0),se.get('n',0))}% ของจำนวนวัน เทียบกับ {pct(se.get('mhit',0),se.get('n',0))}% ของแบบจำลองโลก" if se.get('n') else "ตรวจสอบทุกวันกับสถานีทางการ"),
+        faq = [("พยากรณ์ฝุ่นเชียงรายแม่นแค่ไหน", f"ในฤดูหมอกควันที่ผ่านมา หน้านี้ทายสีของ 24 ชั่วโมงแรกถูก {pct(se.get('hit',0),se.get('n',0))}% ของจำนวนวัน และ 24 ชั่วโมงถัดไปถูก {pct(se.get('h2',0),se.get('n',0))}% แบบจำลองโลกถูก {pct(se.get('mhit',0),se.get('n',0))}% การเดาว่าไม่เปลี่ยนแปลงก็ถูกใกล้เคียงกับหน้านี้" if se.get('n') else "ตรวจสอบทุกวันกับสถานีทางการ"),
                ("พยากรณ์มาจากไหน", "ค่า 24 ชั่วโมงล่าสุดของสถานีในตัวเมือง บวกครึ่งหนึ่งของการเปลี่ยนแปลงที่แบบจำลองโลก CAMS คาดไว้")]
         btn = "เปิดพยากรณ์รายชั่วโมง"
     return title, desc, h1, lead, live, body, faq, ('airSec', btn)
@@ -422,7 +424,7 @@ def fc_chart(D, L):
 def acc_bars(se, L):
     """Next day's color right, smoke seasons: this page, same as yesterday, world model."""
     if not se.get('n'): return ""
-    R = [("This page" if L == 'en' else "หน้านี้", se['hit'], "var(--accent)"), ("Same as yesterday" if L == 'en' else "เท่ากับเมื่อวาน", se['phit'], "var(--ink3)"),
+    R = [("This page" if L == 'en' else "หน้านี้", se['hit'], "var(--accent)"), ("No change" if L == 'en' else "เดาว่าไม่เปลี่ยน", se['phit'], "var(--ink3)"),
          ("World model" if L == 'en' else "แบบจำลองโลก", se['mhit'], "var(--ink3)")]
     x0, x1, rh = 128, VW - 40, 22
     out = []
@@ -432,7 +434,7 @@ def acc_bars(se, L):
                    f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height="{rh}" rx="4" style="fill:var(--soft)"/>'
                    f'<rect x="{x0}" y="{y}" width="{w:.1f}" height="{rh}" rx="4" style="fill:{col}"><title>{e(name)}: {hit} of {se["n"]}</title></rect>'
                    f'<text class="lb b" x="{x0 + w + 6:.1f}" y="{y + 15}">{p}%</text>')
-    return svg(4 + 3 * (rh + 10), "".join(out), "Share of days with the next day's air color right" if L == 'en' else "สัดส่วนวันที่ทายสีวันถัดไปถูก")
+    return svg(4 + 3 * (rh + 10), "".join(out), "Share of days with the right air color for the first 24 hours" if L == 'en' else "สัดส่วนวันที่ทายสี 24 ชั่วโมงแรกถูก")
 
 
 def kok_grid(rp, L):
@@ -515,8 +517,8 @@ def pics(slug, D, seasons, hist, L):
         return [x for x in [
             ("Last three weeks and the next three days" if en else "3 สัปดาห์ที่ผ่านมาและ 3 วันข้างหน้า", fc_chart(D, L) + key(L),
              "Dots: measured, 24-hour average. Dashed: forecasts. Numbers and faint bands: US AQI." if en else "จุด: ค่าฝุ่นเฉลี่ย 24 ชั่วโมงที่วัดได้ เส้นประ: พยากรณ์ แถบจาง: สีคุณภาพอากาศของไทย"),
-            (f"Next day's color right, smoke seasons {se.get('years','')}" if en else f"ทายสีวันถัดไปถูก ฤดูหมอกควัน {be(se.get('years',''))}", acc_bars(se, L),
-             f"{se.get('n','')} days, on the US AQI scale. In smoke season \"same as yesterday\" does about as well. The raw worldwide model does much worse." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน \"เท่ากับเมื่อวาน\" ทายพรุ่งนี้ได้ใกล้เคียงกัน หน้านี้ทำได้ดีกว่าเมื่อทาย 2 และ 3 วันข้างหน้า")] if x[1]]
+            (f"Right color for the first 24 hours, smoke seasons {se.get('years','')}" if en else f"ทายสี 24 ชั่วโมงแรกถูก ฤดูหมอกควัน {be(se.get('years',''))}", acc_bars(se, L),
+             f"{se.get('n','')} days, on the US AQI scale. In smoke season \"no change\" does about as well. For the 24 hours after that, this page is right {pct(se.get('h2',0),se.get('n',0))}% of the time." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน การเดาว่าไม่เปลี่ยนแปลงถูกใกล้เคียงกัน ส่วน 24 ชั่วโมงถัดไป หน้านี้ถูก {pct(se.get('h2',0),se.get('n',0))}%")] if x[1]]
     if slug == 'kok-river-arsenic':
         pic, names = kok_grid(D.get('riverPts') or {}, L)
         if not pic: return []
@@ -723,6 +725,58 @@ def maesai(D, L):
     return title, desc, h1, lead, live, body, faq, ('nbSec', btn)
 
 
+def about(D, L):
+    """What this is, where the numbers come from, what we got wrong, how to reach us (24 Dec 2026). Never names the person who runs it."""
+    A = lambda u, t: f'<a href="{u}">{t}</a>'; r = '/th/' if L == 'th' else '/'
+    M = 'chiangraitoday.org@gmail.com'
+    try: cfg = json.load(open('../site.json'))
+    except Exception: cfg = {}
+    fb = str(cfg.get('feedback') or '')
+    if L == 'en':
+        return ("About this site, its sources and contact", "Who runs Chiang Rai Today, where its numbers come from, how often they change, what we have corrected, and how to reach us.",
+            "About Chiang Rai Today", "A free community page about air, smoke, fires, rivers and earthquakes in Chiang Rai. It is run by one resident, independently. It is not a government site and not a business.", "", [
+            ("Contact and corrections", [f"Email: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'Send a note')}: tell us what is wrong or missing. No name needed."] if fb else []) + ["If a number looks wrong, tell us the time and what you saw. We check it against the source."]),
+            ("Where the numbers come from", [
+                f"<b>Air in the city:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')}, Pollution Control Department. Hourly, usually 1 to 2 hours behind.",
+                f"<b>Air forecast:</b> our own, from the city station and the {A('https://atmosphere.copernicus.eu/', 'Copernicus (CAMS)')} model. {A(r + 'air-quality-forecast/', 'How it works and how accurate it is')}.",
+                f"<b>Weather:</b> {A('https://open-meteo.com/', 'Open-Meteo')} forecasts, and the airport's own reports.",
+                f"<b>Fires:</b> {A('https://firms.modaps.eosdis.nasa.gov/', 'NASA FIRMS')} satellites, several passes a day.",
+                f"<b>Rivers:</b> {A('https://www.thaiwater.net/', 'ThaiWater')} gauges. Readings, not flood forecasts.",
+                f"<b>Kok River arsenic:</b> {A(r + 'kok-river-arsenic/', 'official test rounds')} by the Pollution Control Department, about once a month.",
+                f"<b>Earthquakes:</b> {A('https://earthquake.tmd.go.th/', 'Thai Meteorological Department')} and {A('https://earthquake.usgs.gov/', 'USGS')}.",
+                "The page is rebuilt about every hour. Each card shows the time of its own data."]),
+            ("What it is not", ["It is not an emergency service. For warnings, follow the authorities. Disaster hotline: <a href=\"tel:1784\">1784</a>.",
+                "It does not say whether tap water or river water is fit to drink.", "Its forecast is a guide. In smoke season, air can change faster than any forecast shows."]),
+            ("What we got wrong and changed", [
+                "24 December 2026: we said our smoke-season score was for the next day. It covers the first 24 hours (70%). For the 24 hours after that it is 58%. Both are now shown.",
+                "24 December 2026: when the city sensor went silent, the page showed a worldwide model that reads too low in smoke season. It now keeps the last measured level and says so.",
+                "22 December 2026: we removed lines that said tap water tests were within the limit. We show the official result with its date and do not rate the water."]),
+            ("Money and privacy", ["No ads, no sponsors, no donations. No money is made or taken.", f"No accounts. {A('/privacy/', 'What we keep and what we do not')}."])],
+            [("Is Chiang Rai Today a government website?", "No. It is an independent community page run by one resident. The air, river and water readings come from Thai government sources, named on each card."),
+             ("How often is Chiang Rai Today updated?", "About every hour. The city air reading usually arrives 1 to 2 hours after it is measured.")], ('airSec', "Open today's page"))
+    return ("เกี่ยวกับเว็บนี้ แหล่งข้อมูล และการติดต่อ", "ใครจัดทำเชียงรายวันนี้ ข้อมูลมาจากไหน อัปเดตบ่อยแค่ไหน เคยแก้ไขอะไรบ้าง และติดต่อได้อย่างไร",
+        "เกี่ยวกับเชียงรายวันนี้", "หน้าเว็บชุมชนที่ใช้ฟรี เรื่องฝุ่น หมอกควัน จุดความร้อน แม่น้ำ และแผ่นดินไหวในเชียงราย จัดทำโดยผู้อยู่อาศัยหนึ่งคนอย่างอิสระ ไม่ใช่เว็บของหน่วยงานรัฐและไม่ใช่ธุรกิจ", "", [
+        ("ติดต่อและแจ้งแก้ไข", [f"อีเมล: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'ส่งข้อความถึงเรา')} เพื่อแจ้งสิ่งที่ผิดหรือสิ่งที่ยังขาด ไม่ต้องระบุชื่อ"] if fb else []) + ["หากตัวเลขดูผิด โปรดแจ้งเวลาและสิ่งที่คุณเห็น เราจะตรวจกับแหล่งข้อมูล"]),
+        ("ข้อมูลมาจากไหน", [
+            f"<b>ฝุ่นในตัวเมือง:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')} กรมควบคุมมลพิษ รายชั่วโมง มักช้ากว่าเวลาจริง 1 ถึง 2 ชั่วโมง",
+            f"<b>พยากรณ์ฝุ่น:</b> เราจัดทำเองจากสถานีในตัวเมืองและแบบจำลอง {A('https://atmosphere.copernicus.eu/', 'Copernicus (CAMS)')} {A(r + 'air-quality-forecast/', 'ดูวิธีและความแม่นยำ')}",
+            f"<b>สภาพอากาศ:</b> พยากรณ์จาก {A('https://open-meteo.com/', 'Open-Meteo')} และรายงานของสนามบิน",
+            f"<b>จุดความร้อน:</b> ดาวเทียมของ {A('https://firms.modaps.eosdis.nasa.gov/', 'NASA FIRMS')} วันละหลายรอบ",
+            f"<b>แม่น้ำ:</b> เครื่องวัดของ {A('https://www.thaiwater.net/', 'ThaiWater')} เป็นค่าที่วัดได้ ไม่ใช่การพยากรณ์น้ำท่วม",
+            f"<b>สารหนูในแม่น้ำกก:</b> {A(r + 'kok-river-arsenic/', 'ผลตรวจทางการ')}ของกรมควบคุมมลพิษ ประมาณเดือนละครั้ง",
+            f"<b>แผ่นดินไหว:</b> {A('https://earthquake.tmd.go.th/', 'กรมอุตุนิยมวิทยา')} และ {A('https://earthquake.usgs.gov/', 'USGS')}",
+            "หน้าเว็บสร้างใหม่ประมาณทุกชั่วโมง การ์ดแต่ละใบแสดงเวลาของข้อมูลนั้น"]),
+        ("สิ่งที่เว็บนี้ไม่ใช่", ["ไม่ใช่บริการฉุกเฉิน หากต้องการคำเตือน โปรดติดตามหน่วยงานทางการ สายด่วนนิรภัย <a href=\"tel:1784\">1784</a>",
+            "ไม่ได้บอกว่าน้ำประปาหรือน้ำในแม่น้ำดื่มได้หรือไม่", "พยากรณ์เป็นเพียงแนวทาง ในฤดูหมอกควัน คุณภาพอากาศอาจเปลี่ยนเร็วกว่าที่พยากรณ์แสดง"]),
+        ("สิ่งที่เราเคยผิดและแก้ไขแล้ว", [
+            "24 ธันวาคม 2569: เราเคยเขียนว่าคะแนนในฤดูหมอกควันเป็นของวันถัดไป ที่จริงคือ 24 ชั่วโมงแรก (67%) ส่วน 24 ชั่วโมงถัดไปคือ 55% ตอนนี้แสดงทั้งสองค่า",
+            "24 ธันวาคม 2569: เมื่อเครื่องวัดในตัวเมืองไม่ส่งค่า หน้าเว็บเคยใช้แบบจำลองโลกซึ่งต่ำกว่าความจริงในฤดูหมอกควัน ตอนนี้ใช้ค่าที่วัดได้ล่าสุดและบอกไว้ชัดเจน",
+            "22 ธันวาคม 2569: เราลบข้อความที่บอกว่าผลตรวจน้ำประปาไม่เกินเกณฑ์ ตอนนี้แสดงผลตรวจทางการพร้อมวันที่ และไม่ประเมินคุณภาพน้ำ"]),
+        ("รายได้และความเป็นส่วนตัว", ["ไม่มีโฆษณา ไม่มีผู้สนับสนุน ไม่รับบริจาค ไม่มีรายได้", f"ไม่มีบัญชีผู้ใช้ {A('/privacy/', 'เราเก็บและไม่เก็บอะไรบ้าง')}"])],
+        [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระที่จัดทำโดยผู้อยู่อาศัยหนึ่งคน ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานของไทย ซึ่งระบุไว้บนการ์ดแต่ละใบ"),
+         ("เชียงรายวันนี้อัปเดตบ่อยแค่ไหน", "ประมาณทุกชั่วโมง ค่าฝุ่นในตัวเมืองมักมาถึงหลังการวัด 1 ถึง 2 ชั่วโมง")], ('airSec', "เปิดหน้าวันนี้"))
+
+
 def koklevel(D, L):
     P = json.load(open('place_stats.json'))['kok']; en = L == 'en'; W = D.get('wl') or {}; S_ = W.get('st') or []; w = next((x for x in S_ if x['id'] == 479230), None)
     gen = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7)))
@@ -810,12 +864,12 @@ def kok_years(D, L):
     return svg(b + 22, "".join(out), "Highest level each year in metres above or below the top of the bank" if en else "ระดับน้ำสูงสุดของแต่ละปี เทียบกับขอบตลิ่ง (เมตร)")
 
 
-OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}, 'mae-sai-air': {0}, 'kok-river-level': {0}}   # body sections left open; the rest fold behind a tap
+OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}, 'mae-sai-air': {0}, 'kok-river-level': {0}, 'about': {0, 1, 2, 3, 4}}   # body sections left open; the rest fold behind a tap
 
 
 # ---------- page shell ----------
-NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level"},
-       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก"}}
+NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level", 'about': "About and contact"},
+       'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก", 'about': "เกี่ยวกับและติดต่อ"}}
 UI = {'en': {'home': "Chiang Rai Today", 'live': "Live now", 'upd': "Updated", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
       'th': {'home': "เชียงรายวันนี้", 'live': "ตอนนี้", 'upd': "อัปเดต", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
@@ -904,7 +958,7 @@ def main():
             try:
                 parts = {'smoke-season': lambda: smoke(D, seasons, L), 'air-quality-forecast': lambda: forecast(D, L),
                          'kok-river-arsenic': lambda: kok(D, L), 'earthquakes': lambda: quakes(D, hist, L), 'phu-chi-fa': lambda: phuchifa(D, L),
-                         'mae-sai-air': lambda: maesai(D, L), 'kok-river-level': lambda: koklevel(D, L)}[slug]()
+                         'mae-sai-air': lambda: maesai(D, L), 'kok-river-level': lambda: koklevel(D, L), 'about': lambda: about(D, L)}[slug]()
             except Exception as x:
                 print(f"guides: {slug} {L} skipped ({type(x).__name__}: {x})"); continue
             d = os.path.join(SITE, *(['th'] if L == 'th' else []), slug)

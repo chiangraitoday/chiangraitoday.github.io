@@ -40,7 +40,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 
 - Start from what the city station measured over the last 24 hours.
 - Add half of the change the global model expects.
-- Tested on 355 burning-season days (2023 to 2026): right on the next day's level 67% of the time. The raw global model: 30%.
+- Tested on 355 burning-season days (2023 to 2026): right on the level of the first 24 hours 67% of the time, and of the 24 hours after that 55%. The raw global model: 30%. (US scale: 70%, 58%, 42%.)
 - Weakest on days when the level changes.
 - Hour by hour (since 16 Dec 2026), the forecast follows the city station's own typical day over the last 35 days, such as the rise in the evening after sunset. Tested on 20 Oct to 15 Dec 2026: hourly error 6.0 to 4.6, and 23 of 78 orange hours forecast as orange, against none before.
 
