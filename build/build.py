@@ -16,10 +16,7 @@ Mh = {t: v for t, v in zip(a['hourly']['time'], a['hourly']['pm2_5']) if v is no
 Oh = {}
 if os.path.exists('obs.json'):
     o = json.load(open('obs.json')); Oh = dict(zip(o['t'], o['pm']))                           # station, hourly
-    # A zero right after real dust is a sensor fault, not clean air: drop it (simulator, 24 Dec 2026)
-    for k in sorted(Oh):
-        p = (datetime.datetime.fromisoformat(k) - datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:00')
-        if Oh[k] < 1 and Oh.get(p, 0) >= 10: del Oh[k]
+    from readings import clean; Oh = clean(Oh, bk.replace(tzinfo=None))                           # drop what cannot be a reading (readings.py)
 if not Oh and os.path.exists('live.html'):
     # Air4Thai did not answer at all: take the measured hours from our own last page, so one outage does not drop the page to the raw model
     try:
@@ -51,7 +48,7 @@ if Oh:
         if q.get('rnp') and q['rnp'][0] >= T[:10]: wet += q['rnp'][1] or 0
     except Exception: pass
     fresh = (bk.replace(tzinfo=None) - t0).total_seconds() < (48 if wet >= 2 else 96) * 3600
-    if len(pairs) >= 18 and fresh:
+    if len(pairs) >= 12 and fresh:   # 12 of 24 hours are enough for the level (18 until 24 Dec 2026)
         O24, M24 = mean([p[0] for p in pairs]), mean([p[1] for p in pairs])
         adj = {"off": round(O24 - M24, 1), "o24": round(O24, 1), "m24": round(M24, 1), "n": len(pairs)}
 # Hour-by-hour shape (16 Dec 2026, GUIDE 6h): the city station's own typical day over the last 35 days, each hour

@@ -49,8 +49,9 @@ def station_newest():
     u = ("https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID=57t&param=PM25&type=hr"
          f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
     rows = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30, context=ctx()))["stations"][0]["data"]
-    good = [r["DATETIMEDATA"] for r in rows if r.get("PM25") is not None and 0 <= r["PM25"] < 1000]
-    return datetime.fromisoformat(max(good)[:16].replace(" ", "T")).replace(tzinfo=BKK) if good else None
+    from readings import clean                                      # the same readings the page will show
+    good = clean({r["DATETIMEDATA"][:16].replace(" ", "T"): r.get("PM25") for r in rows if r.get("DATETIMEDATA")}, datetime.now(BKK).replace(tzinfo=None))
+    return datetime.fromisoformat(max(good)).replace(tzinfo=BKK) if good else None
 
 
 def decide():

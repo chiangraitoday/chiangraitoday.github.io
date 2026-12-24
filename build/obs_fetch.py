@@ -2,6 +2,7 @@
 The feed holds hourly values from about 1 Oct 2026. Ranges over a month come back empty, so ask in chunks.
 le-chain.pem holds the two Let's Encrypt certificates Air4Thai's server leaves out. Checking stays on."""
 import json, ssl, urllib.request, os, datetime
+from readings import num
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 ctx = ssl.create_default_context()
 ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
@@ -15,8 +16,8 @@ try:
         req = urllib.request.Request(URL % (s, min(e, today)), headers={"User-Agent": "ChiangRaiToday community page"})
         data = json.load(urllib.request.urlopen(req, timeout=60, context=ctx))["stations"][0]["data"]
         for r in data:
-            v = r.get("PM25")
-            if v is not None and 0 <= v < 1000:
+            v = num(r.get("PM25"))                          # text or a wrong number skips that hour, not the whole record
+            if v is not None:
                 out[r["DATETIMEDATA"][:13].replace(" ", "T") + ":00"] = v
     if len(out) < 24: raise ValueError("under 24 hourly readings")
     ks = sorted(out)

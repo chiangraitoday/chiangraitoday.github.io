@@ -15,9 +15,10 @@
 #     so mostly when the air crosses AQI 100 (PM2.5 35.4), about 36 to 48 a month in the 30-day replay.
 #   - At most one message every 3 hours, and none from 23:00 to 06:00 Bangkok time,
 #     except a rise to level 2 (red, AQI 151) or above, which always goes out. A change held back is looked at again next run.
-#   - From 24 Dec 2026: one odd hour never sends a message. The newest reading and the one before it must both be past the line,
-#     and "better" also needs both to be 20% below it. Real hours 1 Oct to 20 Dec: 61 messages became 30.
-#   - From 24 Dec 2026: when the station has been silent for 6 hours (or repeats one value for 12), followers get one message that
+#   - From 24 Dec 2026: one odd hour never sends a message. The newest reading and the one before it (up to 3 hours older, when hours are
+#     missing) must both be past the line, and "better" also needs both to be 20% below it. Real hours 1 Oct to 20 Dec: 61 messages became 30.
+#   - Readings that cannot be real are dropped first (readings.py).
+#   - From 24 Dec 2026: when the station has been silent for 5 hours (or repeats one value for 12), followers get one message that
 #     alerts are on hold, between 06:00 and 23:00, and one when readings are back. Silence must not read as "the air is fine".
 #   - Words: the English part gives only the US AQI and its band; the Thai part gives only PM2.5 and Thailand's band.
 #   - Advice (from 23 Dec 2026, the owner approved each line): one line per PM2.5 level, the same in both languages (ADVICE below).
@@ -28,6 +29,7 @@
 import json, os, re, sys, urllib.request, urllib.error
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
+from readings import clean
 
 BKK = ZoneInfo("Asia/Bangkok")
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,7 +39,8 @@ COOL = timedelta(hours=3)
 QUIET = (23, 6)
 DOWN = 0.8                       # "better" needs two readings at or under this share of the line they came down through
 FLOOR = [0, 35.5, 55.5, 75.1, 125.5, 225.5]      # the lowest PM2.5 of each alert level (abl)
-SILENT, STUCK = timedelta(hours=6), 12           # no new reading for this long; the same value for this many hours (longest real run: 7)
+FRESH = timedelta(hours=4)        # an older reading sends nothing (3 until 24 Dec: Air4Thai can be over 2 hours late, so one missing hour made us blind)
+SILENT = timedelta(hours=5)       # no new reading for this long: tell followers
 HOURS = os.path.join(HERE, "..", "data", "hours.csv")
 
 
@@ -107,15 +110,13 @@ def strings():
 
 
 def last_two(h):
-    """(newest value, its hour, the value one hour before or None) from {hour: value}. When the newest value has been repeated for STUCK
-    hours, its hour is given as the first of the run, so a stuck sensor counts as silent."""
+    """(newest value, its hour, the value before it or None when that is over 3 hours older) from {hour: value}, impossible readings dropped."""
+    h = clean(h, datetime.now(BKK).replace(tzinfo=None) if not os.environ.get("ALERT_NOW") else None)
+    if not h: return None
     ks = sorted(h)
     f = lambda k: datetime.fromisoformat(k).replace(tzinfo=BKK)
-    v, at = h[ks[-1]], f(ks[-1])
-    n = 1
-    while n < len(ks) and h[ks[-1 - n]] == v: n += 1
-    if n >= STUCK: at = f(ks[-n])
-    return v, at, h.get((f(ks[-1]) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"))
+    at = f(ks[-1])
+    return h[ks[-1]], at, (h[ks[-2]] if len(ks) > 1 and at - f(ks[-2]) <= timedelta(hours=3) else None)
 
 
 def last_seen():
@@ -140,10 +141,7 @@ def reading_live():
              f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
         req = urllib.request.Request(u, headers={"User-Agent": "ChiangRaiToday community page"})
         rows = json.load(urllib.request.urlopen(req, timeout=30, context=ctx))["stations"][0]["data"]
-        good = [r for r in rows if r.get("PM25") is not None and 0 <= r["PM25"] < 1000]
-        if not good:
-            return None
-        return last_two({r["DATETIMEDATA"][:16].replace(" ", "T"): float(r["PM25"]) for r in good})
+        return last_two({r["DATETIMEDATA"][:16].replace(" ", "T"): r.get("PM25") for r in rows if r.get("DATETIMEDATA")})
     except Exception as e:
         print("alert: station fetch failed,", type(e).__name__)
         return None
@@ -318,7 +316,7 @@ def decide(v, at, now, st, prev=None):
     """Returns (kind or None, new state or None). Pure, so it can be tested. Fires on the alert level (abl), 21 Dec 2026.
     prev = the reading one hour before v; without it nothing changes (24 Dec 2026)."""
     l, a = lvl(v), abl(v)
-    if now - at > timedelta(hours=3) or at - now > timedelta(hours=1):
+    if now - at > FRESH or at - now > timedelta(hours=1):
         return None, None
     if not st:
         return "on", {"band": l, "ab": a, "sent": now.isoformat()}
@@ -327,7 +325,7 @@ def decide(v, at, now, st, prev=None):
         st = {**st, "ab": abl_of_band(st)}
     last, sent = st["ab"], datetime.fromisoformat(st["sent"])
     if st.get("silent"):                                 # readings are back: say so, with the level now
-        if now.hour >= QUIET[0] or now.hour < QUIET[1]: return None, None
+        if a < 2 and (now.hour >= QUIET[0] or now.hour < QUIET[1]): return None, None      # red is told at night too
         return "back", {"band": l, "ab": a, "sent": now.isoformat()}
     if a == last:
         return None, ({**st, "band": l} if (l != st["band"] or added) else None)
@@ -354,7 +352,7 @@ def held_reason(v, at, now, st, prev=None):
     if not st: return None
     a, last = abl(v), st.get("ab", abl_of_band(st))
     if a == last: return None
-    if now - at > timedelta(hours=3) or at - now > timedelta(hours=1): return "stale"
+    if now - at > FRESH or at - now > timedelta(hours=1): return "stale"
     if not settled(v, prev, last): return "one reading"
     if now.hour >= QUIET[0] or now.hour < QUIET[1]: return "quiet"
     return "cooldown"
