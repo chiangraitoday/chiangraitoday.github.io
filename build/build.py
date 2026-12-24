@@ -16,6 +16,17 @@ Mh = {t: v for t, v in zip(a['hourly']['time'], a['hourly']['pm2_5']) if v is no
 Oh = {}
 if os.path.exists('obs.json'):
     o = json.load(open('obs.json')); Oh = dict(zip(o['t'], o['pm']))                           # station, hourly
+    # A zero right after real dust is a sensor fault, not clean air: drop it (simulator, 24 Dec 2026)
+    for k in sorted(Oh):
+        p = (datetime.datetime.fromisoformat(k) - datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:00')
+        if Oh[k] < 1 and Oh.get(p, 0) >= 10: del Oh[k]
+if not Oh and os.path.exists('live.html'):
+    # Air4Thai did not answer at all: take the measured hours from our own last page, so one outage does not drop the page to the raw model
+    try:
+        s0 = open('live.html', encoding='utf-8').read(); q = json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0]['aq']
+        if q.get('obsUntil'): Oh = {t: v for t, v in zip(q['time'], q['pm']) if t <= q['obsUntil'] and v is not None}
+        print('station hours taken from the last page, until', q.get('obsUntil'))
+    except Exception as e: print('last page not usable for station hours:', type(e).__name__)
 
 def daily(src, need=18):
     g = {}
@@ -30,7 +41,16 @@ if Oh:
     T = max(Oh); t0 = datetime.datetime.fromisoformat(T)
     win = [(t0 - datetime.timedelta(hours=i)).strftime('%Y-%m-%dT%H:00') for i in range(24)]
     pairs = [(Oh[k], Mh[k]) for k in win if k in Oh and k in Mh]
-    fresh = (bk.replace(tzinfo=None) - t0).total_seconds() < 6 * 3600
+    # When the station goes silent, its last level is a better guide than the raw world model for days. Smoke hours of 2024 to 2026, checked
+    # twice (simulator and Fable, 24 Dec 2026; was 6 hours): the raw model showed over half of the red hours as less than red, the last level
+    # 9 to 19% on the first day and about a third on the fourth. Rain clears the air, so after 2 mm the limit is 48 hours, not 96.
+    wet = 0
+    try:
+        s0 = open('live.html', encoding='utf-8').read(); q = json.JSONDecoder().raw_decode(s0[s0.index('const D=') + 8:])[0]['year']
+        d0 = datetime.date.fromisoformat(q['d0']); wet = sum(v or 0 for i, v in enumerate(q.get('rn') or []) if (d0 + datetime.timedelta(days=i)) >= t0.date())
+        if q.get('rnp') and q['rnp'][0] >= T[:10]: wet += q['rnp'][1] or 0
+    except Exception: pass
+    fresh = (bk.replace(tzinfo=None) - t0).total_seconds() < (48 if wet >= 2 else 96) * 3600
     if len(pairs) >= 18 and fresh:
         O24, M24 = mean([p[0] for p in pairs]), mean([p[1] for p in pairs])
         adj = {"off": round(O24 - M24, 1), "o24": round(O24, 1), "m24": round(M24, 1), "n": len(pairs)}
