@@ -1265,12 +1265,17 @@ ${map}
  else{const ds=D.day.time.filter(d=>d>today).slice(0,6);if(ds.length>=3){
   const dm=(a,b,loc,mo)=>{const d1=fmt(loc,{day:"numeric"}),m=fmt(loc,{month:"short"});return m(a)===m(b)?`${d1(a)}–${d1(b)} ${m(b)}`:`${d1(a)} ${m(a)} – ${d1(b)} ${m(b)}`};
   const rain=ds.filter(d=>{const w=wx(d);return w&&w.p>=50}),lvD=d=>Math.max(dp(d)!=null?LV(dp(d)):-1,evp(d)!=null?LV(evp(d)):-1),air=ds.filter(d=>lvD(d)>=0);
-  const m=air.length?Math.max(...air.map(lvD)):-1,d0=air.find(d=>lvD(d)===m);
-  const lvT=d=>Math.max(dp(d)!=null?lvl(dp(d)):-1,evp(d)!=null?lvl(evp(d)):-1),mT=BU?(air.length?Math.max(...air.map(lvT)):-1):m,d0T=BU?air.find(d=>lvT(d)===mT):d0;   // ?cv=bu: Thai sentence on Thailand's scale
+  const m=air.length?Math.max(...air.map(lvD)):-1;
+  const lvT=d=>Math.max(dp(d)!=null?lvl(dp(d)):-1,evp(d)!=null?lvl(evp(d)):-1),mT=BU?(air.length?Math.max(...air.map(lvT)):-1):m;   // ?cv=bu: Thai sentence on Thailand's scale
+  // When (24 Dec 2026): one or two days by name; "from" only when every forecast day after the first is as bad; otherwise how many. "Evening" only when no daytime reaches the level.
+  const spell=(f,k,day)=>{const h=air.filter(d=>f(d)===k),n=h.length,ev=!h.some(d=>dp(d)!=null&&day(dp(d))===k),b=ev?air.filter(d=>evp(d)!=null):air;   /* the last day often has no evening forecast yet: count evenings against evenings */
+    return {ev,en:n<3?"on "+h.map(wdEL).join(" and "):n===b.length-b.indexOf(h[0])?"from "+wdEL(h[0]):`on ${n} of the next ${b.length} ${ev?"evenings":"days"}`,
+    th:n<3?"ใน"+h.map(wdTL).join("และ"):n===b.length-b.indexOf(h[0])?"ตั้งแต่"+wdTL(h[0]):`${n} จาก ${b.length} วันข้างหน้า`}},
+   sE=spell(lvD,m,LV),sT=spell(BU?lvT:lvD,mT,BU?lvl:LV);
   const rE=rain.length?`Rain likely ${rain.map(wdEL).join(" and ")}.`:"No rain in the forecast.",rT=rain.length?`มีโอกาสฝนตก${rain.map(wdTL).join(" และ")}`:"ไม่มีฝนในพยากรณ์";
-  const aE=US?(m>=4?`Very unhealthy air (purple) from ${wdEL(d0)}.`:m===3?`Unhealthy air (red) from ${wdEL(d0)}.`:m===2?`Evenings unhealthy for sensitive groups (orange) from ${wdEL(d0)}.`:m===1?"Air moderate (yellow) at times.":m>=0?`Good air for the next ${air.length} days.`:"")
-    :(m>=4?`Unhealthy air (red) from ${wdEL(d0)}.`:m===3?`Evenings turn smoky (orange) from ${wdEL(d0)}.`:m===2?"Air moderate at times.":m>=0?`Good air for the next ${air.length} days.`:""),
-   aT=mT>=4?`คุณภาพอากาศมีผลกระทบต่อสุขภาพ (สีแดง) ตั้งแต่${wdTL(d0T)}`:mT===3?`ช่วงค่ำมีฝุ่นควันมากขึ้น (สีส้ม) ตั้งแต่${wdTL(d0T)}`:mT===2?"คุณภาพอากาศปานกลางเป็นบางช่วง":mT>=0?`คุณภาพอากาศดีใน ${air.length} วันข้างหน้า`:"";
+  const aE=US?(m>=4?`Very unhealthy air (purple) ${sE.en}.`:m===3?`Unhealthy air (red) ${sE.en}.`:m===2?`${sE.ev?"Evening air":"Air"} unhealthy for sensitive groups (orange) ${sE.en}.`:m===1?"Air moderate (yellow) at times.":m>=0?`Good air for the next ${air.length} days.`:"")
+    :(m>=4?`Unhealthy air (red) ${sE.en}.`:m===3?`${sE.ev?"Evening air":"Air"} turns smoky (orange) ${sE.en}.`:m===2?"Air moderate at times.":m>=0?`Good air for the next ${air.length} days.`:""),
+   aT=mT>=4?`คุณภาพอากาศมีผลกระทบต่อสุขภาพ (สีแดง) ${sT.th}`:mT===3?`${sT.ev?"ช่วงค่ำ":""}มีฝุ่นควันมากขึ้น (สีส้ม) ${sT.th}`:mT===2?"คุณภาพอากาศปานกลางเป็นบางช่วง":mT>=0?`คุณภาพอากาศดีใน ${air.length} วันข้างหน้า`:"";
   const dD=fmt("en-GB",{day:"numeric",month:"short"}),dDT=fmt("th-TH",{day:"numeric",month:"short"});
   const cols=ds.map(d=>{const w=wx(d);return `<div class="wc-col"><div class="dn${TH?" th":""}">${TH?wdT(d):wdE(d)}</div><div class="dt${EN?"":" th"}">${EN?dD(d):TH?dDT(d):wdT(d)}</div><div class="wg">${w?gC(w.k):""}</div>${w?pp(w):"<div></div>"}<div class="t">${w?`<b>${w.hi}°</b><span>${w.lo}°</span>`:""}</div>${chipX(dp(d),"sun")}${chipX(evp(d),"moon")}</div>`}).join("");
   const hd=EN?`<div class="wc-h1">The week ahead</div><div class="wc-h1t">${dm(ds[0],ds[ds.length-1],"en-GB")}</div>`:TH?`<div class="wc-h1 th">${ds.length} วันข้างหน้า</div><div class="wc-h1t th">${dm(ds[0],ds[ds.length-1],"th-TH")}</div>`:`<div class="wc-h1">The week ahead</div><div class="wc-h1t th">${ds.length} วันข้างหน้า · ${dm(ds[0],ds[ds.length-1],"th-TH")}</div>`;
