@@ -1,6 +1,6 @@
 /**
  * Chiang Rai Today: the list of phones that turned on notifications (step 74, 24 Dec 2026).
- * Runs in Sree's Google account as a web app. Keeps, for each phone, the delivery code its browser made, the two keys that go with it,
+ * Runs in the owner's Google account as a web app. Keeps, for each phone, the delivery code its browser made, the two keys that go with it,
  * and the language. No name, number, email, location or time. Turning notifications off deletes the line.
  *
  * Set up: script.google.com, New project, paste this whole file, Save. Deploy > New deployment > Web app.

@@ -1,4 +1,4 @@
-"""Private Telegram notes to Sree when something breaks quietly (19 Dec 2026). Same chat as the evening trial (secret TG_ME).
+"""Private Telegram notes to the owner when something breaks quietly (19 Dec 2026). Same chat as the evening trial (secret TG_ME).
 Each note has the same shape as a row on the desk's "What runs by itself" list: what it is, what happened, what to do, where to look.
 Each problem is sent once (a key per problem, kept in ../data/notify.json). Never prints the token or the chat id. Never stops the run."""
 import json, os, urllib.request

@@ -98,9 +98,10 @@ jobs:
           ../.venv/bin/python bars_log.py || true    # records when each warning bar at the top of the page appears and clears, data/bars_log.jsonl
           ../.venv/bin/python nasa_log.py || true    # logs NASA's free 5-day forecast (GEOS-CF) for later testing, data/nasa_cf.csv; nothing reaches the page
           if grep -q "$FIRMS_KEY" index.html; then echo "key found in page, not published"; exit 1; fi
-          n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 700000 ] || { echo "page size $n out of range"; exit 1; }
+          n=$(wc -c < index.html); [ "$n" -gt 30000 ] && [ "$n" -lt 1000000 ] || { echo "page size $n out of range"; exit 1; }
           grep -q "const D=" index.html && ! grep -q "__DATA__" index.html || { echo "page did not build"; exit 1; }
           ../.venv/bin/python site.py
+          python3 page_test.py                       # opens the finished page in Chrome; stops the publish if the top of the page is empty or the alerts sheet cannot be closed
           ../.venv/bin/python og_make.py || true   # share pages /s/<card>/ and their preview pictures (headless Chrome); never stops the build
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5

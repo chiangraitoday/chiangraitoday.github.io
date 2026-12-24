@@ -1,6 +1,6 @@
 """Phone notifications from the site itself (step 74, 24 Dec 2026). Same alerts and same words as Telegram; no monthly limit and no outside company.
 Off until site.json has "push": {"on": true, "key": <public key>, "store": <address of the subscriber list>}. With "on": false only test phones (opened with ?push=1) see it.
-Who gets them: phones that turned it on. tools/push_store.gs (Sree's Google Apps Script) keeps one delivery code per phone and its language, nothing else.
+Who gets them: phones that turned it on. tools/push_store.gs (the owner's Google Apps Script) keeps one delivery code per phone and its language, nothing else.
 Secret PUSH_KEY: the private key made by tools/push_setup.py. The pass to read the list is worked out from it, so there is one secret only.
 Called by alert.py, kok_alert.py and eq_alert.py after their own sends. PUSH_TEST=1 sends one test notification. PUSH_DRY=1 prints instead.
 Codes a phone maker reports as gone (404 or 410) are deleted from the list. Never prints a code or the key. Never stops the run."""

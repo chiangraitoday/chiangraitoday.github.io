@@ -1,4 +1,4 @@
-"""Step 46 silent trial, private messages to Sree only (17 Dec 2026). Never the public channel, never LINE.
+"""Step 46 silent trial, private messages to the owner only (17 Dec 2026). Never the public channel, never LINE.
 Reads ../data/eve_trial.jsonl (written by eve_trial.py) and sends a Telegram message to one private chat (secret TG_ME):
   1. the day's evening alert, when the 15:00 forecast peak for 17:00 to 22:00 is over 35 (sent once, flag 'sent');
   2. from 07:00 the next morning, the outcome, only when there is something to learn (flag 'told'):

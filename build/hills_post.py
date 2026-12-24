@@ -1,5 +1,5 @@
 """New Year hills pictures (1080x1350) for the Page: the dawn forecast at five hill spots, one picture in English (°F first) and one in Thai (°C).
-Same design as the picture Sree approved on 22 Dec 2026, split by language because the cloud route posts two pictures (24 Dec 2026, step 72).
+Same design as the picture the owner approved on 22 Dec 2026, split by language because the cloud route posts two pictures (24 Dec 2026, step 72).
 Drawn by og_make.py on 30 and 31 December from 16:00, from the page's own hill data; sent by page_posts.py (check "hills").
 python3 hills_post.py OUTDIR draws both now, whatever the date, for looking at."""
 import json, os, subprocess, sys
@@ -58,7 +58,7 @@ def draw(exe, D, now=None):
 
 
 def why_not(now, H=None):
-    """The checks Sree approved on 23 Dec 2026: right morning, five spots, fresh weather, no likely rain. None means go."""
+    """The checks the owner approved on 23 Dec 2026: right morning, five spots, fresh weather, no likely rain. None means go."""
     if H is None: H = json.load(open(os.path.join(HERE, 'hills.json'), encoding='utf-8'))
     age = (now - datetime.fromisoformat(H['at'])).total_seconds() / 3600
     if H['day'] != (now + timedelta(days=1)).strftime('%Y-%m-%d'): return 'the hill forecast is not for tomorrow morning'

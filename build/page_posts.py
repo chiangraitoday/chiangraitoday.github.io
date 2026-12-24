@@ -1,12 +1,12 @@
-"""Approved posts for our own Facebook Page, sent from the cloud so nothing waits for Sree's Mac (his yes, 23 Dec 2026). Page only, never groups.
-The list is ../posts/queue.json. An entry goes out only when it carries "ok" (the day Sree approved those exact pictures and that text).
+"""Approved posts for our own Facebook Page, sent from the cloud so nothing waits for the owner's Mac (his yes, 23 Dec 2026). Page only, never groups.
+The list is ../posts/queue.json. An entry goes out only when it carries "ok" (the day the owner approved those exact pictures and that text).
   one-time:  {"id", "date": "2027-01-03", "img": ["name_en.png", "name_th.png"] (kept in ../posts/, copied to the site by site.py), "caption", "ok"}
   hills:     a one-time entry with "check": "hills": the build draws its pictures (hills_post.py) and it goes out only if that file's checks pass, and only until
-             17:34; the task on Sree's Mac looks at 17:40 and takes over if it is not on the Page by then.
+             17:34; the task on the owner's Mac looks at 17:40 and takes over if it is not on the Page by then.
   weekly:    {"id", "weekday": "Sun", "img": ["week_en.png", "week_th.png"] (cards the build draws), "caption" with {en} and {th} for the next six days, "ok", "from" and "until" (optional)}
 Goes out with the first build from 17:00 to 20:59 Bangkok time, through the smoky-day route (smoke_post.py call, Make.com scenario 9368809): one post,
-both pictures, and a Telegram note to Sree. Free Make plan: 2 active scenarios, both used, so this shares one. The id starts with the date, as that route asks.
-Never twice: written to ../data/page_posts.json BEFORE the call, and Make keeps its own list of ids. A failed call is not repeated; Sree gets a note.
+both pictures, and a Telegram note to the owner. Free Make plan: 2 active scenarios, both used, so this shares one. The id starts with the date, as that route asks.
+Never twice: written to ../data/page_posts.json BEFORE the call, and Make keeps its own list of ids. A failed call is not repeated; the owner gets a note.
 If two entries fall on one day, the one-time entry wins. To stop a post: remove its "ok". Called at the end of fb_post.py, after the page is live."""
 import json, os, shutil
 from datetime import datetime, timedelta, timezone

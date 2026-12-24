@@ -1,7 +1,7 @@
-"""Event cards (20 Dec 2026, approved by Sree): when something worth posting happens, send Sree a private Telegram note with the
-English and Thai cards and draft captions. Nothing is posted anywhere: Sree says yes in the Chiang Rai Today chat and Claude posts as the Page.
+"""Event cards (20 Dec 2026, approved by the owner): when something worth posting happens, send the owner a private Telegram note with the
+English and Thai cards and draft captions. Nothing is posted anywhere: the owner says yes in the Chiang Rai Today chat and Claude posts as the Page.
 Events: an earthquake felt or possibly felt in the city (last 24 h, the page's own rule), and a new Kok River test round with a point over the limit.
-Added 20 Dec 13:20 (Sree's yes): smoke (city station's newest hour orange or red on Thailand's scale; until smoke_post.py is switched on; at most once in 24 hours, again if it reaches a worse alert level),
+Added 20 Dec 13:20 (the owner's yes): smoke (city station's newest hour orange or red on Thailand's scale; until smoke_post.py is switched on; at most once in 24 hours, again if it reaches a worse alert level),
 fires (the fire map's record rows 2 to 4: 500+ fires within 150 km, or 150+ with 5+ upwind; at most every 3 days, again if worse),
 rivers (a gauge over 70% full or over its bank; per gauge, at most every 2 days, again if worse).
 Cards are drawn by og_make.py (/<kind>_en.png, /<kind>_th.png). Each event is sent once (data/event_cards.json).

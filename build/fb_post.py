@@ -35,7 +35,7 @@ def post_text(now, base):
 
 
 def tell(day, happened):
-    """Private Telegram note to Sree, once a day (notify.py)."""
+    """Private Telegram note to the owner, once a day (notify.py)."""
     try:
         from notify import notify
         notify(f'fb-{day}', 'Daily Facebook post', happened + ' Today\'s card was not posted.',
@@ -88,7 +88,7 @@ if __name__ == '__main__':
     try:                                       # approved posts for our Page (page_posts.py, 24 Dec 2026)
         import page_posts; page_posts.run()
     except Exception as e: print('page post: skipped,', type(e).__name__)
-    try:                                       # event cards (event_ping.py, 20 Dec 2026): private note to Sree with cards and draft captions
+    try:                                       # event cards (event_ping.py, 20 Dec 2026): private note to the owner with cards and draft captions
         import event_ping; event_ping.run()
     except Exception as e: print('event card: skipped,', type(e).__name__)
     try:                                       # once a day: how many devices have notifications on (push_send.py, 24 Dec 2026)

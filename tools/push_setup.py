@@ -1,4 +1,4 @@
-"""Run once by Sree in Terminal:  python3 tools/push_setup.py
+"""Run once by the owner in Terminal:  python3 tools/push_setup.py
 Makes the key pair for phone notifications. The private key goes to the clipboard only: never to the screen, a file or the repo.
 Writes the public key into site.json and the pass's fingerprint into tools/push_store.gs (both are safe to publish).
 Running it again makes a new key: every phone would have to turn notifications on again. It asks first."""

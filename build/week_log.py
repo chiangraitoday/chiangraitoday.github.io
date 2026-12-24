@@ -1,4 +1,4 @@
-"""Silent trial, days 5 and 6 of the air forecast (Sree's yes, 24 Dec 2026; GUIDE step 77). Nothing here reaches the page and no message is
+"""Silent trial, days 5 and 6 of the air forecast (the owner's yes, 24 Dec 2026; GUIDE step 77). Nothing here reaches the page and no message is
 sent. Called at the end of nasa_log.py, so the workflow needs no change; a problem here never stops the build.
 Once a day, the first build after 07:00, it appends one line to ../data/week_log.jsonl: the forecast day average (PM2.5) for each of the
 next six days, from the recipe in week_fit.json (frozen 24 Dec 2026; tests/lead47_us.py and tests/lead47_autumn.py in the lab): the station's last 24 hours, last 7 days,

@@ -253,7 +253,7 @@ function alarm_(props, now, problem) {
 }
 
 /** Sends one note, unless one with the same key went out in the last ALARM_EVERY_MIN minutes.
- * Since 19 Dec 2026 it goes to Sree's private Telegram chat (Script Properties TELEGRAM_TOKEN and TG_ME, pasted by Sree, never in this code),
+ * Since 19 Dec 2026 it goes to the owner's private Telegram chat (Script Properties TELEGRAM_TOKEN and TG_ME, pasted by the owner, never in this code),
  * in the same shape as the site's other private notes. If those are not set or Telegram fails, it falls back to email, so nothing is lost. */
 function mail_(props, now, key, subject, body) {
   const sinceLast = (now - Number(props.getProperty(key) || 0)) / 60000;

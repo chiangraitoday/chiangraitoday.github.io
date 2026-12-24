@@ -1,10 +1,10 @@
-"""Automatic smoky-day post on the Chiang Rai Today Facebook Page (rules approved by Sree, 23 Dec 2026). Page only, never groups.
+"""Automatic smoky-day post on the Chiang Rai Today Facebook Page (rules approved by the owner, 23 Dec 2026). Page only, never groups.
 Posts when the city station's HOURLY PM2.5 is 55.5 or more (US AQI 151+) for two hours in a row, on these rules:
   - the newest hour is at most 3 hours old, and it is 06:00 to 20:59 in Chiang Rai (smoke that starts at night is posted in the morning if it is still there)
   - after a post, nothing for 3 days, unless the air reaches a worse level than the posts of those 3 days (levels: alert.py abl)
   - the level is the lower of the two hours, so one spike never makes a post
 One post carries both languages (English in US AQI, Thai in PM2.5) and both cards. The advice is the approved line (alert.py ADVICE).
-Make.com does the posting: this file calls its web address (secret MAKE_SMOKE_HOOK) after the page and the cards are live, and Make tells Sree on Telegram.
+Make.com does the posting: this file calls its web address (secret MAKE_SMOKE_HOOK) after the page and the cards are live, and Make tells the owner on Telegram.
 A post is written to ../data/smoke_post.json BEFORE the call, and never sent again if the call fails: a missed post is better than a double one.
 Live from "smoke_post_from" in site.json. To stop it: set that to "off", or switch the Make scenario off.
 Practice: commit ../data/smoke_test.flag; the next build sends one made-up reading marked test, which Make must send to Telegram only.

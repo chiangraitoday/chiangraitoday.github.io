@@ -88,7 +88,7 @@ def smoke(D, seasons, L):
     st = next((s for s in (D.get('st') or {}).get('list', []) if s['id'] == '57t'), None)
     t = (D.get('st') or {}).get('time', '')
     mo, mn = early_march(seasons, l1)
-    # From 1 Feb 2027 (Sree's yes, 22 Dec 2026): how often a clean day turns smoky within 3 days. Checked on build/seasons.json,
+    # From 1 Feb 2027 (the owner's yes, 22 Dec 2026): how often a clean day turns smoky within 3 days. Checked on build/seasons.json,
     # Feb-Apr 2019-2026: US scale 93 of 219 clean days (AQI 100 or less) went over 100 within 3 days; Thai scale 110 of 256 (37.5).
     feb = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7))).date() >= dt.date(2027, 2, 1)
     if L == 'en':

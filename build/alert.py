@@ -15,8 +15,12 @@
 #     so mostly when the air crosses AQI 100 (PM2.5 35.4), about 36 to 48 a month in the 30-day replay.
 #   - At most one message every 3 hours, and none from 23:00 to 06:00 Bangkok time,
 #     except a rise to level 2 (red, AQI 151) or above, which always goes out. A change held back is looked at again next run.
+#   - From 24 Dec 2026: one odd hour never sends a message. The newest reading and the one before it must both be past the line,
+#     and "better" also needs both to be 20% below it. Real hours 1 Oct to 20 Dec: 61 messages became 30.
+#   - From 24 Dec 2026: when the station has been silent for 6 hours (or repeats one value for 12), followers get one message that
+#     alerts are on hold, between 06:00 and 23:00, and one when readings are back. Silence must not read as "the air is fine".
 #   - Words: the English part gives only the US AQI and its band; the Thai part gives only PM2.5 and Thailand's band.
-#   - Advice (from 23 Dec 2026, Sree approved each line): one line per PM2.5 level, the same in both languages (ADVICE below).
+#   - Advice (from 23 Dec 2026, the owner approved each line): one line per PM2.5 level, the same in both languages (ADVICE below).
 #     It follows Thailand's Department of Health levels, plus the US caution at the low end.
 #   - state "band" keeps Thailand's level for the desk history; "ab" is the alert level.
 #   - The first run with secrets sends one "alerts are on" message with the current reading.
@@ -31,6 +35,10 @@ STATE = os.path.join(HERE, "..", "data", "alert.json")
 LOG = os.path.join(HERE, "..", "data", "alerts_log.jsonl")   # running history for the desk: one line per send, failure or first hold
 COOL = timedelta(hours=3)
 QUIET = (23, 6)
+DOWN = 0.8                       # "better" needs two readings at or under this share of the line they came down through
+FLOOR = [0, 35.5, 55.5, 75.1, 125.5, 225.5]      # the lowest PM2.5 of each alert level (abl)
+SILENT, STUCK = timedelta(hours=6), 12           # no new reading for this long; the same value for this many hours (longest real run: 7)
+HOURS = os.path.join(HERE, "..", "data", "hours.csv")
 
 
 def lvl(v):
@@ -55,7 +63,7 @@ def uql(v):
 
 RISK_EN = "Children, older people and anyone with heart or lung disease"
 RISK_TH = "เด็ก ผู้สูงอายุ และผู้ที่มีโรคหัวใจหรือโรคปอด"
-ADVICE = [   # (PM2.5 up to, English, Thai). Approved by Sree 23 Dec 2026; the Thai was back-translated. Change only with his yes.
+ADVICE = [   # (PM2.5 up to, English, Thai). Approved by the owner 23 Dec 2026; the Thai was back-translated. Change only with his yes.
     (15, "If you are very sensitive to dust, cut back on long, hard exercise outside.",
          "ผู้ที่ไวต่อฝุ่นมากควรลดการออกกำลังกายหนักกลางแจ้งเป็นเวลานาน"),
     (25, f"{RISK_EN}: avoid exercise outside.",
@@ -98,8 +106,30 @@ def strings():
     return band[1], uband
 
 
+def last_two(h):
+    """(newest value, its hour, the value one hour before or None) from {hour: value}. When the newest value has been repeated for STUCK
+    hours, its hour is given as the first of the run, so a stuck sensor counts as silent."""
+    ks = sorted(h)
+    f = lambda k: datetime.fromisoformat(k).replace(tzinfo=BKK)
+    v, at = h[ks[-1]], f(ks[-1])
+    n = 1
+    while n < len(ks) and h[ks[-1 - n]] == v: n += 1
+    if n >= STUCK: at = f(ks[-n])
+    return v, at, h.get((f(ks[-1]) - timedelta(hours=1)).strftime("%Y-%m-%dT%H:%M"))
+
+
+def last_seen():
+    """The newest measured hour in our own hourly record (data/hours.csv), for when Air4Thai cannot be read at all."""
+    try:
+        import csv
+        t = max(r["hour"] for r in csv.DictReader(open(HOURS)) if r.get("measured"))
+        return datetime.fromisoformat(t).replace(tzinfo=BKK)
+    except Exception:
+        return None
+
+
 def reading_live():
-    """Latest hourly PM2.5 for the city station (57t), straight from Air4Thai. None if it fails."""
+    """(PM2.5, hour, value an hour before) for the city station (57t), straight from Air4Thai. None if it fails."""
     import ssl
     try:
         ctx = ssl.create_default_context()
@@ -113,9 +143,7 @@ def reading_live():
         good = [r for r in rows if r.get("PM25") is not None and 0 <= r["PM25"] < 1000]
         if not good:
             return None
-        r = max(good, key=lambda r: r["DATETIMEDATA"])
-        at = datetime.fromisoformat(r["DATETIMEDATA"][:16].replace(" ", "T")).replace(tzinfo=BKK)
-        return float(r["PM25"]), at
+        return last_two({r["DATETIMEDATA"][:16].replace(" ", "T"): float(r["PM25"]) for r in good})
     except Exception as e:
         print("alert: station fetch failed,", type(e).__name__)
         return None
@@ -129,14 +157,12 @@ def reading(page):
     t = aq.get("obsUntil")
     if not t or t not in aq.get("time", []):
         return None
-    v = aq["pm"][aq["time"].index(t)]
-    if v is None:
-        return None
-    at = datetime.fromisoformat(t).replace(tzinfo=BKK)
-    return v, at
+    h = {k: v for k, v in zip(aq["time"], aq["pm"]) if v is not None and k <= t}
+    return last_two(h) if t in h else None
 
 
-HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "คุณภาพอากาศแย่ลง")}
+HEAD = {"on": ("Air alerts are on", "เปิดการแจ้งเตือนฝุ่นแล้ว"), "up": ("Air got worse", "คุณภาพอากาศแย่ลง"),
+        "back": ("Air alerts are back on", "กลับมาแจ้งเตือนฝุ่นแล้ว")}
 
 
 def parts(kind, v, at, B):
@@ -156,6 +182,19 @@ def message(kind, v, at, B):
     return (f"{p['dot_en']} {p['he']} · {p['en']}\n{p['en_adv']}\n\n{p['dot_th']} {p['ht']} · {p['th']}\n{p['th_adv']}"
             "\n\nhttps://chiangraitoday.org/?from=alert")   # 22 Dec 2026: the home page, whose preview picture is the fixed share.png; the
                                                           # /s/air/ preview could show an older chart than the reading in the text
+
+
+def silent_parts(at):
+    """The "alerts are on hold" message. at = the last measured hour; it ended an hour later."""
+    e = at + timedelta(hours=1)
+    d_en, d_th = f"{e:%H:%M} on {e.day} {e:%b}", f"{e:%H:%M} น. วันที่ {e.day}"
+    return (("Air alerts are on hold", f"The city air sensor has sent no new readings since {d_en}. We can't tell you if the air changes until it is back. The page shows a forecast until then."),
+            ("หยุดแจ้งเตือนฝุ่นชั่วคราว", f"สถานีวัดฝุ่นในตัวเมืองไม่ส่งค่าใหม่ตั้งแต่เวลา {d_th} เราจึงแจ้งเตือนไม่ได้จนกว่าสถานีจะกลับมาทำงาน ระหว่างนี้หน้าเว็บแสดงค่าพยากรณ์"))
+
+
+def silent_message(at):
+    (h1, t1), (h2, t2) = silent_parts(at)
+    return f"⚪ {h1}\n{t1}\n\n⚪ {h2}\n{t2}\n\nhttps://chiangraitoday.org/?from=alert"
 
 
 def card(kind, v, at, B):
@@ -200,7 +239,7 @@ def send(text, token, flex=None):
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
 LINE_CAP_RED_ONLY = True       # when this month's LINE messages would run out, only a rise to red still goes to LINE
-LINE_RED_ONLY_FROM = "2027-02-01"   # from this day, on the free plan only, LINE gets only rises to red (US AQI 151+, PM2.5 55.5+); Telegram keeps every alert (Sree, 22 Dec 2026)
+LINE_RED_ONLY_FROM = "2027-02-01"   # from this day, on the free plan only, LINE gets only rises to red (US AQI 151+, PM2.5 55.5+); Telegram keeps every alert (the owner, 22 Dec 2026)
 
 
 def line_free():
@@ -267,8 +306,17 @@ def line_room(token):
         return None, None
 
 
-def decide(v, at, now, st):
-    """Returns (kind or None, new state or None). Pure, so it can be tested. Fires on the alert level (abl), 21 Dec 2026."""
+def settled(v, prev, last):
+    """Two readings in a row agree that the air left level `last`? Up: both above it. Down: both under it, and 20% under its line."""
+    if prev is None: return False
+    a, b = abl(v), abl(prev)
+    if a > last: return b > last
+    return b < last and max(v, prev) <= DOWN * FLOOR[last]
+
+
+def decide(v, at, now, st, prev=None):
+    """Returns (kind or None, new state or None). Pure, so it can be tested. Fires on the alert level (abl), 21 Dec 2026.
+    prev = the reading one hour before v; without it nothing changes (24 Dec 2026)."""
     l, a = lvl(v), abl(v)
     if now - at > timedelta(hours=3) or at - now > timedelta(hours=1):
         return None, None
@@ -278,8 +326,12 @@ def decide(v, at, now, st):
     if added:                                            # first run on the new rule: start from Thailand's level, quietly
         st = {**st, "ab": abl_of_band(st)}
     last, sent = st["ab"], datetime.fromisoformat(st["sent"])
+    if st.get("silent"):                                 # readings are back: say so, with the level now
+        if now.hour >= QUIET[0] or now.hour < QUIET[1]: return None, None
+        return "back", {"band": l, "ab": a, "sent": now.isoformat()}
     if a == last:
         return None, ({**st, "band": l} if (l != st["band"] or added) else None)
+    if not settled(v, prev, last): return None, None
     urgent = a >= 2 and a > last
     quiet = now.hour >= QUIET[0] or now.hour < QUIET[1]
     if not urgent and (quiet or now - sent < COOL):
@@ -292,12 +344,18 @@ def abl_of_band(st):
     return {3: 1, 4: 3}.get(st.get("band"), 0)
 
 
-def held_reason(v, at, now, st):
+def gone_silent(at, now, st):
+    """True when followers should be told once that alerts are on hold: no new reading for SILENT, in the daytime."""
+    return bool(st) and not st.get("silent") and now - at > SILENT and QUIET[1] <= now.hour < QUIET[0]
+
+
+def held_reason(v, at, now, st, prev=None):
     """Why a change worth a message was not sent this run, or None."""
     if not st: return None
     a, last = abl(v), st.get("ab", abl_of_band(st))
     if a == last: return None
     if now - at > timedelta(hours=3) or at - now > timedelta(hours=1): return "stale"
+    if not settled(v, prev, last): return "one reading"
     if now.hour >= QUIET[0] or now.hour < QUIET[1]: return "quiet"
     return "cooldown"
 
@@ -309,6 +367,30 @@ def log(entry):
         print("alert: log not written,", type(e).__name__)
 
 
+def tell_silent(at, now, st, token, tg, dry):
+    """Sends the "on hold" message once and marks the state. A failed send is tried again next run."""
+    text = silent_message(at)
+    if dry: print(text); return
+    ch = {}
+    if tg:
+        try: send_tg(text, tg); ch["tg"] = "sent"
+        except Exception as e: print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
+    if token:
+        left, fol = line_room(token)
+        if left is not None and left < max(1, fol or 1) * (1 + RED_RESERVE): ch["line"] = "held: quota"
+        else:
+            try: send(text, token); ch["line"] = "sent"
+            except Exception as e: print("alert: LINE send failed:", type(e).__name__, getattr(e, "code", "")); ch["line"] = "failed"
+    if "sent" not in ch.values(): return
+    try:
+        from push_send import send as push
+        r = push("air", *silent_parts(at))
+        if r != "off": ch["push"] = r
+    except Exception as e: print("alert: push skipped,", type(e).__name__)
+    log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "hold", "at": at.strftime("%Y-%m-%dT%H:%M"), "to": st["band"], "from": st["band"], "status": "sent", "ch": ch})
+    json.dump({**st, "silent": now.isoformat(timespec="minutes")}, open(STATE, "w"))
+
+
 def main():
     token, tg, dry = os.environ.get("LINE_TOKEN", "").strip(), tg_token(os.environ.get("TELEGRAM_TOKEN", "")), os.environ.get("ALERT_DRY") == "1"   # a pasted secret can carry a space or line break
     if not dry and not token and not tg:
@@ -316,13 +398,17 @@ def main():
         return
     page = os.path.join(HERE, "index.html")
     r = reading_live() or (reading(page) if os.path.exists(page) else None)
+    now = datetime.fromisoformat(os.environ["ALERT_NOW"]) if os.environ.get("ALERT_NOW") else datetime.now(BKK)
+    st = json.load(open(STATE)) if os.path.exists(STATE) else None
+    seen = r[1] if r else last_seen()
+    if seen and gone_silent(seen, now, st):
+        print(f"alert: no new reading since {seen:%d %b %H:%M}, telling followers"); tell_silent(seen, now, st, token, tg, dry)
+        return
     if not r:
         print("alert: no measured reading in the page")
         return
-    v, at = r
-    now = datetime.fromisoformat(os.environ["ALERT_NOW"]) if os.environ.get("ALERT_NOW") else datetime.now(BKK)
-    st = json.load(open(STATE)) if os.path.exists(STATE) else None
-    kind, new = decide(v, at, now, st)
+    v, at, prev = r
+    kind, new = decide(v, at, now, st, prev)
     print(f"alert: PM2.5 {v} (US AQI {us_aqi(v)}) at {at:%H:%M}, alert level {abl(v)}, last {st.get('ab', abl_of_band(st)) if st else '-'}: {kind or 'no message'}")
     # Telegram joined on 15 Dec 2026 while LINE was already running: post the current level to the channel once, so it is not empty.
     if tg and st and not st.get("tg_on") and not kind and not dry:
@@ -350,7 +436,7 @@ def main():
                 print("alert: Telegram send failed:", type(e).__name__, getattr(e, "code", "")); ch["tg"] = "failed"
         if token:
             left, fol = line_room(token)
-            red = LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up"
+            red = (LINE_CAP_RED_ONLY and abl(v) >= 2 and kind == "up") or kind == "back"      # whoever was told "on hold" is told "back"
             if not red and now.strftime("%Y-%m-%d") >= LINE_RED_ONLY_FROM and line_free():
                 print("alert: LINE held, red alerts only from " + LINE_RED_ONLY_FROM); ch["line"] = "held: red only"
             elif left is not None and left < max(1, fol or 1) * (1 if red else 1 + RED_RESERVE):
@@ -377,7 +463,7 @@ def main():
         log({**base, "status": "sent", "ch": ch})
         if ch.get("tg") == "sent" and new: new["tg_on"] = 1
     elif st and not dry:
-        why = held_reason(v, at, now, st)
+        why = held_reason(v, at, now, st, prev)
         key = f"{abl(v)}:{why}" if why else None
         if why and st.get("held") != key:          # log a hold once, not every 10 minutes
             log({"t": now.isoformat(timespec="minutes"), "rule": "line-air", "kind": "up" if abl(v) > st.get("ab", abl_of_band(st)) else "down",

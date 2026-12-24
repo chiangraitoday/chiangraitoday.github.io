@@ -77,8 +77,8 @@ def main():
     print(f"og: {made} share pages, {shot} pictures" + ("" if exe else " (no Chrome found, general picture used)"))
     # The cards, 1080x1350, drawn from this page's own numbers (?card= in tpl.html):
     # today.png and week.png carry both languages and both numbers (the Page's daily post, launch t20; weekly card t07, approved 20 Dec 2026);
-    # from 22 Dec 2026 today.png is ?cv=bu: US AQI numbers and colours first, Thai lines in PM2.5 and Thailand's bands (Sree's yes).
-    # quake_, kok_, smoke_, fire_ and river_*.png are event cards (rules in event_ping.py), sent to Sree by event_ping.py.
+    # from 22 Dec 2026 today.png is ?cv=bu: US AQI numbers and colours first, Thai lines in PM2.5 and Thailand's bands (the owner's yes).
+    # quake_, kok_, smoke_, fire_ and river_*.png are event cards (rules in event_ping.py), sent to the owner by event_ping.py.
     # *_en.png are English only in US AQI (expat groups), *_th.png Thai only in PM2.5 and Thailand's colors (Thai groups, partners). Added 20 Dec 2026.
     if exe:
         TEST = [(f'smoke_test_{l}', f'smoke&cv={l}&demo=1') for l in ('en', 'th')] if os.path.exists('../data/smoke_test.flag') else []   # practice run of smoke_post.py

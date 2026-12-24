@@ -54,7 +54,7 @@ if Oh:
     if adj: adj["shape"] = len(sd) if P else 0
 # Stopgap (22 Dec 2026, after the 23 Dec forecast fell to 1.1 on the 1.0 floor): when the model's last 24 h is over 2.5 times the
 # station's, the half-change step can push the level below anything ever measured. Then the day level stays at the station's last
-# 24 h (no model change) and the page and cards say the forecast is uncertain. Tested in sree-lab tests/stopgap_test.py: it fires
+# 24 h (no model change) and the page and cards say the forecast is uncertain. Tested in the lab tests/stopgap_test.py: it fires
 # on 5 of 355 smoke-season days and 0 of the last 33; Thai colour 237 -> 237, US 248 -> 249, MAE unchanged. 2.5 is a starting guess.
 UNC = bool(adj) and adj["m24"] > 2.5 * adj["o24"]
 if UNC: adj["unc"] = 1
@@ -170,6 +170,13 @@ for lat, lon, frp, t in seen.values():
         i, dkm, brg = nb; lt = t + datetime.timedelta(hours=7)
         row += [used.setdefault(i, len(used)), round(dkm) if dkm < 10 else int(round(dkm / 5) * 5), int(round(brg / 45)) % 8, c or '', lt.strftime('%H:%M'), 0 if lt.date().isoformat() == today else 1]
     pts.append(row)
+# Peak days bring thousands of fires, about 40 bytes each in the page. Keep every fire within 150 km (225 map units: the wind fan and the
+# counts use them) and drop the weakest farther ones past MAXP. The totals by country are counted before this (24 Dec 2026).
+MAXP = 7000; nfire = len(pts)
+if len(pts) > MAXP:
+    cx0, cy0 = px(99.83, 19.91); far = lambda r: math.hypot(r[0] - cx0, r[1] - cy0) > 230
+    keep = [r for r in pts if not far(r)]; rest = sorted((r for r in pts if far(r)), key=lambda r: (-r[2], r[8]))
+    pts = keep + rest[:max(0, MAXP - len(keep))]; print(f'fires: {nfire} found, {len(pts)} drawn')
 # One-year view. year.json is a fixed starting record. After that the record travels inside the page, like the forecast log:
 # each build reads the last published page, adds finished days, and keeps the latest 365. Fire days are UTC days.
 yr = json.load(open('year.json')) if os.path.exists('year.json') else {}
@@ -236,7 +243,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
             "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa')},   # spike log only
      "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
-     "fire": {"pts": pts, "by": by, "n": len(pts), "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
+     "fire": {"pts": pts, "by": by, "n": nfire, "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
      "year": year, "race": race, "fy": fy, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
@@ -247,7 +254,7 @@ sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exis
 # Alert sign-up (15 Dec 2026; corrected 22 Dec): @469kypvq is a Thailand account (LOG 15 Dec 23:10), so paid plans are available.
 # LINE's own Thai price table (lineforbusiness.com/th/service/line-oa-features, read 22 Dec 2026): Free 300 messages a month,
 # Basic 1,280 baht for 15,000 (extra 0.1 baht each), Pro 1,780 baht for 35,000 (extra 0.06), before 7% VAT. Messages count per
-# follower reached. No follower cap (Sree, 23 Dec 2026; it was 6 on the free plan and 150 on a paid one): anyone can join. When the
+# follower reached. No follower cap (the owner, 23 Dec 2026; it was 6 on the free plan and 150 on a paid one): anyone can join. When the
 # month's messages run low, alert.py keeps the last ones for red alerts, then stops LINE; Telegram has no limit and is listed first.
 try:
     _ls = json.load(open('../data/line_stats.json'))

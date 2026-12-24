@@ -2,7 +2,7 @@
 # Runs in the refresh job after the page is built. It applies the page's own rules to the data in the page it just built
 # (build/index.html), at the build time:
 #   river  orange: a gauge over 70% full; red: over its bank (over 100%)
-#   air    orange: measured PM2.5 over 75; red: over 150 (city station, reading under 3 hours old; never the forecast)
+#   air    orange: measured PM2.5 over 55.4; red: over 75 (24 Dec 2026) (city station, reading under 3 hours old; never the forecast)
 #   quake  orange: may have been felt; red: likely felt (within the last 24 hours, same rule as the page)
 # The page itself is not changed. State: ../data/bars.json (what is showing now). History: ../data/bars_log.jsonl,
 # one line when a bar appears, changes level or clears. Both written only by this job. Never fails the build.
@@ -35,8 +35,8 @@ def bars(D, now):
     if t and t in aq.get("time", []):
         v = aq["pm"][aq["time"].index(t)]
         age = now - datetime.fromisoformat(t).replace(tzinfo=BKK)
-        if v is not None and v > 75 and timedelta(hours=-1) < age < timedelta(hours=3):
-            out["air"] = {"rule": "bar-air", "lv": 2 if v > 150 else 1, "value": round(v), "what": f"measured PM2.5 {round(v)} at {t[11:16]}"}
+        if v is not None and v > 55.4 and timedelta(hours=-1) < age < timedelta(hours=3):
+            out["air"] = {"rule": "bar-air", "lv": 2 if v > 75 else 1, "value": round(v), "what": f"measured PM2.5 {round(v)} at {t[11:16]}"}
     for e in ((D.get("eq") or {}).get("ev") or []):
         a = now - datetime.fromisoformat(e[0]).replace(tzinfo=BKK)
         l = felt(e[1], e[5])

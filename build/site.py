@@ -63,7 +63,7 @@ try:                                     # today's Facebook post text and pictur
     _day, _held = _now.strftime('%Y-%m-%d'), None
     try:                                 # fail safe (22 Dec 2026): if the city reading or the forecast is over 6 hours old, the card's numbers are old,
         _h = json.load(open('health.json'))['src']                  # so hold the post: Make.com's "only today's card" filter then skips it and
-        for _n in ('city station', 'weather and air forecast'):     # its fallback sends Sree the "card not today" Telegram note
+        for _n in ('city station', 'weather and air forecast'):     # its fallback sends the owner the "card not today" Telegram note
             _a = (_h.get(_n) or {}).get('at')
             _age = (_now - fb_post.datetime.fromisoformat(_a)).total_seconds() / 3600 if _a else 99
             if _age > 6: _held = f'{_n} is {_age:.0f} hours old'
