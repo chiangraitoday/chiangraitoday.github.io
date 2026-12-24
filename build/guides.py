@@ -36,6 +36,27 @@ def day(d, L, year=True):
     return f"{d.day} {MON[L][d.month - 1]}{y}"
 
 
+# English pages use the US AQI and its colors, Thai pages PM2.5 and Thailand's (house rule; smoke and forecast pages since 24 Dec 2026)
+def ulv(v): return sum(int(v * 10 + 1e-9) / 10 > b for b in (9, 35.4, 55.4, 125.4, 225.4))
+def lv(v, L): return ulv(v) if L == 'en' else lvl(v)
+def col(k, L): return USC[k] if L == 'en' else f'var(--b{k})'
+def num(v, L): return str(aqi(v)) if L == 'en' else f'{v:.0f}'
+def lims(L): return (35.4, 55.4) if L == 'en' else (LIM, 75)          # US AQI 100 and 150; Thailand's standard and twice that
+
+
+def udot(v, L): return f'<span class="dot" style="background:{col(lv(v, L), L)}"></span>{e((USB if L == "en" else BAND)[L][lv(v, L)])}'
+
+
+def early_march(seasons, lim):
+    """(days over lim, days with a reading) for 1 to 10 March, all past seasons."""
+    o = n = 0
+    for y, s in seasons.items():
+        for i, v in enumerate(s['pm']):
+            x = dt.date(int(y), 1, 1) + dt.timedelta(i)
+            if v is not None and x.month == 3 and x.day <= 10: n += 1; o += int(v * 10 + 1e-9) / 10 > lim
+    return o, n
+
+
 def dot(v, L):
     b = lvl(v)
     return f'<span class="dot" style="background:var(--b{b})"></span>{e(BAND[L][b])}'
@@ -51,20 +72,22 @@ def smoke(D, seasons, L):
         v = [seasons[y]['pm'][j] for y in ys for j in range(max(0, i - 3), min(n, i + 4)) if seasons[y]['pm'][j] is not None]
         med.append(S.median(v) if v else 0)
     d0 = dt.date(2025, 1, 1)                              # a non-leap year: day numbers line up with the card
-    over = [i for i, m in enumerate(med) if m > LIM]
-    bad = [i for i, m in enumerate(med) if m > 75]
+    l1, l2 = lims(L)
+    over = [i for i, m in enumerate(med) if m > l1]
+    bad = [i for i, m in enumerate(med) if m > l2]
     pk = med.index(max(med))
     a, b, p = (d0 + dt.timedelta(over[0])), (d0 + dt.timedelta(over[-1])), (d0 + dt.timedelta(pk))
     ba, bb = (d0 + dt.timedelta(bad[0])), (d0 + dt.timedelta(bad[-1])) if bad else (None, None)
     rows = []
     for y in reversed(ys):
         pm = [x for x in seasons[y]['pm'] if x is not None]
-        rows.append((y, sum(x > LIM for x in pm), sum(x > 75 for x in pm)))
+        rows.append((y, sum(int(x * 10 + 1e-9) / 10 > l1 for x in pm), sum(int(x * 10 + 1e-9) / 10 > l2 for x in pm)))
     worst = max(rows, key=lambda r: r[1]); best = min(rows, key=lambda r: r[1])
     fy = (D.get('fy') or {}).get('y') or {}
     last = max(fy) if fy else None
     st = next((s for s in (D.get('st') or {}).get('list', []) if s['id'] == '57t'), None)
     t = (D.get('st') or {}).get('time', '')
+    mo, mn = early_march(seasons, l1)
     # From 1 Feb 2027 (Sree's yes, 22 Dec 2026): how often a clean day turns smoky within 3 days. Checked on build/seasons.json,
     # Feb-Apr 2019-2026: US scale 93 of 219 clean days (AQI 100 or less) went over 100 within 3 days; Thai scale 110 of 256 (37.5).
     feb = dt.datetime.fromisoformat(D['gen']).astimezone(dt.timezone(dt.timedelta(hours=7))).date() >= dt.date(2027, 2, 1)
@@ -72,27 +95,26 @@ def smoke(D, seasons, L):
         title = "Chiang Rai smoke season: when it starts and how bad it gets"
         desc = f"When is burning season in Chiang Rai? Typically {day(a,L,0)} to {day(b,L,0)}, worst around {day(p,L,0)}. Eight seasons of official PM2.5 data, fires by country, and today's reading."
         h1 = "Chiang Rai smoke season"
-        lead = f"In a typical year the air is over the Thai safe limit from about <b>{day(a,L,0)}</b> to <b>{day(b,L,0)}</b>, worst in early April. November to January is usually clean."
-        live = f"<p>City station now (24-hour average, {e(t[11:16])}): <b>{st['pm']:.0f}</b> µg/m³ · {dot(st['pm'],L)}</p>" if st else ""
+        lead = f"In a typical year the air is over US AQI 100 from about <b>{day(a,L,0)}</b> to <b>{day(b,L,0)}</b>, worst in early April. November to January is usually much cleaner."
+        live = f"<p>City station now (24-hour average, {e(t[11:16])}): US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else ""
         body = [
             ("When it happens", [
-                f"Typical day over the {LIM} limit: {day(a,L,0)} to {day(b,L,0)} (median of the {len(ys)} seasons {ys[0]} to {ys[-1]}).",
-                f"Worst stretch, typically over 75: {day(ba,L,0)} to {day(bb,L,0)}. Peak around {day(p,L,0)}, near {max(med):.0f}." if bad else f"Peak around {day(p,L,0)}, near {max(med):.0f}.",
+                f"Typical day over US AQI 100: {day(a,L,0)} to {day(b,L,0)} (median of the {len(ys)} seasons {ys[0]} to {ys[-1]}).",
+                f"Worst stretch, typically over US AQI 150: {day(ba,L,0)} to {day(bb,L,0)}. Peak around {day(p,L,0)}, near US AQI {num(max(med),L)}." if bad else f"Peak around {day(p,L,0)}, near US AQI {num(max(med),L)}.",
                 "Rain ends it. The first storms of late April or May usually clear the air within days."] + ([
                 "From February to April in 2019 to 2026, when a day was at AQI 100 or below, the air went over AQI 100 within the next 3 days about 4 times in 10. One clear day in smoke season doesn't mean the next few will be clear."] if feb else [])),
-            ("How bad each season was", [f"Days over {LIM}, by season (1 Jan to 15 May, city station):"] + [
-                f"{y}: {o} days ({o75} over 75)" for y, o, o75 in rows] + [
+            ("How bad each season was", [f"Days over US AQI 100, by season (1 Jan to 15 May, city station):"] + [
+                f"{y}: {o} days ({o75} over 150)" for y, o, o75 in rows] + [
                 f"Worst: {worst[0]} ({worst[1]} days). Best: {best[0]} ({best[1]} days). Weather drives much of the swing."]),
             ("Where the smoke comes from", ([
                 f"Fires seen by satellite in the map area, {last} season: Myanmar {fy[last]['MM']:,}, Thailand {fy[last]['TH']:,}, Laos {fy[last]['LA']:,}.",
                 "Most smoke is crop and forest burning, in Thailand and across the borders. Satellites miss fires under cloud and thick smoke."] if last else [])),
             ("If you live here or are visiting", [
                 "Check the hour-by-hour forecast. Smoke often builds in the evening and clears a little by afternoon.",
-                "On orange and red days, wear a well-fitted N95 or KN95 mask outdoors and keep windows shut.",
-                "A HEPA air purifier in the bedroom helps most.",
-                "Get free alerts on LINE or Telegram when the air turns worse."])]
-        faq = [(f"When is smoke season in Chiang Rai?", f"Typically from about {day(a,L,0)} to {day(b,L,0)}, worst in early April. Days over 75 are most common from {day(ba,L,0)} to {day(bb,L,0)}." if bad else f"Typically from about {day(a,L,0)} to {day(b,L,0)}."),
-               ("Is March a good time to visit Chiang Rai?", "Early March is often moderate; late March and April are usually the smokiest weeks of the year. November to January is the clearest time to visit."),
+                "On orange days and worse, wear a well-fitted N95 or KN95 mask outdoors and keep windows shut.",
+                "Get free alerts on LINE, on Telegram or as phone notifications when the air turns worse."])]
+        faq = [(f"When is smoke season in Chiang Rai?", f"Typically from about {day(a,L,0)} to {day(b,L,0)}, worst in early April. Days over US AQI 150 are most common from {day(ba,L,0)} to {day(bb,L,0)}." if bad else f"Typically from about {day(a,L,0)} to {day(b,L,0)}."),
+               ("Is March a good time to visit Chiang Rai?", f"The air is usually smoky by then. From 1 to 10 March, {mo} of {mn} days in {ys[0]} to {ys[-1]} were over US AQI 100, and late March to mid-April is typically worse. November to January is usually much cleaner."),
                ("What causes the smoke?", "Crop and forest burning in northern Thailand, Myanmar and Laos, trapped by dry, still air until the rains come.")]
         btn = "See this season on the live page"
     else:
@@ -115,10 +137,9 @@ def smoke(D, seasons, L):
             ("สำหรับคนในพื้นที่และผู้มาเยือน", [
                 "ดูพยากรณ์รายชั่วโมง ควันมักสะสมช่วงเย็นและเบาลงเล็กน้อยช่วงบ่าย",
                 "วันที่เป็นสีส้มหรือแดง สวมหน้ากาก N95 หรือ KN95 ให้กระชับเมื่ออยู่กลางแจ้ง และปิดหน้าต่าง",
-                "เครื่องฟอกอากาศแบบ HEPA ในห้องนอนช่วยได้มากที่สุด",
-                "รับการแจ้งเตือนฟรีทาง LINE หรือ Telegram เมื่อคุณภาพอากาศแย่ลง"])]
+                "รับการแจ้งเตือนฟรีทาง LINE, Telegram หรือการแจ้งเตือนบนมือถือ เมื่อคุณภาพอากาศแย่ลง"])]
         faq = [("ฤดูหมอกควันเชียงรายช่วงไหน", f"โดยทั่วไปราว {day(a,L,0)} ถึง {day(b,L,0)} หนักสุดต้นเดือนเมษายน"),
-               ("ไปเชียงรายเดือนมีนาคมดีไหม", "ต้นมีนาคมมักอยู่ระดับปานกลาง ปลายมีนาคมและเมษายนมักเป็นช่วงที่ควันหนักที่สุดของปี ช่วงพฤศจิกายนถึงมกราคมอากาศดีที่สุด"),
+               ("ไปเชียงรายเดือนมีนาคมดีไหม", f"ช่วงนั้นมักมีหมอกควันแล้ว วันที่ 1 ถึง 10 มีนาคม ปี {int(ys[0])+543} ถึง {int(ys[-1])+543} ฝุ่นเกินมาตรฐาน {mo} จาก {mn} วัน และปลายเดือนมีนาคมถึงกลางเดือนเมษายนมักหนักกว่านั้น ส่วนพฤศจิกายนถึงมกราคมฝุ่นมักน้อยกว่ามาก"),
                ("ควันเกิดจากอะไร", "การเผาพื้นที่เกษตรและป่าในภาคเหนือของไทย เมียนมา และลาว ประกอบกับอากาศแห้งและนิ่งจนกว่าฝนจะมา")]
         btn = "ดูฤดูนี้บนหน้าหลัก"
     return title, desc, h1, lead, live, body, faq, ('raceSec', btn)
@@ -129,19 +150,22 @@ def forecast(D, L):
     last = lg[-1] if lg else None
     sc = D.get('score') or {}
     bk, se = sc.get('back') or {}, sc.get('season') or {}
+    if L == 'en' and se.get('us'):                         # the same tests counted on the US scale, as the front page does
+        se = {**se, **se['us']}; dd = sc.get('days') or []
+        bk = {'n': len(dd), 'hit': sum(ulv(r[1]) == ulv(r[3]) for r in dd), 'mhit': sum(ulv(r[2]) == ulv(r[3]) for r in dd)}
     st = next((s for s in (D.get('st') or {}).get('list', []) if s['id'] == '57t'), None)
     rows = ""
     if last:
         for d in sorted(last['f']):
             v = last['f'][d]; w = (last.get('m') or {}).get(d)
-            rows += f"<tr><td>{e(day(d,L,0))}</td><td><b>{v:.0f}</b> {dot(v,L)}</td><td>{'' if w is None else f'{w:.0f}'}</td></tr>"
+            rows += f"<tr><td>{e(day(d,L,0))}</td><td><b>{num(v,L)}</b> {udot(v,L)}</td><td>{'' if w is None else num(w,L)}</td></tr>"
     if L == 'en':
         title = "Chiang Rai PM2.5 forecast for the next 3 days, and how accurate it is"
-        desc = "Tomorrow's PM2.5 for Chiang Rai city, built on the official station and checked every day. Right on about 2 in 3 days in past smoke seasons, against 3 in 10 for the raw world model."
+        desc = "Tomorrow's PM2.5 and AQI for Chiang Rai city, built on the official station and checked every day. Right on 7 in 10 days in past smoke seasons, against about 4 in 10 for the raw world model."
         h1 = "Chiang Rai PM2.5 forecast"
-        lead = "Daily 24-hour PM2.5 for the city for the next three days, beside the worldwide model it starts from. Hour by hour is on the live page."
-        live = (f"<p>Forecast made {e(day(last['d'],L))}:</p><table><tr><th>Day</th><th>This page</th><th>Worldwide model</th></tr>{rows}</table>" if rows else "") + \
-               (f"<p>City station now (24-hour average): <b>{st['pm']:.0f}</b> · {dot(st['pm'],L)}</p>" if st else "")
+        lead = "Daily air quality for the city for the next three days, in US AQI worked out from 24-hour PM2.5, beside the worldwide model it starts from. Hour by hour is on the live page."
+        live = (f"<p>Forecast made {e(day(last['d'],L))}:</p><table><tr><th>Day</th><th>This page, US AQI</th><th>Worldwide model</th></tr>{rows}</table>" if rows else "") + \
+               (f"<p>City station now (24-hour average): US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else "")
         body = [
             ("How accurate it is", [x for x in [
                 f"Smoke seasons {se['years']} ({se['n']} days), next day's color right: this page {pct(se['hit'],se['n'])}%, worldwide model {pct(se['mhit'],se['n'])}%, \"same as yesterday\" {pct(se['phit'],se['n'])}%." if se.get('n') else None,
@@ -257,7 +281,7 @@ def quakes(D, hist, L):
                 ("How \"felt\" is decided", [
                     "A quake counts as likely felt when it is big enough for its distance from the city; smaller or farther ones may be felt lightly on upper floors.",
                     "Source: Thai Meteorological Department, with US Geological Survey for history. Lists can lag minutes to hours.",
-                    "Felt quake alerts go out on LINE and Telegram, day or night."])]
+                    "Felt quake alerts go out on LINE, on Telegram and as phone notifications, day or night."])]
         faq = [("Was there an earthquake in Chiang Rai today?", "The live quake card shows every quake on the map for the last 30 days, updated every hour and sooner after a felt quake."),
                ("Does Chiang Rai get strong earthquakes?", f"Rarely. Since {frm}, {len(hf)} quakes of magnitude 5.5 or more were likely felt in the city. The closest was magnitude {cl[1]}, {cl[4]} km {DIRS[L][cl[5]]} of the city, on {day(cl[0],L)}{' (the Mae Lao quake)' if cl[0] == '2014-05-05' else ''}." if hf else "Rarely.")]
         btn = "Open the earthquake map"
@@ -272,7 +296,7 @@ def quakes(D, hist, L):
                 ("ตัดสินอย่างไรว่า \"รู้สึกได้\"", [
                     "นับว่าน่าจะรู้สึกได้เมื่อขนาดใหญ่พอสำหรับระยะห่างจากตัวเมือง ครั้งที่เล็กหรือไกลกว่าอาจรู้สึกได้เล็กน้อยบนชั้นสูง",
                     "ที่มา: กรมอุตุนิยมวิทยา และสำนักงานสำรวจธรณีวิทยาสหรัฐฯ สำหรับข้อมูลย้อนหลัง ข้อมูลอาจล่าช้าตั้งแต่ไม่กี่นาทีถึงหลายชั่วโมง",
-                    "การแจ้งเตือนแผ่นดินไหวที่รู้สึกได้ส่งทาง LINE และ Telegram ทั้งกลางวันและกลางคืน"])]
+                    "การแจ้งเตือนแผ่นดินไหวที่รู้สึกได้ส่งทาง LINE, Telegram และการแจ้งเตือนบนมือถือ ทั้งกลางวันและกลางคืน"])]
         faq = [("วันนี้เชียงรายมีแผ่นดินไหวไหม", "การ์ดแผ่นดินไหวบนหน้าหลักแสดงทุกครั้งบนแผนที่ใน 30 วันล่าสุด อัปเดตทุกชั่วโมง และเร็วขึ้นหลังแผ่นดินไหวที่รู้สึกได้"),
                ("เชียงรายมีแผ่นดินไหวรุนแรงไหม", f"ไม่บ่อย ตั้งแต่ปี {frm+543} มีแผ่นดินไหวขนาด 5.5 ขึ้นไปที่น่าจะรู้สึกได้ในตัวเมือง {len(hf)} ครั้ง ครั้งที่ใกล้ที่สุดคือขนาด {cl[1]} ห่าง {cl[4]} กม. ทางทิศ{DIRS[L][cl[5]]} เมื่อ {day(cl[0],L)}{' (แผ่นดินไหวแม่ลาว)' if cl[0] == '2014-05-05' else ''}" if hf else "ไม่บ่อย")]
         btn = "เปิดแผนที่แผ่นดินไหว"
@@ -309,8 +333,8 @@ def stripes(seasons, L, cur=None):
         for i in range(n):
             v = pm[i] if i < len(pm) else None
             dd = d0 + dt.timedelta(i)
-            tip = f"{name} · {day(dd, L, 0)}: " + (f"{v:.0f}" if v is not None else ("no data" if L == 'en' else "ไม่มีข้อมูล"))
-            fill = f"var(--b{lvl(v)})" if v is not None else "var(--soft)"
+            tip = f"{name} · {day(dd, L, 0)}: " + (num(v, L) if v is not None else ("no data" if L == 'en' else "ไม่มีข้อมูล"))
+            fill = col(lv(v, L), L) if v is not None else "var(--soft)"
             out.append(f'<rect x="{x0 + i * dw:.2f}" y="{y}" width="{dw + .3:.2f}" height="{rh}" style="fill:{fill}"><title>{e(tip)}</title></rect>')
         y += rh + gap + (6 if typ else 0)
     h = y + 2
@@ -318,7 +342,7 @@ def stripes(seasons, L, cur=None):
 
 
 def key(L):
-    return '<p class="key">' + "".join(f'<span><i style="background:var(--b{i})"></i>{e(BAND[L][i])}</span>' for i in range(5)) + '</p>'
+    return '<p class="key">' + "".join(f'<span><i style="background:{col(i, L)}"></i>{e(b)}</span>' for i, b in enumerate((USB if L == 'en' else BAND)[L])) + '</p>'
 
 
 def fy_lines(fy, L):
@@ -368,30 +392,31 @@ def fc_chart(D, L):
     X = lambda d: x0 + (x1 - x0) * (d - a).days / span
     Y = lambda v: y1 - (y1 - y0) * min(v, mx) / mx
     out = []
-    for lo, hi, k in ((0, 15, 0), (15, 25, 1), (25, 37.5, 2), (37.5, 75, 3), (75, 999, 4)):   # faint air-color bands behind
+    bands = ((0, 9, 0), (9, 35.4, 1), (35.4, 55.4, 2), (55.4, 125.4, 3), (125.4, 225.4, 4), (225.4, 999, 5)) if L == 'en' else ((0, 15, 0), (15, 25, 1), (25, 37.5, 2), (37.5, 75, 3), (75, 999, 4))
+    for lo, hi, k in bands:   # faint air-color bands behind
         if lo >= mx: break
-        out.append(f'<rect x="{x0}" y="{Y(min(hi, mx)):.1f}" width="{x1 - x0}" height="{Y(lo) - Y(min(hi, mx)):.1f}" style="fill:var(--b{k});opacity:.13"/>')
-    for t in (15, 25, 37.5, 75):
-        if t < mx: out.append(f'<text class="ax" x="{x0 - 4}" y="{Y(t) + 4:.1f}" text-anchor="end">{t:g}</text>')
+        out.append(f'<rect x="{x0}" y="{Y(min(hi, mx)):.1f}" width="{x1 - x0}" height="{Y(lo) - Y(min(hi, mx)):.1f}" style="fill:{col(k, L)};opacity:.13"/>')
+    for t, tl in ((9, 50), (35.4, 100), (55.4, 150), (125.4, 200), (225.4, 300)) if L == 'en' else ((15, 15), (25, 25), (37.5, 37.5), (75, 75)):
+        if t < mx: out.append(f'<text class="ax" x="{x0 - 4}" y="{Y(t) + 4:.1f}" text-anchor="end">{tl:g}</text>')
     today = meas[-1][0]
     out.append(f'<line class="gr" x1="{X(today):.1f}" x2="{X(today):.1f}" y1="{y0}" y2="{y1}" style="stroke-dasharray:2 3"/>')
     out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in meas)}" style="fill:none;stroke:var(--ink2);stroke-width:2"/>')
     for d, v in meas:
-        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3.5" style="fill:var(--b{lvl(v)});stroke:var(--surface);stroke-width:1.5"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3.5" style="fill:{col(lv(v, L), L)};stroke:var(--surface);stroke-width:1.5"><title>{e(day(d,L,0))}: {num(v, L)}</title></circle>')
     j = [(today, meas[-1][1])]
     out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in j + wm)}" style="fill:none;stroke:var(--ink3);stroke-width:1.5;stroke-dasharray:3 3"/>')
     out.append(f'<polyline points="{" ".join(f"{X(d):.1f},{Y(v):.1f}" for d, v in j + fc)}" style="fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 4"/>')
     for d, v in fc:
-        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="4.5" style="fill:var(--b{lvl(v)});stroke:var(--accent);stroke-width:2"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="4.5" style="fill:{col(lv(v, L), L)};stroke:var(--accent);stroke-width:2"><title>{e(day(d,L,0))}: {num(v, L)}</title></circle>')
     for d, v in wm:
-        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3" style="fill:var(--surface);stroke:var(--ink3);stroke-width:1.5"><title>{e(day(d,L,0))}: {v:.0f}</title></circle>')
+        out.append(f'<circle cx="{X(d):.1f}" cy="{Y(v):.1f}" r="3" style="fill:var(--surface);stroke:var(--ink3);stroke-width:1.5"><title>{e(day(d,L,0))}: {num(v, L)}</title></circle>')
     lab = [[Y(fc[-1][1]), "This page" if L == 'en' else "หน้านี้", "lb b"], [Y(wm[-1][1]) if wm else 0, "World model" if L == 'en' else "แบบจำลองโลก", "lb m"]]
     if not wm: lab = lab[:1]
     lab.sort()
     for k in range(1, len(lab)): lab[k][0] = max(lab[k][0], lab[k - 1][0] + 13)
     for yy, t, c in lab: out.append(f'<text class="{c}" x="{x1 + 8}" y="{yy + 4:.1f}">{e(t)}</text>')
     out.append(f'<text class="ax" x="{X(a):.1f}" y="{y1 + 14}">{e(day(a,L,0))}</text><text class="ax" x="{X(today):.1f}" y="{y1 + 14}" text-anchor="middle">{"today" if L == "en" else "วันนี้"}</text><text class="ax" x="{X(b):.1f}" y="{y1 + 14}" text-anchor="end">{e(day(b,L,0))}</text>')
-    return svg(y1 + 20, "".join(out), "PM2.5, last three weeks measured and the next three days forecast" if L == 'en' else "ค่าฝุ่น 3 สัปดาห์ที่วัดได้ และพยากรณ์ 3 วันข้างหน้า")
+    return svg(y1 + 20, "".join(out), "Air quality in US AQI, last three weeks measured and the next three days forecast" if L == 'en' else "ค่าฝุ่น 3 สัปดาห์ที่วัดได้ และพยากรณ์ 3 วันข้างหน้า")
 
 
 def acc_bars(se, L):
@@ -486,11 +511,12 @@ def pics(slug, D, seasons, hist, L):
         return out
     if slug == 'air-quality-forecast':
         se = (D.get('score') or {}).get('season') or {}
+        if en and se.get('us'): se = {**se, **se['us']}
         return [x for x in [
             ("Last three weeks and the next three days" if en else "3 สัปดาห์ที่ผ่านมาและ 3 วันข้างหน้า", fc_chart(D, L) + key(L),
-             "Dots: measured 24-hour PM2.5. Dashed: forecasts. Faint bands: the Thai air colors." if en else "จุด: ค่าฝุ่นเฉลี่ย 24 ชั่วโมงที่วัดได้ เส้นประ: พยากรณ์ แถบจาง: สีคุณภาพอากาศของไทย"),
+             "Dots: measured, 24-hour average. Dashed: forecasts. Numbers and faint bands: US AQI." if en else "จุด: ค่าฝุ่นเฉลี่ย 24 ชั่วโมงที่วัดได้ เส้นประ: พยากรณ์ แถบจาง: สีคุณภาพอากาศของไทย"),
             (f"Next day's color right, smoke seasons {se.get('years','')}" if en else f"ทายสีวันถัดไปถูก ฤดูหมอกควัน {be(se.get('years',''))}", acc_bars(se, L),
-             f"{se.get('n','')} days. In smoke season \"same as yesterday\" is about as good for tomorrow; this page does better two and three days ahead." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน \"เท่ากับเมื่อวาน\" ทายพรุ่งนี้ได้ใกล้เคียงกัน หน้านี้ทำได้ดีกว่าเมื่อทาย 2 และ 3 วันข้างหน้า")] if x[1]]
+             f"{se.get('n','')} days, on the US AQI scale. In smoke season \"same as yesterday\" does about as well. The raw worldwide model does much worse." if en else f"{se.get('n','')} วัน ในฤดูหมอกควัน \"เท่ากับเมื่อวาน\" ทายพรุ่งนี้ได้ใกล้เคียงกัน หน้านี้ทำได้ดีกว่าเมื่อทาย 2 และ 3 วันข้างหน้า")] if x[1]]
     if slug == 'kok-river-arsenic':
         pic, names = kok_grid(D.get('riverPts') or {}, L)
         if not pic: return []
