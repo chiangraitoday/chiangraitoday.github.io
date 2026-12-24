@@ -734,10 +734,11 @@ def about(D, L):
     fb = str(cfg.get('feedback') or '')
     if L == 'en':
         return ("About this site, its sources and contact", "Who runs Chiang Rai Today, where its numbers come from, how often they change, what we have corrected, and how to reach us.",
-            "About Chiang Rai Today", "A free community page about air, smoke, fires, rivers and earthquakes in Chiang Rai. It is run by one resident, independently. It is not a government site and not a business.", "", [
+            "About Chiang Rai Today", "A free, independent community page about air, smoke, fires, rivers and earthquakes in Chiang Rai. The readings come from official agencies and satellites, and are collected automatically about every hour. It is owned and run by a Chiang Rai resident. It is not a government site and not a business.", "", [
             ("Contact and corrections", [f"Email: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'Send a note')}: tell us what is wrong or missing. No name needed."] if fb else []) + ["If a number looks wrong, tell us the time and what you saw. We check it against the source."]),
             ("Where the numbers come from", [
                 f"<b>Air in the city:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')}, Pollution Control Department. Hourly, usually 1 to 2 hours behind.",
+                "<b>Air across the province:</b> GISTDA, Thailand's space agency. Estimates, not sensors.",
                 f"<b>Air forecast:</b> our own, from the city station and the {A('https://atmosphere.copernicus.eu/', 'Copernicus (CAMS)')} model. {A(r + 'air-quality-forecast/', 'How it works and how accurate it is')}.",
                 f"<b>Weather:</b> {A('https://open-meteo.com/', 'Open-Meteo')} forecasts, and the airport's own reports.",
                 f"<b>Fires:</b> {A('https://firms.modaps.eosdis.nasa.gov/', 'NASA FIRMS')} satellites, several passes a day.",
@@ -752,13 +753,14 @@ def about(D, L):
                 "24 December 2026: when the city sensor went silent, the page showed a worldwide model that reads too low in smoke season. It now keeps the last measured level and says so.",
                 "22 December 2026: we removed lines that said tap water tests were within the limit. We show the official result with its date and do not rate the water."]),
             ("Money and privacy", ["No ads, no sponsors, no donations. No money is made or taken.", f"No accounts. {A('/privacy/', 'What we keep and what we do not')}."])],
-            [("Is Chiang Rai Today a government website?", "No. It is an independent community page run by one resident. The air, river and water readings come from Thai government sources, named on each card."),
+            [("Is Chiang Rai Today a government website?", "No. It is an independent community page, owned and run by a Chiang Rai resident. The air, river and water readings come from Thai government agencies. Fires come from NASA satellites, earthquakes from the Thai Meteorological Department and USGS, and weather forecasts from Open-Meteo. Our air forecast starts from Europe's Copernicus model. Each card names its source."),
              ("How often is Chiang Rai Today updated?", "About every hour. The city air reading usually arrives 1 to 2 hours after it is measured.")], ('airSec', "Open today's page"))
     return ("เกี่ยวกับเว็บนี้ แหล่งข้อมูล และการติดต่อ", "ใครจัดทำเชียงรายวันนี้ ข้อมูลมาจากไหน อัปเดตบ่อยแค่ไหน เคยแก้ไขอะไรบ้าง และติดต่อได้อย่างไร",
-        "เกี่ยวกับเชียงรายวันนี้", "หน้าเว็บชุมชนที่ใช้ฟรี เรื่องฝุ่น หมอกควัน จุดความร้อน แม่น้ำ และแผ่นดินไหวในเชียงราย จัดทำโดยผู้อยู่อาศัยหนึ่งคนอย่างอิสระ ไม่ใช่เว็บของหน่วยงานรัฐและไม่ใช่ธุรกิจ", "", [
+        "เกี่ยวกับเชียงรายวันนี้", "หน้าเว็บชุมชนอิสระที่ใช้ฟรี เรื่องฝุ่น หมอกควัน จุดความร้อน แม่น้ำ และแผ่นดินไหวในเชียงราย ค่าต่าง ๆ มาจากหน่วยงานทางการและดาวเทียม ระบบรวบรวมให้อัตโนมัติประมาณทุกชั่วโมง ผู้อยู่อาศัยในเชียงรายเป็นเจ้าของและผู้ดูแล ไม่ใช่เว็บของหน่วยงานรัฐและไม่ใช่ธุรกิจ", "", [
         ("ติดต่อและแจ้งแก้ไข", [f"อีเมล: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'ส่งข้อความถึงเรา')} เพื่อแจ้งสิ่งที่ผิดหรือสิ่งที่ยังขาด ไม่ต้องระบุชื่อ"] if fb else []) + ["หากตัวเลขดูผิด โปรดแจ้งเวลาและสิ่งที่คุณเห็น เราจะตรวจกับแหล่งข้อมูล"]),
         ("ข้อมูลมาจากไหน", [
             f"<b>ฝุ่นในตัวเมือง:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')} กรมควบคุมมลพิษ รายชั่วโมง มักช้ากว่าเวลาจริง 1 ถึง 2 ชั่วโมง",
+            "<b>ฝุ่นทั่วจังหวัด:</b> GISTDA หน่วยงานด้านอวกาศของไทย เป็นค่าประมาณ ไม่ใช่ค่าจากเครื่องวัด",
             f"<b>พยากรณ์ฝุ่น:</b> เราจัดทำเองจากสถานีในตัวเมืองและแบบจำลอง {A('https://atmosphere.copernicus.eu/', 'Copernicus (CAMS)')} {A(r + 'air-quality-forecast/', 'ดูวิธีและความแม่นยำ')}",
             f"<b>สภาพอากาศ:</b> พยากรณ์จาก {A('https://open-meteo.com/', 'Open-Meteo')} และรายงานของสนามบิน",
             f"<b>จุดความร้อน:</b> ดาวเทียมของ {A('https://firms.modaps.eosdis.nasa.gov/', 'NASA FIRMS')} วันละหลายรอบ",
@@ -773,7 +775,7 @@ def about(D, L):
             "24 ธันวาคม 2569: เมื่อเครื่องวัดในตัวเมืองไม่ส่งค่า หน้าเว็บเคยใช้แบบจำลองโลกซึ่งต่ำกว่าความจริงในฤดูหมอกควัน ตอนนี้ใช้ค่าที่วัดได้ล่าสุดและบอกไว้ชัดเจน",
             "22 ธันวาคม 2569: เราลบข้อความที่บอกว่าผลตรวจน้ำประปาไม่เกินเกณฑ์ ตอนนี้แสดงผลตรวจทางการพร้อมวันที่ และไม่ประเมินคุณภาพน้ำ"]),
         ("รายได้และความเป็นส่วนตัว", ["ไม่มีโฆษณา ไม่มีผู้สนับสนุน ไม่รับบริจาค ไม่มีรายได้", f"ไม่มีบัญชีผู้ใช้ {A('/privacy/', 'เราเก็บและไม่เก็บอะไรบ้าง')}"])],
-        [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระที่จัดทำโดยผู้อยู่อาศัยหนึ่งคน ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานของไทย ซึ่งระบุไว้บนการ์ดแต่ละใบ"),
+        [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระ มีผู้อยู่อาศัยในเชียงรายเป็นเจ้าของและผู้ดูแล ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานรัฐของไทย จุดความร้อนมาจากดาวเทียมของ NASA แผ่นดินไหวมาจากกรมอุตุนิยมวิทยาและ USGS พยากรณ์อากาศมาจาก Open-Meteo ส่วนพยากรณ์ฝุ่นของเราเริ่มจากแบบจำลอง Copernicus ของยุโรป การ์ดแต่ละใบระบุแหล่งข้อมูลไว้"),
          ("เชียงรายวันนี้อัปเดตบ่อยแค่ไหน", "ประมาณทุกชั่วโมง ค่าฝุ่นในตัวเมืองมักมาถึงหลังการวัด 1 ถึง 2 ชั่วโมง")], ('airSec', "เปิดหน้าวันนี้"))
 
 
