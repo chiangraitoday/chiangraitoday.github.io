@@ -3,6 +3,7 @@ Posts when the city station's HOURLY PM2.5 is 55.5 or more (US AQI 151+) for two
   - the newest hour is at most 3 hours old, and it is 06:00 to 20:59 in Chiang Rai (smoke that starts at night is posted in the morning if it is still there)
   - after a post, nothing for 3 days, unless the air reaches a worse level than the posts of those 3 days (levels: alert.py abl)
   - the level is the lower of the two hours, so one spike never makes a post
+  - one post a day; a second the same day only when the air reaches very unhealthy (US AQI over 200); never a third (the owner's yes, 24 Dec 2026). Replay of 30 Mar 2026 gave three in three hours without this
 One post carries both languages (English in US AQI, Thai in PM2.5) and both cards. The advice is the approved line (alert.py ADVICE).
 Make.com does the posting: this file calls its web address (secret MAKE_SMOKE_HOOK) after the page and the cards are live, and Make tells the owner on Telegram.
 A post is written to ../data/smoke_post.json BEFORE the call, and never sent again if the call fails: a missed post is better than a double one.
@@ -42,6 +43,9 @@ def decide(r, now, posts):
     lv = abl(min(a, b))
     near = [p['lv'] for p in posts if (now - datetime.fromisoformat(p['t'])).total_seconds() / 3600 < GAP]
     if near and lv <= max(near): return None, f'posted in the last {GAP} hours at the same or a worse level'
+    today = [p for p in posts if datetime.fromisoformat(p['t']).astimezone(BKK).date() == now.astimezone(BKK).date()]
+    if today and lv < 4: return None, 'one post a day; a second only when the air reaches very unhealthy (US AQI over 200)'
+    if len(today) >= 2: return None, 'already two posts today'
     return lv, 'post'
 
 

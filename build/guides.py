@@ -176,7 +176,7 @@ def forecast(D, L):
             ("How it works", [
                 "Start from the city station's last 24 hours (the official Pollution Control Department station).",
                 "Add half the change the worldwide model (CAMS, from Open-Meteo) expects. The raw model reads low here.",
-                "Hour by hour it follows the city's own daily rhythm, so evening smoke is not missed.",
+                "Hour by hour it follows the city's own daily rhythm, so it shows the usual evening rise. How high a given evening goes can still be off.",
                 "Everything is checked against what the station later measures. The method and data are public."])]
         faq = [("How accurate is the Chiang Rai air forecast?", f"In past smoke seasons this page had the right color for the first 24 hours on {pct(se.get('hit',0),se.get('n',0))}% of days, and for the 24 hours after that on {pct(se.get('h2',0),se.get('n',0))}%. The raw worldwide model was right on {pct(se.get('mhit',0),se.get('n',0))}%. Guessing that nothing changes does about as well as this page." if se.get('n') else "It is checked daily against the official station."),
                ("Where does the forecast come from?", "The official city station's last 24 hours plus half the change the CAMS worldwide model expects.")]
@@ -198,7 +198,7 @@ def forecast(D, L):
             ("ทำงานอย่างไร", [
                 "เริ่มจากค่า 24 ชั่วโมงล่าสุดของสถานีในตัวเมือง (สถานีของกรมควบคุมมลพิษ)",
                 "บวกครึ่งหนึ่งของการเปลี่ยนแปลงที่แบบจำลองโลก (CAMS ผ่าน Open-Meteo) คาดไว้ ค่าจากแบบจำลองโดยตรงมักต่ำกว่าความจริงในพื้นที่นี้",
-                "รายชั่วโมงใช้จังหวะประจำวันของตัวเมืองเอง จึงไม่พลาดควันช่วงเย็น",
+                "รายชั่วโมงใช้จังหวะประจำวันของตัวเมืองเอง จึงแสดงช่วงค่ำที่ฝุ่นมักสูงขึ้น แต่ค่าสูงสุดที่เราคาดไว้สำหรับแต่ละคืนยังคลาดเคลื่อนได้",
                 "ทุกค่าตรวจกับค่าที่สถานีวัดได้ภายหลัง วิธีและข้อมูลเปิดเผยทั้งหมด"])]
         faq = [("พยากรณ์ฝุ่นเชียงรายแม่นแค่ไหน", f"ในฤดูหมอกควันที่ผ่านมา หน้านี้ทายสีของ 24 ชั่วโมงแรกถูก {pct(se.get('hit',0),se.get('n',0))}% ของจำนวนวัน และ 24 ชั่วโมงถัดไปถูก {pct(se.get('h2',0),se.get('n',0))}% แบบจำลองโลกถูก {pct(se.get('mhit',0),se.get('n',0))}% การเดาว่าไม่เปลี่ยนแปลงก็ถูกใกล้เคียงกับหน้านี้" if se.get('n') else "ตรวจสอบทุกวันกับสถานีทางการ"),
                ("พยากรณ์มาจากไหน", "ค่า 24 ชั่วโมงล่าสุดของสถานีในตัวเมือง บวกครึ่งหนึ่งของการเปลี่ยนแปลงที่แบบจำลองโลก CAMS คาดไว้")]
@@ -238,7 +238,7 @@ def kok(D, L):
                     "Skin irritation after river contact: call 1422 (disease control).",
                     "New official results appear here and in the free alerts, usually 3 to 4 weeks after sampling."])]
         faq = [("Is the Kok River safe to swim in?", "The WHO says water with arsenic in it can still be used for bathing; the concern is drinking and cooking with it. If your skin is irritated after river contact, call 1422. Check the latest round for the point nearest you."),
-               ("Is Chiang Rai tap water safe from arsenic?", "We don't rate tap water. The latest official test, with its date and source, is in the Kok River card's Tap water tab. If you have doubts, use bottled or filtered water for drinking and cooking.")]
+               ("Is Chiang Rai tap water safe from arsenic?", "We don't rate tap water. The latest figure published by the waterworks, with its date and source, is in the Kok River card's Tap water tab. If you have doubts, use bottled or filtered water for drinking and cooking.")]
         btn = "Open the Kok River map"
     else:
         title = "สารหนูแม่น้ำกก ผลตรวจทางการล่าสุด"
@@ -255,7 +255,7 @@ def kok(D, L):
                     "หากผิวหนังระคายเคืองหลังสัมผัสน้ำในแม่น้ำ โทร 1422 (กรมควบคุมโรค)",
                     "ผลทางการรอบใหม่จะขึ้นที่นี่และในการแจ้งเตือนฟรี โดยปกติ 3 ถึง 4 สัปดาห์หลังเก็บตัวอย่าง"])]
         faq = [("เล่นน้ำในแม่น้ำกกปลอดภัยไหม", "องค์การอนามัยโลกระบุว่าน้ำที่มีสารหนูยังใช้อาบน้ำได้ ความกังวลหลักคือการดื่มและประกอบอาหาร หากผิวหนังระคายเคืองหลังสัมผัสน้ำในแม่น้ำ โทร 1422 ดูผลรอบล่าสุดของจุดที่ใกล้คุณ"),
-               ("น้ำประปาเชียงรายมีสารหนูไหม", "เราไม่ประเมินความปลอดภัยของน้ำประปา ผลตรวจทางการล่าสุด พร้อมวันที่และแหล่งที่มา อยู่ในแท็บ \"น้ำประปา\" ของการ์ดแม่น้ำกก ถ้าไม่แน่ใจ ใช้น้ำขวดหรือน้ำกรองสำหรับดื่มและประกอบอาหาร")]
+               ("น้ำประปาเชียงรายมีสารหนูไหม", "เราไม่ประเมินความปลอดภัยของน้ำประปา ตัวเลขล่าสุดที่การประปาเผยแพร่ พร้อมวันที่และแหล่งที่มา อยู่ในแท็บ \"น้ำประปา\" ของการ์ดแม่น้ำกก ถ้าไม่แน่ใจ ใช้น้ำขวดหรือน้ำกรองสำหรับดื่มและประกอบอาหาร")]
         btn = "เปิดแผนที่แม่น้ำกก"
     return title, desc, h1, lead, live, body, faq, ('rvSec', btn)
 
@@ -752,7 +752,7 @@ def about(D, L):
             ("What we got wrong and changed", [
                 "24 December 2026: we said our smoke-season score was for the next day. It covers the first 24 hours (70%). For the 24 hours after that it is 58%. Both are now shown.",
                 "24 December 2026: when the city sensor went silent, the page showed a worldwide model that reads too low in smoke season. It now keeps the last measured level and says so.",
-                "22 December 2026: we removed lines that said tap water tests were within the limit. We show the official result with its date and do not rate the water."]),
+                "22 December 2026: we removed lines that said tap water tests were within the limit. We show the waterworks' published figure with its date and do not rate the water."]),
             ("Money and privacy", ["No ads, no sponsors, no donations. No money is made or taken.", f"No accounts. {A('/privacy/', 'What we keep and what we do not')}."])],
             [("Is Chiang Rai Today a government website?", "No. It is an independent community page, owned and run by a Chiang Rai resident. The air, river and water readings come from Thai government agencies. Fires come from NASA satellites, earthquakes from the Thai Meteorological Department and USGS, and weather forecasts from Open-Meteo. Our air forecast starts from Europe's Copernicus model. Each card names its source."),
              ("How often is Chiang Rai Today updated?", "About every hour. The city air reading usually arrives 1 to 2 hours after it is measured.")], ('airSec', "Open today's page"))
@@ -775,7 +775,7 @@ def about(D, L):
         ("สิ่งที่เราเคยผิดและแก้ไขแล้ว", [
             "24 ธันวาคม 2569: เราเคยเขียนว่าคะแนนในฤดูหมอกควันเป็นของวันถัดไป ที่จริงคือ 24 ชั่วโมงแรก (67%) ส่วน 24 ชั่วโมงถัดไปคือ 55% ตอนนี้แสดงทั้งสองค่า",
             "24 ธันวาคม 2569: เมื่อเครื่องวัดในตัวเมืองไม่ส่งค่า หน้าเว็บเคยใช้แบบจำลองโลกซึ่งต่ำกว่าความจริงในฤดูหมอกควัน ตอนนี้ใช้ค่าที่วัดได้ล่าสุดและบอกไว้ชัดเจน",
-            "22 ธันวาคม 2569: เราลบข้อความที่บอกว่าผลตรวจน้ำประปาไม่เกินเกณฑ์ ตอนนี้แสดงผลตรวจทางการพร้อมวันที่ และไม่ประเมินคุณภาพน้ำ"]),
+            "22 ธันวาคม 2569: เราลบข้อความที่บอกว่าผลตรวจน้ำประปาไม่เกินเกณฑ์ ตอนนี้แสดงตัวเลขที่การประปาเผยแพร่พร้อมวันที่ และไม่ประเมินคุณภาพน้ำ"]),
         ("รายได้และความเป็นส่วนตัว", ["ไม่มีโฆษณา ไม่มีผู้สนับสนุน ไม่รับบริจาค ไม่มีรายได้", f"ไม่มีบัญชีผู้ใช้ {A('/privacy/', 'เราเก็บและไม่เก็บอะไรบ้าง')}"])],
         [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระ มีผู้อยู่อาศัยในเชียงรายเป็นเจ้าของและผู้ดูแล ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานรัฐของไทย จุดความร้อนมาจากดาวเทียมของ NASA แผ่นดินไหวมาจากกรมอุตุนิยมวิทยาและ USGS พยากรณ์อากาศมาจาก Open-Meteo ส่วนพยากรณ์ฝุ่นของเราเริ่มจากแบบจำลอง Copernicus ของยุโรป การ์ดแต่ละใบระบุแหล่งข้อมูลไว้"),
          ("เชียงรายวันนี้อัปเดตบ่อยแค่ไหน", "ประมาณทุกชั่วโมง ค่าฝุ่นในตัวเมืองมักมาถึงหลังการวัด 1 ถึง 2 ชั่วโมง")], ('airSec', "เปิดหน้าวันนี้"))
