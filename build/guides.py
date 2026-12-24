@@ -96,7 +96,7 @@ def smoke(D, seasons, L):
         desc = f"When is burning season in Chiang Rai? Typically {day(a,L,0)} to {day(b,L,0)}, worst around {day(p,L,0)}. Eight seasons of official PM2.5 data, fires by country, and today's reading."
         h1 = "Chiang Rai smoke season"
         lead = f"In a typical year the air is over US AQI 100 from about <b>{day(a,L,0)}</b> to <b>{day(b,L,0)}</b>, worst in early April. November to January is usually much cleaner."
-        live = f"<p>City station now (24-hour average, {e(t[11:16])}): US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else ""
+        live = f"<p>City station, 24-hour average at {e(t[11:16])}: US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else ""
         body = [
             ("When it happens", [
                 f"Typical day over US AQI 100: {day(a,L,0)} to {day(b,L,0)} (median of the {len(ys)} seasons {ys[0]} to {ys[-1]}).",
@@ -122,7 +122,7 @@ def smoke(D, seasons, L):
         desc = f"ฝุ่น PM2.5 เชียงรายเกินมาตรฐานช่วงไหน โดยทั่วไป {day(a,L,0)} ถึง {day(b,L,0)} หนักสุดราว {day(p,L,0)} ข้อมูลทางการ 8 ฤดู จุดความร้อนแยกประเทศ และค่าฝุ่นวันนี้"
         h1 = "ฤดูหมอกควันเชียงราย"
         lead = f"ในปีปกติ ค่าฝุ่นเกินมาตรฐานของไทยตั้งแต่ราว <b>{day(a,L,0)}</b> ถึง <b>{day(b,L,0)}</b> หนักสุดต้นเดือนเมษายน ช่วงพฤศจิกายนถึงมกราคมอากาศมักดี"
-        live = f"<p>สถานีในตัวเมืองตอนนี้ (ค่าเฉลี่ย 24 ชั่วโมง {e(t[11:16])} น.): <b>{st['pm']:.0f}</b> มคก./ลบ.ม. · {dot(st['pm'],L)}</p>" if st else ""
+        live = f"<p>สถานีในตัวเมือง ค่าเฉลี่ย 24 ชั่วโมง เวลา {e(t[11:16])} น.: <b>{st['pm']:.0f}</b> มคก./ลบ.ม. · {dot(st['pm'],L)}</p>" if st else ""
         body = [
             ("ช่วงเวลาที่เกิด", [
                 f"ช่วงที่ค่าฝุ่นมักเกิน {LIM}: {day(a,L,0)} ถึง {day(b,L,0)} (ค่ามัธยฐานของ {len(ys)} ฤดู ปี {int(ys[0])+543} ถึง {int(ys[-1])+543})",
@@ -165,7 +165,7 @@ def forecast(D, L):
         h1 = "Chiang Rai PM2.5 forecast"
         lead = "Daily air quality for the city for the next three days, in US AQI worked out from 24-hour PM2.5, beside the worldwide model it starts from. Hour by hour is on the live page."
         live = (f"<p>Forecast made {e(day(last['d'],L))}:</p><table><tr><th>Day</th><th>This page, US AQI</th><th>Worldwide model</th></tr>{rows}</table>" if rows else "") + \
-               (f"<p>City station now (24-hour average): US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else "")
+               (f"<p>City station, 24-hour average: US AQI <b>{num(st['pm'],L)}</b> · {udot(st['pm'],L)}</p>" if st else "")
         body = [
             ("How accurate it is", [x for x in [
                 f"Smoke seasons {se['years']} ({se['n']} days), right color for the first 24 hours: this page {pct(se['hit'],se['n'])}%, worldwide model {pct(se['mhit'],se['n'])}%, guessing \"no change\" {pct(se['phit'],se['n'])}%." if se.get('n') else None,
@@ -187,7 +187,7 @@ def forecast(D, L):
         h1 = "พยากรณ์ฝุ่น PM2.5 เชียงราย"
         lead = "ค่าฝุ่นเฉลี่ย 24 ชั่วโมงของตัวเมือง 3 วันข้างหน้า เทียบกับแบบจำลองโลกที่ใช้เป็นจุดตั้งต้น รายชั่วโมงดูได้ที่หน้าหลัก"
         live = (f"<p>พยากรณ์เมื่อ {e(day(last['d'],L))}:</p><table><tr><th>วัน</th><th>หน้านี้</th><th>แบบจำลองโลก</th></tr>{rows}</table>" if rows else "") + \
-               (f"<p>สถานีในตัวเมืองตอนนี้ (ค่าเฉลี่ย 24 ชั่วโมง): <b>{st['pm']:.0f}</b> · {dot(st['pm'],L)}</p>" if st else "")
+               (f"<p>สถานีในตัวเมือง ค่าเฉลี่ย 24 ชั่วโมง: <b>{st['pm']:.0f}</b> · {dot(st['pm'],L)}</p>" if st else "")
         body = [
             ("แม่นแค่ไหน", [x for x in [
                 f"ฤดูหมอกควันปี {be(se['years'])} ({se['n']} วัน) ทายสีของ 24 ชั่วโมงแรกถูก: หน้านี้ {pct(se['hit'],se['n'])}% แบบจำลองโลก {pct(se['mhit'],se['n'])}% เดาว่าไม่เปลี่ยนแปลง {pct(se['phit'],se['n'])}%" if se.get('n') else None,
@@ -874,8 +874,8 @@ OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic':
 # ---------- page shell ----------
 NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level", 'about': "About and contact"},
        'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก", 'about': "เกี่ยวกับและติดต่อ"}}
-UI = {'en': {'home': "Chiang Rai Today", 'live': "Live now", 'upd': "Updated", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
-      'th': {'home': "เชียงรายวันนี้", 'live': "ตอนนี้", 'upd': "อัปเดต", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
+UI = {'en': {'home': "Chiang Rai Today", 'live': "As of", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
+      'th': {'home': "เชียงรายวันนี้", 'live': "ข้อมูล ณ วันที่", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--accent:#8DB8E8;--accent-bg:#1B2E42;--sh:none;--soft:#1F2D3A;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A}}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -935,7 +935,7 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <div class="top"><a href="{home}">← {e(UI[L]['home'])}</a><a href="{alt}" hreflang="{'en' if L == 'th' else 'th'}" lang="{'en' if L == 'th' else 'th'}">{e(UI[L]['other'])}</a></div>
 <h1>{e(h1)}</h1>
 <p class="lead">{lead}</p>
-{f'<section class="card live"><p class="k">{e(("Next mornings" if L == "en" else "เช้าวันถัดไป") if slug == "phu-chi-fa" else UI[L]["live"])} · {e(UI[L]["upd"])} {e(day(upd.date(),L))} {upd:%H:%M}</p>{live}</section>' if live else ''}
+{f'<section class="card live"><p class="k">{e(("Next mornings · as of" if L == "en" else "เช้าวันถัดไป · ข้อมูล ณ วันที่") if slug == "phu-chi-fa" else UI[L]["live"])} {e(day(upd.date(),L))}{"," if L == "en" else ""} {upd:%H:%M}{"" if L == "en" else " น."}</p>{live}</section>' if live else ''}
 {figs}
 <p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a></p>
 {secs}
