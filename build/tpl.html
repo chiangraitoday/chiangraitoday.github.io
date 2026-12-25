@@ -450,6 +450,11 @@ function part(d,h0,h1){const pm=[],tp=[],pp=[],cs=[];for(let h=h0;h<h1;h++){cons
   return pm.length&&tp.length?{pm:avg(pm),t:avg(tp),p:Math.max(...pp),fog:cs.some(c=>c===45||c===48)}:null}
 const FBM=document.querySelector('meta[name="crt-feedback"]'),FB=FBM&&/^https:\/\//.test(FBM.content)?FBM.content:"";
 const GC=document.querySelector("script[data-goatcounter]"),gcQ=[],gcSeen={};
+// The owner's own devices: five quick taps on the "Updated" line at the bottom turn counting off (or on again) in this browser or home-screen copy, each of which keeps its own setting (25 Dec 2026).
+// It sets the counter's own switch, the same one as #toggle-goatcounter, which a home-screen copy has no address bar for.
+const skipOn=()=>{try{return localStorage.getItem("skipgc")==="t"}catch(e){return false}},skipNote=()=>skipOn()?" · not counted":"";
+{let t=[];document.addEventListener("click",e=>{if(!GC||!e.target.closest||!e.target.closest("#foot"))return;const n=Date.now();t=t.filter(x=>n-x<4000).concat(n);if(t.length<5)return;t=[];
+ try{skipOn()?localStorage.removeItem("skipgc"):localStorage.setItem("skipgc","t")}catch(x){}const f=$("foot");f.textContent=f.textContent.replace(/ · (not )?counted$/,"")+(skipOn()?" · not counted":" · counted")})}
 function gc(n){if(!GC||gcSeen[n])return;gcSeen[n]=1;gcQ.push(n);gcFlush()}
 function gcFlush(){try{const g=window.goatcounter;if(!g||!g.count)return;while(gcQ.length){const n=gcQ.shift();g.count({path:n,title:n,event:true})}}catch(e){}}
 let lang="en",sel=null,fsel=null,fpos=null,csel=null,cpos=null,wlOpened=0,kgR=null,kgY=null,kgP=null,kgScr=0,kpos=null;
@@ -1038,7 +1043,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
       +(D.river&&D.river.round?row(T.frKok,T.frKokAt(lang==="th"?D.river.round.when_th:D.river.round.when_en),T.frHand):"")}}}
   
 $("hAbout").textContent=T.hAbout;$("about").innerHTML=T.who.concat(T.about,D.year?T.yAbout:[],(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?[]:[T.addHome],GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[]).map(x=>`<li>${x}</li>`).join("");
-  $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh;
+  $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh+skipNote();
   $("foot2").innerHTML=T.free+(FB?` <a href="${FB}" target="_blank" rel="noopener" id="fbLink">${T.fb}</a>`:"");
   {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden);j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;{const sm=matchMedia("(max-width:560px)").matches;const sig={},CR=(D.map.cities||[]).find(c=>c[4])||[365,265];
     if(has)sig.airSec=["--q"+nl,T.band[nl]];
