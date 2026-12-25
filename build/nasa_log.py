@@ -70,3 +70,7 @@ if __name__ == '__main__':
         import week_log; week_log.run()
     except Exception as e:
         print('week_log: skipped,', type(e).__name__)
+    try:   # Smoke-season forecast, silent trial (step 84, 25 Dec 2026)
+        import smoke_log; smoke_log.run()
+    except Exception as e:
+        print('smoke_log: skipped,', type(e).__name__)
