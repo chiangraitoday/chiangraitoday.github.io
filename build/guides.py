@@ -4,7 +4,7 @@ with a few live figures baked in at every build and a button to the live card on
 Run by site.py after the main page is written; reads ../_site/index.html (the page's data), seasons.json and
 eq_hist.json; also rewrites ../_site/sitemap.xml to list every page with its language pair.
 A problem here never stops the build: site.py calls it inside try/except."""
-import html, json, os, re, statistics as S, datetime as dt
+import html, json, os, re, shutil, statistics as S, datetime as dt
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.abspath('../_site')
 SLUGS = ['smoke-season', 'air-quality-forecast', 'kok-river-arsenic', 'earthquakes', 'phu-chi-fa', 'mae-sai-air', 'kok-river-level', 'about']
@@ -531,7 +531,10 @@ def pics(slug, D, seasons, hist, L):
         return [] if not kok_years(D, L) else [("Highest level each year" if en else "ระดับน้ำสูงสุดของแต่ละปี", kok_years(D, L),
                  "Meters above or below the top of the bank (dashed line) at the city gauge. Red: over the bank." if en else "หน่วยเป็นเมตร เทียบกับขอบตลิ่ง (เส้นประ) ที่จุดวัดในตัวเมือง สีแดง: น้ำล้นตลิ่ง")]
     if slug == 'phu-chi-fa':
-        return [("Clear mornings by month" if en else "ช่วงเช้าที่ฟ้าโปร่ง แยกตามเดือน", pcf_months(L),
+        return [("Mornings with a sea of mist" if en else "เช้าที่มีทะเลหมอกที่ภูชี้ฟ้า", mist(L),
+                 "Counted from satellite pictures at 08:00 on 294 mornings since December 2023. This is what happened in past winters, not a forecast." if en else
+                 "นับจากภาพดาวเทียมเวลา 08:00 น. จำนวน 294 เช้า ตั้งแต่เดือนธันวาคม 2566 เป็นสถิติที่ผ่านมา ไม่ใช่พยากรณ์"),
+                ("Clear mornings by month" if en else "ช่วงเช้าที่ฟ้าโปร่ง แยกตามเดือน", pcf_months(L),
                  "Bars: % of mornings that were mostly clear at dawn. Below: usual dawn low in °C. From 10 years of weather-model history (2016 to 2025), not a sensor." if en else
                  "แท่ง: ร้อยละของช่วงเช้าที่ฟ้าโปร่ง ตัวเลขด้านล่าง: อุณหภูมิต่ำสุดช่วงเช้าที่พบบ่อย (°C) จากข้อมูลย้อนหลังของแบบจำลองอากาศ 10 ปี (2559 ถึง 2568) ไม่ใช่ค่าจากเครื่องวัด")]
     if slug == 'earthquakes':
@@ -616,7 +619,7 @@ def phuchifa(D, L):
                     'Roads: <a href="tel:1586">1586</a> (24 h) · Highway Police <a href="tel:1193">1193</a>'])]
         faq = ([(f"What time is sunrise at Phu Chi Fa?", f"On {day(mor[0]['day'], L)} the sun rises at {mor[0]['rise']}. The sky starts to get light about 25 minutes earlier.")] if mor else []) + [
                ("How cold is Phu Chi Fa in the morning?", f"In {MONF[L][mm]} the coldest dawn hour is usually about {tmp(x['t'], L)}. On one morning in ten it is {tmp(x['lo'], L)} or below."),
-               ("Will there be a sea of mist?", "We do not forecast it. Valley mist is more likely after a clear, still and damp night, but no forecast here can promise it.")]
+               ("Will there be a sea of mist?", "We do not forecast it. In past winters, satellite pictures at 08:00 showed one on about 7 in 10 mornings in December, half in early January, 2 in 10 in late January and 1 in 14 in February. It is more likely after a clear, still and damp night.")]
         btn = "All five hill spots on the live page"
     else:
         head = "<tr><th>วัน</th><th>ต่ำสุดยามเช้า</th><th>ท้องฟ้า</th><th>ฝุ่น</th></tr>"
@@ -640,7 +643,7 @@ def phuchifa(D, L):
                     'สภาพเส้นทาง: <a href="tel:1586">1586</a> (24 ชม.) · ตำรวจทางหลวง <a href="tel:1193">1193</a>'])]
         faq = ([("พระอาทิตย์ขึ้นที่ภูชี้ฟ้ากี่โมง", f"วันที่ {day(mor[0]['day'], L)} พระอาทิตย์ขึ้นเวลา {mor[0]['rise']} น. ท้องฟ้าจะเริ่มสว่างก่อนหน้านั้นประมาณ 25 นาที")] if mor else []) + [
                ("ภูชี้ฟ้าตอนเช้าหนาวแค่ไหน", f"เดือน{MONF[L][mm]} อุณหภูมิต่ำสุดช่วงเช้ามักอยู่ที่ประมาณ {tmp(x['t'], L)} และราว 1 ใน 10 วันจะอยู่ที่ {tmp(x['lo'], L)} หรือต่ำกว่า"),
-               ("จะมีทะเลหมอกไหม", "เราไม่ได้พยากรณ์ทะเลหมอก หมอกในหุบเขามักเกิดหลังคืนที่ฟ้าโปร่ง ลมสงบ และอากาศชื้น แต่ข้อมูลในหน้านี้ยืนยันไม่ได้ว่าจะมี")]
+               ("จะมีทะเลหมอกไหม", "เราไม่ได้พยากรณ์ทะเลหมอก แต่จากภาพดาวเทียมเวลา 08:00 น. ในฤดูหนาวที่ผ่านมา เช้าที่มีทะเลหมอกมีประมาณ 7 ใน 10 เช้าในเดือนธันวาคม ครึ่งหนึ่งในต้นเดือนมกราคม 2 ใน 10 เช้าในปลายเดือนมกราคม และ 1 ใน 14 เช้าในเดือนกุมภาพันธ์ หมอกมักเกิดหลังคืนที่ฟ้าโปร่ง ลมสงบ และอากาศชื้น")]
         btn = "ดูยอดดอยทั้ง 5 จุดบนหน้าหลัก"
     return title, desc, h1, lead, live, body, faq, ('hillSec', btn)
 
@@ -657,6 +660,26 @@ def pcf_months(L):
                    f'<text class="ax" x="{x + w / 2:.1f}" y="{H0 + 15}" text-anchor="middle">{MON[L][i]}</text>'
                    f'<text class="lb{" b" if best else ""}" x="{x + w / 2:.1f}" y="{H0 + 32}" text-anchor="middle">{rnd(m["t"])}°</text>')
     return svg(H0 + 38, "".join(out), "Percent of mostly clear mornings and usual dawn temperature by month" if en else "ร้อยละของช่วงเช้าที่ฟ้าโปร่ง และอุณหภูมิช่วงเช้าที่พบบ่อย แยกตามเดือน")
+
+def mist(L):
+    """One real morning seen by satellite, and how often each part of the winter had a sea of mist (25 Dec 2026).
+    Counted at 08:00 from Himawari pictures, winters 2023-24 to 24 Dec 2026: Dec 84 of 117, 1-15 Jan 22 of 44, 16-31 Jan 10 of 48, Feb 6 of 85 (private repo, future/mist)."""
+    if not os.path.exists('../assets/mist_phu_chi_fa.jpg'): return ''
+    en = L == 'en'
+    B = ([(84, 117, '7 in 10', 'Dec'), (22, 44, 'Half', '1–15 Jan'), (10, 48, '2 in 10', '16–31 Jan'), (6, 85, '1 in 14', 'Feb')] if en else
+         [(84, 117, '7 ใน 10', 'ธ.ค.'), (22, 44, 'ครึ่งหนึ่ง', '1–15 ม.ค.'), (10, 48, '2 ใน 10', '16–31 ม.ค.'), (6, 85, '1 ใน 14', 'ก.พ.')])
+    w, H0, top = (VW - 8) / 4, 104, 22; out = []
+    for i, (a, n, t, m) in enumerate(B):
+        x = 4 + i * w; h = (H0 - top) * a / n / .75
+        out.append(f'<rect x="{x + 8:.1f}" y="{H0 - h:.1f}" width="{w - 16:.1f}" height="{h:.1f}" rx="4" style="fill:var(--accent)"><title>{a} / {n}</title></rect>'
+                   f'<text class="lb b" x="{x + w / 2:.1f}" y="{H0 - h - 6:.1f}" text-anchor="middle">{t}</text><text class="ax" x="{x + w / 2:.1f}" y="{H0 + 16}" text-anchor="middle">{m}</text>')
+    alt = "Satellite view: white mist fills the valleys east of Phu Chi Fa on 14 December 2026" if en else "ภาพดาวเทียม: หมอกสีขาวเต็มหุบเขาทางตะวันออกของภูชี้ฟ้า เช้าวันที่ 14 ธันวาคม 2569"
+    pic = (f'<div style="position:relative;border-radius:12px;overflow:hidden;margin:0 0 6px"><img src="/mist_phu_chi_fa.jpg" width="1080" height="930" loading="lazy" alt="{e(alt)}" style="display:block;width:100%;height:auto">'
+           '<span style="position:absolute;left:48%;top:51.3%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#FF7A3C;border:3px solid #fff;box-sizing:border-box"></span>'
+           f'<span style="position:absolute;right:55%;top:51.3%;transform:translateY(-50%);background:rgba(18,36,46,.9);color:#fff;font-weight:600;font-size:14px;line-height:1.3;padding:4px 9px;border-radius:8px;white-space:nowrap">{"Phu Chi Fa" if en else "ภูชี้ฟ้า"}</span></div>'
+           f'<p class="cap" style="margin:0 0 12px">{"14 December 2026, 08:00. Satellite data over a terrain map. Himawari-9, JMA / NOAA." if en else "14 ธ.ค. 2569 เวลา 08:00 น. ภาพดาวเทียมวางบนแผนที่ภูเขา Himawari-9, JMA / NOAA"}</p>')
+    return pic + svg(H0 + 22, "".join(out), "Mornings with a sea of mist: " + ", ".join(f"{m} {t}" for _, _, t, m in B) if en else "เช้าที่มีทะเลหมอก: " + ", ".join(f"{m} {t}" for _, _, t, m in B))
+
 
 # ---------- Mae Sai air and Kok River level (24 Dec 2026). Past figures: place_stats.json (made by tests/place_stats.py in the private repo) ----------
 def md(s, L): return day('2025-' + s, L, 0)                # '02-13' as a date without a year
@@ -957,6 +980,7 @@ def main():
     m = re.search(r'<script data-goatcounter=[^>]*></script>', s)
     gc = m.group(0) if m else ''
     made = []
+    if os.path.exists('../assets/mist_phu_chi_fa.jpg'): shutil.copy('../assets/mist_phu_chi_fa.jpg', os.path.join(SITE, 'mist_phu_chi_fa.jpg'))
     for L in ('en', 'th'):
         for slug in SLUGS:
             try:
