@@ -258,7 +258,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "mdl": {"t": mt, "v": [Mh[t] for t in mt], "md": {k: round(v, 3) for k, v in sorted(Md.items())[-45:]}},
      "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index'),
             "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa')},   # spike log only
-     "aq": {"time": times, "pm": pm, "obsUntil": T, "adj": adj},
+     "aq": {"time": times, "pm": pm, "obsUntil": T, "obsPrev": bool(T and (datetime.datetime.fromisoformat(T) - datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M') in Oh), "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
      "fire": {"pts": pts, "by": by, "n": nfire, "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,

@@ -24,7 +24,7 @@ def hours2(D):
     """The newest measured hour of the city station and the hour before: (time, value, value before), or None."""
     aq = D.get('aq') or {}
     t = aq.get('obsUntil')
-    if not t: return None
+    if not t or aq.get('obsPrev') is False: return None      # the hour before was not measured (the page fills it from the model)
     at = datetime.fromisoformat(t[:16]).replace(tzinfo=BKK)
     v = dict(zip(aq.get('time') or [], aq.get('pm') or []))
     a, b = v.get(t), v.get((at - timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M'))
@@ -73,8 +73,10 @@ def cards(k): return all(os.path.exists(os.path.join(SITE, f'{k}_{l}.png')) for 
 
 
 def live(now, cfg=None):
-    f = str((cfg or json.load(open(os.path.join(HERE, '..', 'site.json')))).get('smoke_post_from', 'off'))
-    return f != 'off' and now.strftime('%Y-%m-%d') >= f
+    f = str((cfg or json.load(open(os.path.join(HERE, '..', 'site.json')))).get('smoke_post_from', 'off')).strip()
+    if f == 'off': return False
+    try: return now.date() >= datetime.strptime(f, '%Y-%m-%d').date()
+    except ValueError: print('smoke post: smoke_post_from is not a date like 2027-02-01, so it stays off'); return False      # a typing mistake never switches it on
 
 
 def run(page=None, now=None):
@@ -84,6 +86,10 @@ def run(page=None, now=None):
     D = page_data(page or os.path.join(HERE, 'index.html'))
     try: st = json.load(open(STATE))
     except FileNotFoundError: st = {'posts': []}                          # any other fault in the file stops here: never post without knowing the past
+    try:
+        from saved import with_newest
+        st = with_newest(st, 'smoke_post.json')
+    except Exception as e: print('smoke post: earlier posts not readable, waits for the next build,', type(e).__name__); return
     if os.path.exists(FLAG):
         os.remove(FLAG)
         t = now.replace(minute=0, second=0, microsecond=0)

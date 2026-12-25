@@ -1,5 +1,5 @@
 """Quiet-failure checks, run after publishing (called at the end of fb_post.py, so the workflow needs no change). 19 Dec 2026.
-1. LINE nearing its free monthly limit (80%).  2. A public alert that failed to send.  3. The data logs not saved for 3 hours.
+1. LINE nearing its free monthly limit (80%).  2. A public alert that failed to send, on every channel or on one.  4. The city station not readable.  3. The data logs not saved for 3 hours.
 Each sends one private Telegram note through notify.py. Never stops the run."""
 import json, os, subprocess
 from datetime import datetime, timedelta, timezone
@@ -21,10 +21,11 @@ def failed_alerts(notify):
     for ln in open(D('alerts_log.jsonl'), encoding='utf-8'):
         try: e = json.loads(ln)
         except Exception: continue
-        if e.get('status') != 'failed': continue
+        ch = [k for k, v in (e.get('ch') or {}).items() if str(v).startswith('failed')]
+        if e.get('status') != 'failed' and not ch: continue
         t = e.get('t', '')
         if t < (datetime.now(BKK) - timedelta(days=2)).isoformat()[:16]: continue      # only fresh failures
-        notify(f"alertfail-{e.get('rule', '')}-{t}", 'Gate and air alerts', f"A {e.get('rule', 'public')} alert failed to send at {t[11:16]} {t[:10]} ({e.get('detail', 'no detail')}).",
+        notify(f"alertfail-{e.get('rule', '')}-{t}", 'Gate and air alerts', f"A {e.get('rule', 'public')} alert failed at {t[11:16]} {t[:10]} on {', '.join({'tg': 'Telegram', 'line': 'LINE', 'push': 'phone notifications'}.get(c, c) for c in ch) or 'every channel'}{'' if e.get('status') == 'failed' else '; the other channels got it'}.",
                'Tell Claude in the Chiang Rai Today chat; it reads the run log and fixes it.', 'GitHub Actions, the run at that time; ' + DESK)
 
 
@@ -41,9 +42,16 @@ def logs_saved(notify):
                'Tell Claude in the Chiang Rai Today chat; the logs feed the forecast scores and cannot be rebuilt later.', "GitHub Actions, step 'Keep the forecast log'")
 
 
+def station_gone(notify):
+    """Air4Thai not readable by this build (25 Dec 2026): the owner hears within the hour, before the followers do."""
+    if os.path.exists(os.path.join(HERE, 'st.json')) or os.path.exists(os.path.join(HERE, 'obs.json')): return
+    notify(f'station-{datetime.now(BKK):%Y-%m-%d}', 'City air station', 'This build could not read Air4Thai, so there is no measured air. If it goes on, air alerts stop, and followers are told after about 5 hours.',
+           'Say "Check Air4Thai." in the Chiang Rai Today chat. On or after 29 Dec, look first at its certificate.', "GitHub Actions log, step 'Fetch'; " + DESK)
+
+
 def run():
     from notify import notify
-    for f in (line_quota, failed_alerts, logs_saved):
+    for f in (line_quota, failed_alerts, logs_saved, station_gone):
         try: f(notify)
         except Exception as e: print('ops check:', f.__name__, 'skipped,', type(e).__name__)
 

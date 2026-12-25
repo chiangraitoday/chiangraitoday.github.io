@@ -186,8 +186,8 @@ def silent_parts(at):
     """The "alerts are on hold" message. at = the last measured hour; it ended an hour later."""
     e = at + timedelta(hours=1)
     d_en, d_th = f"{e:%H:%M} on {e.day} {e:%b}", f"{e:%H:%M} น. วันที่ {e.day}"
-    return (("Air alerts are on hold", f"The city air sensor has sent no new readings since {d_en}. We can't tell you if the air changes until it is back. The page shows a forecast until then."),
-            ("หยุดแจ้งเตือนฝุ่นชั่วคราว", f"สถานีวัดฝุ่นในตัวเมืองไม่ส่งค่าใหม่ตั้งแต่เวลา {d_th} เราจึงแจ้งเตือนไม่ได้จนกว่าสถานีจะกลับมาทำงาน ระหว่างนี้หน้าเว็บแสดงค่าพยากรณ์"))
+    return (("Air alerts are on hold", f"We have had no new readings from the city air sensor since {d_en}. We can't tell you if the air changes until readings are back. The page shows a forecast until then."),
+            ("หยุดแจ้งเตือนฝุ่นชั่วคราว", f"เราไม่ได้รับค่าใหม่จากสถานีวัดฝุ่นในตัวเมืองตั้งแต่เวลา {d_th} เราจึงแจ้งเตือนไม่ได้จนกว่าจะได้รับค่าอีกครั้ง ระหว่างนี้หน้าเว็บแสดงค่าพยากรณ์"))
 
 
 def silent_message(at):
@@ -218,6 +218,16 @@ def card(kind, v, at, B):
     return {"type": "flex", "altText": f"{p['he']} · {p['en']}", "contents": bubble}
 
 
+def again(f, wait=15):
+    """Calls f; when the service answers "busy" (429) or "our fault" (5xx), waits and tries once more. Never after a timeout: the message may be out already."""
+    try: return f()
+    except urllib.error.HTTPError as e:
+        if e.code != 429 and e.code < 500: raise
+        print("alert: busy, one more try", e.code)
+        import time; time.sleep(wait)
+        return f()
+
+
 def send(text, token, flex=None):
     """Broadcast to LINE. Sends the card when given; if LINE rejects the card (HTTP 400), sends the plain text instead."""
     def post(msgs):
@@ -232,7 +242,7 @@ def send(text, token, flex=None):
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
             print("alert: LINE refused the card, sending text instead")
-    return post([{"type": "text", "text": text}])
+    return again(lambda: post([{"type": "text", "text": text}]))
 
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
@@ -283,7 +293,7 @@ def send_tg(text, token, kind=None, v=None, at=None):
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
             print("alert: Telegram refused the picture post, sending text instead")
-    return post("sendMessage", {"chat_id": TG_CHAT, "text": text, "link_preview_options": {"is_disabled": True}})   # no preview (22 Dec 2026)
+    return again(lambda: post("sendMessage", {"chat_id": TG_CHAT, "text": text, "link_preview_options": {"is_disabled": True}}))   # no preview (22 Dec 2026)
 
 
 def line_room(token):
@@ -395,11 +405,17 @@ def main():
         print("alert: no LINE or Telegram secrets, nothing sent")
         return
     page = os.path.join(HERE, "index.html")
-    r = reading_live() or (reading(page) if os.path.exists(page) else None)
+    live = reading_live()
+    r = live or (reading(page) if os.path.exists(page) else None)
     now = datetime.fromisoformat(os.environ["ALERT_NOW"]) if os.environ.get("ALERT_NOW") else datetime.now(BKK)
     st = json.load(open(STATE)) if os.path.exists(STATE) else None
     seen = r[1] if r else last_seen()
-    if seen and gone_silent(seen, now, st):
+    # One failed read is not a silent station (25 Dec 2026): the saved hours can be hours behind. "On hold" needs the reads to fail for an hour.
+    if st and not dry:
+        if not live and not st.get("nofetch"): st = {**st, "nofetch": now.isoformat(timespec="minutes")}; json.dump(st, open(STATE, "w"))
+        elif live and st.get("nofetch"): st = {k: x for k, x in st.items() if k != "nofetch"}; json.dump(st, open(STATE, "w"))
+    sure = bool(live) or bool(st and st.get("nofetch") and now - datetime.fromisoformat(st["nofetch"]) >= timedelta(hours=1))
+    if seen and sure and gone_silent(seen, now, st):
         print(f"alert: no new reading since {seen:%d %b %H:%M}, telling followers"); tell_silent(seen, now, st, token, tg, dry)
         return
     if not r:

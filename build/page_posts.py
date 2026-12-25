@@ -6,7 +6,7 @@ The list is ../posts/queue.json. An entry goes out only when it carries "ok" (th
   weekly:    {"id", "weekday": "Sun", "img": ["week_en.png", "week_th.png"] (cards the build draws), "caption" with {en} and {th} for the next six days, "ok", "from" and "until" (optional)}
 Goes out with the first build from 17:00 to 20:59 Bangkok time, through the smoky-day route (smoke_post.py call, Make.com scenario 9368809): one post,
 both pictures, and a Telegram note to the owner. Free Make plan: 2 active scenarios, both used, so this shares one. The id starts with the date, as that route asks.
-Never twice: written to ../data/page_posts.json BEFORE the call, and Make keeps its own list of ids. A failed call is not repeated; the owner gets a note.
+Never twice: the newest saved list is read from GitHub first (saved.py), the post is written to ../data/page_posts.json BEFORE the call, and Make keeps its own list of ids. A failed call is not repeated; the owner gets a note.
 If two entries fall on one day, the one-time entry wins. To stop a post: remove its "ok". Called at the end of fb_post.py, after the page is live."""
 import json, os, shutil
 from datetime import datetime, timedelta, timezone
@@ -68,11 +68,21 @@ def run(now=None, call=None):
     try: st = json.load(open(STATE))
     except FileNotFoundError: st = {'posts': []}   # any other fault in the file stops here: never post without knowing the past
     day = now.strftime('%Y-%m-%d')
+    unread = None
+    try:
+        from saved import with_newest
+        st = with_newest(st, 'page_posts.json')
+    except Exception as e: unread = 'the list of earlier posts could not be read'; print('page post:', type(e).__name__, e)
     if any(p['t'][:10] == day for p in st['posts']): print('page post: already sent today'); return
     why = stale(now) if 'weekday' in x else None
     if x.get('check') == 'hills':
-        if (now.hour, now.minute) >= (17, 34): print('page post: hills, left to the 17:40 task'); return
+        if (now.hour, now.minute) >= (17, 34):
+            print('page post: hills, left to the 17:40 task')
+            from notify import notify
+            notify(f"hills-handoff-{day}", 'New Year hills post', 'It did not go out by itself before 17:34. The 17:40 task on your Mac takes over.', 'Keep the Mac awake with Chrome open, and look at the Page at 18:00.', "GitHub Actions log, line 'page post'")
+            return
         import hills_post; why = hills_post.why_not(now)
+    why = why or unread
     folder = SITE if built(x) else os.path.join(SITE, 'posts')
     if not why and not all(os.path.exists(os.path.join(folder, os.path.basename(n))) for n in x['img']): why = 'a picture is missing'
     if why:                                            # looked at again with the next build, until 21:00
