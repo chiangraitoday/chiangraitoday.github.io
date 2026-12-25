@@ -1317,7 +1317,9 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 {const tt=()=>{$("toTop").hidden=scrollY<700};addEventListener("scroll",tt,{passive:true});tt()}
 window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos();if(kpos)kpos()});
 if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"english"));
- if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)gc("open-from-home-screen");
+ if(matchMedia("(display-mode: standalone)").matches||navigator.standalone){gc("open-from-home-screen");homeCopy()}
+ // Home-screen copies (25 Dec 2026): each copy is counted once ever, and once a week (Monday to Sunday, Bangkok). Only "already counted" is kept, on the phone; no id is sent. Marked only when the counter has loaded, so a blocked or failed load is tried again next time.
+ function homeCopy(){const go=()=>{try{if(!window.goatcounter||!window.goatcounter.count)return;const d=new Date(Date.now()+252e5);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);const w=d.toISOString().slice(0,10),v=localStorage.getItem("cr-copy");if(v===w)return;localStorage.setItem("cr-copy",w);if(localStorage.getItem("cr-copy")!==w)return;if(!v)gc("home-copy-new");gc("home-copy-week")}catch(e){}};if(window.goatcounter&&window.goatcounter.count)go();else GC.addEventListener("load",go)}
  {const dp=()=>{const p=(scrollY+innerHeight)/document.documentElement.scrollHeight;if(p>=.5)gc("depth-half");if(p>=.75)gc("depth-three-quarters");if(p>=.98)gc("depth-end")};addEventListener("scroll",dp,{passive:true})}
  const nm={stSec:"stations",airSec:"air",nbSec:"neighbourhood",fireSec:"fires",wlSec:"rivers",rvSec:"kok-water",weekSec:"week",trPane:"trend",yPane:"year",raceSec:"season",hillSec:"hills",scoreSec:"score",uvSec:"uv",eqSec:"quakes"};
  $("jump").addEventListener("click",e=>{const a=e.target.closest("a");if(a)gc("jump-"+(nm[a.getAttribute("href").slice(1)]||"x"))});
