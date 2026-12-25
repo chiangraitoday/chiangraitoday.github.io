@@ -60,6 +60,12 @@ def stale(now):
     return None
 
 
+def hills_note(day, what, do):
+    """One note an evening, from the first build that holds the hills post, so it comes before the 17:40 Mac task."""
+    from notify import notify
+    notify(f'hills-handoff-{day}', 'New Year hills post', what, do, "GitHub Actions log, line 'page post'")
+
+
 def run(now=None, call=None):
     now = now or datetime.now(BKK)
     x = pick(queue(), now)
@@ -78,8 +84,7 @@ def run(now=None, call=None):
     if x.get('check') == 'hills':
         if (now.hour, now.minute) >= (17, 34):
             print('page post: hills, left to the 17:40 task')
-            from notify import notify
-            notify(f"hills-handoff-{day}", 'New Year hills post', 'It did not go out by itself before 17:34. The 17:40 task on your Mac takes over.', 'Keep the Mac awake with Chrome open, and look at the Page at 18:00.', "GitHub Actions log, line 'page post'")
+            hills_note(day, 'It did not go out by itself before 17:34. The 17:40 task on your Mac takes over.', 'Look at the Page at 18:00. If it is not there, say "Post the hills picture." in the Chiang Rai Today chat.')
             return
         import hills_post; why = hills_post.why_not(now)
     why = why or unread
@@ -87,6 +92,7 @@ def run(now=None, call=None):
     if not why and not all(os.path.exists(os.path.join(folder, os.path.basename(n))) for n in x['img']): why = 'a picture is missing'
     if why:                                            # looked at again with the next build, until 21:00
         print('page post: held,', why)
+        if x.get('check') == 'hills': hills_note(day, f'Not out yet: {why}. It tries again until 17:34, then the 17:40 task on your Mac takes over.', 'Keep the Mac awake with Chrome open until 18:00, then look at the Page.')
         if now.hour >= 20:
             from notify import notify
             notify(f"pagepost-held-{day}", 'Planned Page post', f"'{x['id']}' is not on the Page yet: {why}.", 'Nothing needed if it goes out before 21:00. Otherwise say "Post the planned post now." in the Chiang Rai Today chat.', "GitHub Actions log, line 'page post'")

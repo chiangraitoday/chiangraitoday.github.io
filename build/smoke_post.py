@@ -89,7 +89,10 @@ def run(page=None, now=None):
     try:
         from saved import with_newest
         st = with_newest(st, 'smoke_post.json')
-    except Exception as e: print('smoke post: earlier posts not readable, waits for the next build,', type(e).__name__); return
+    except Exception as e:
+        print('smoke post: earlier posts not readable, waits for the next build,', type(e).__name__)
+        if live(now) and hours2(D): notify(f'smokepost-unread-{now:%Y-%m-%d}', 'Smoky-day post', 'The list of earlier smoky-day posts could not be read, so nothing is posted until it can.', 'Tell Claude in the Chiang Rai Today chat.', "GitHub Actions log, line 'smoke post'")
+        return
     if os.path.exists(FLAG):
         os.remove(FLAG)
         t = now.replace(minute=0, second=0, microsecond=0)

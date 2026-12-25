@@ -218,11 +218,12 @@ def card(kind, v, at, B):
     return {"type": "flex", "altText": f"{p['he']} · {p['en']}", "contents": bubble}
 
 
-def again(f, wait=15):
-    """Calls f; when the service answers "busy" (429) or "our fault" (5xx), waits and tries once more. Never after a timeout: the message may be out already."""
+def again(f, wait=15, only=(429,)):
+    """Calls f; when the service answers with one of these codes, waits and tries once more. 429 = refused, too busy, so nothing went out. Never after a timeout.
+    A 5xx can come after the message is already out: it is tried again only on LINE, whose retry key stops a second copy (Fable, 25 Dec 2026)."""
     try: return f()
     except urllib.error.HTTPError as e:
-        if e.code != 429 and e.code < 500: raise
+        if e.code not in only: raise
         print("alert: busy, one more try", e.code)
         import time; time.sleep(wait)
         return f()
@@ -231,18 +232,25 @@ def again(f, wait=15):
 def send(text, token, flex=None):
     """Broadcast to LINE. Sends the card when given; if LINE rejects the card (HTTP 400), sends the plain text instead."""
     def post(msgs):
-        body = json.dumps({"messages": msgs}).encode()
-        req = urllib.request.Request("https://api.line.me/v2/bot/message/broadcast", data=body, method="POST",
-                                     headers={"Content-Type": "application/json", "Authorization": "Bearer " + token})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            return r.status
+        import uuid
+        body, key, tries = json.dumps({"messages": msgs}).encode(), str(uuid.uuid4()), []
+        def once():
+            tries.append(1)
+            req = urllib.request.Request("https://api.line.me/v2/bot/message/broadcast", data=body, method="POST",
+                                         headers={"Content-Type": "application/json", "Authorization": "Bearer " + token, "X-Line-Retry-Key": key})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as r: return r.status
+            except urllib.error.HTTPError as e:
+                if e.code == 409 and len(tries) > 1: return 200      # the first try did go out; LINE did not send it twice
+                raise
+        return again(once, only=(429, 500, 502, 503, 504))
     if flex:
         try:
             return post([flex])
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
             print("alert: LINE refused the card, sending text instead")
-    return again(lambda: post([{"type": "text", "text": text}]))
+    return post([{"type": "text", "text": text}])
 
 
 TG_CHAT = "@chiangraitoday"   # public Telegram channel; the bot posts as an admin. No subscriber list is kept anywhere.
