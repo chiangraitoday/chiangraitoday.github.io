@@ -1,6 +1,8 @@
 """Keeps the evening peak shown on the daily card, so the owner's desk can score the number people were told (his yes, 27 Dec 2026).
 The card is posted at 07:15 Bangkok from the newest published build. Each build before 07:16 adds [build time, US AQI, PM2.5] to today's line in
 ../data/card_log.jsonl: {"d": date, "b": [["06:10", 107, 37.9], ...]}. The desk takes the last build that was live at 07:15.
+Sundays, builds from 17:00 to 20:59 also save the evenings on the weekly card in ../data/week_card.jsonl: {"at": build time, "eve": {date: US AQI}}.
+The desk takes the build that page_posts.json says was posted. The posting code is not touched.
 Same rule as evp() and aqi() in tpl.html: the highest hour from 17:00 to 22:00, at least 5 hours known. Keeps 120 days.
 Called from fc_snap.py, so the workflow file needs no change. Nothing here reaches the page. A problem here never stops the build."""
 import json, os
@@ -14,11 +16,23 @@ def aqi(v):
     return min(500, int((r[3] - r[2]) / (r[1] - r[0]) * (c - r[0]) + r[2] + .5))
 
 
+def weekly(t, a):
+    out = os.environ.get('WEEK_OUT', '../data/week_card.jsonl'); eve = {}
+    for i in range(1, 7):
+        d = (t + timedelta(days=i)).date().isoformat(); v = [x for h in range(17, 23) if (x := a.get(f'{d}T{h:02d}:00')) is not None]
+        if len(v) >= 5: eve[d] = aqi(max(v))
+    if not eve: print('week card log: no evening forecast, not saved'); return
+    L = [l for l in open(out).read().splitlines() if l.strip()] if os.path.exists(out) else []
+    with open(out + '.tmp', 'w') as f: f.write('\n'.join(L[-KEEP:] + [json.dumps({'at': t.isoformat(timespec='minutes'), 'eve': eve}, separators=(',', ':'))]) + '\n')
+    os.replace(out + '.tmp', out); print('week card log:', eve)
+
+
 def run(page='index.html'):
     s = open(page, encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(s[s.index('const D=') + 8:])[0]
     t = datetime.fromisoformat(D['gen']).astimezone(timezone(timedelta(hours=7))); day, at = t.date().isoformat(), t.strftime('%H:%M')
-    if at >= LAST: print('card log: the card is out, nothing to do'); return
     aq = D.get('aq') or {}; a = dict(zip(aq.get('time', []), aq.get('pm', [])))
+    if t.weekday() == 6 and 17 <= t.hour < 21: weekly(t, a)
+    if at >= LAST: print('card log: the card is out, nothing to do'); return
     v = [x for h in range(17, 23) if (x := a.get(f'{day}T{h:02d}:00')) is not None]
     if len(v) < 5: print('card log: no evening forecast, not saved'); return
     L = [json.loads(l) for l in open(OUT) if l.strip()] if os.path.exists(OUT) else []
