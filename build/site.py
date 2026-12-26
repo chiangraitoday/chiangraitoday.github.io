@@ -109,4 +109,8 @@ try:                                     # topic pages /<slug>/ and /th/<slug>/ 
     import guides; guides.main()
 except Exception as x:
     print('guides skipped:', type(x).__name__, x)
+try:                                     # the story page /year/ and /th/year/ (26 Dec 2026)
+    import year; year.main()
+except Exception as x:
+    print('year story skipped:', type(x).__name__, x)
 print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no', '| home screen:', 'yes' if home else 'no')

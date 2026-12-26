@@ -298,6 +298,8 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 #tiles2 button:focus-visible,#home button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 @media(hover:hover){.ti{transition:transform .18s}.ti:hover{transform:translateY(-2px)}}
 @media(min-width:760px){#top2{min-height:590px}.day3{margin-top:205px}.wk svg{width:30px;height:30px}.ti .g:has(.wk){margin-block:auto;padding:0}#tiles2{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:18px 18px 0}.ti.w,.ti.hf{grid-column:span 2}.ti.hf{min-height:0}.ti{min-height:204px;padding:17px 18px}.ti .m{margin:auto -18px -17px;height:118px}.day3 b{font-size:28px}}
+/* the story page, /year/ (26 Dec 2026) */
+.yrw{max-width:1080px;margin:0 auto;padding:10px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}#yrA{position:relative;display:block;height:190px;border-radius:20px;overflow:hidden;background:#0E1C25;color:#F6EFE2;text-decoration:none}#yrA img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}#yrA span{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 20px;background:linear-gradient(#0E1C2526,#0E1C2566 40%,#0E1C25EB)}#yrA strong{font:600 24px/1.25 var(--f-d)}#yrA small{font-size:15px;line-height:1.4;margin-top:2px}#yrA:focus-visible{outline:3px solid var(--accent);outline-offset:2px}@media(min-width:760px){.yrw{padding:14px 18px 0}#yrA{height:240px}#yrA strong{font-size:32px}}
 #end{position:relative;margin-top:34px;color:#E6F0F0;background:#0C252C;overflow:hidden}
 #end>svg{margin-bottom:-1px;display:block;width:100%;height:190px;background:#0C252C}
 .ein{max-width:1080px;margin:0 auto;padding:10px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 34px) max(18px,env(safe-area-inset-left,0px));display:grid;gap:30px}
@@ -339,6 +341,7 @@ body.v-all #end{margin-top:0}
  </section>
  <p id="hint"></p>
  <div id="tiles2"></div>
+ <div class="yrw"><a id="yrA" href="/year/"><img src="/year/card.jpg" alt="" width="960" height="403" loading="lazy" onerror="this.remove()"><span><strong></strong><small></small></span></a></div>
  <div style="height:10px"></div>
 </main>
 <footer id="end">
@@ -386,7 +389,7 @@ body.v-all #end{margin-top:0}
   <p class="foot" id="foot"></p>
   <p class="foot free" id="foot2"></p>
   <p class="foot what"><span class="wEn">Chiang Rai Today: air quality (PM2.5), weather, fire and wind map, river levels, Kok River water tests and past smoke seasons for Chiang Rai, Thailand. A free community page in English and Thai.</span><span class="wTh" lang="th">เชียงรายวันนี้: คุณภาพอากาศ (PM2.5) สภาพอากาศ แผนที่จุดความร้อนและลม ระดับน้ำ ผลตรวจน้ำแม่น้ำกก และฤดูหมอกควันย้อนหลังของจังหวัดเชียงราย หน้าชุมชน ใช้ฟรี ภาษาไทยและอังกฤษ</span></p>
-  <nav class="guides" aria-label="Guides · คู่มือ"><p class="gh"><span class="gEn">Guides</span><span class="gTh" lang="th">คู่มือ</span></p><ul class="gEn"><li><a href="/smoke-season/">Smoke season</a></li><li><a href="/air-quality-forecast/">PM2.5 forecast</a></li><li><a href="/kok-river-arsenic/">Kok River arsenic</a></li><li><a href="/earthquakes/">Earthquakes</a></li><li><a href="/phu-chi-fa/">Phu Chi Fa at dawn</a></li><li><a href="/mae-sai-air/">Mae Sai air</a></li><li><a href="/kok-river-level/">Kok River level</a></li><li><a href="/about/">About and contact</a></li></ul><ul class="gTh" lang="th"><li><a href="/th/smoke-season/">ฤดูหมอกควัน</a></li><li><a href="/th/air-quality-forecast/">พยากรณ์ฝุ่น</a></li><li><a href="/th/kok-river-arsenic/">สารหนูแม่น้ำกก</a></li><li><a href="/th/earthquakes/">แผ่นดินไหว</a></li><li><a href="/th/phu-chi-fa/">ภูชี้ฟ้ายามเช้า</a></li><li><a href="/th/mae-sai-air/">ฝุ่นแม่สาย</a></li><li><a href="/th/kok-river-level/">ระดับน้ำแม่น้ำกก</a></li><li><a href="/th/about/">เกี่ยวกับและติดต่อ</a></li></ul></nav>
+  <nav class="guides" aria-label="Guides · คู่มือ"><p class="gh"><span class="gEn">Guides</span><span class="gTh" lang="th">คู่มือ</span></p><ul class="gEn"><li><a href="/year/">A year of air</a></li><li><a href="/smoke-season/">Smoke season</a></li><li><a href="/air-quality-forecast/">PM2.5 forecast</a></li><li><a href="/kok-river-arsenic/">Kok River arsenic</a></li><li><a href="/earthquakes/">Earthquakes</a></li><li><a href="/phu-chi-fa/">Phu Chi Fa at dawn</a></li><li><a href="/mae-sai-air/">Mae Sai air</a></li><li><a href="/kok-river-level/">Kok River level</a></li><li><a href="/about/">About and contact</a></li></ul><ul class="gTh" lang="th"><li><a href="/th/year/">หนึ่งปีกับอากาศเชียงราย</a></li><li><a href="/th/smoke-season/">ฤดูหมอกควัน</a></li><li><a href="/th/air-quality-forecast/">พยากรณ์ฝุ่น</a></li><li><a href="/th/kok-river-arsenic/">สารหนูแม่น้ำกก</a></li><li><a href="/th/earthquakes/">แผ่นดินไหว</a></li><li><a href="/th/phu-chi-fa/">ภูชี้ฟ้ายามเช้า</a></li><li><a href="/th/mae-sai-air/">ฝุ่นแม่สาย</a></li><li><a href="/th/kok-river-level/">ระดับน้ำแม่น้ำกก</a></li><li><a href="/th/about/">เกี่ยวกับและติดต่อ</a></li></ul></nav>
   <a class="totop" id="toTop" href="#top" hidden></a>
 </div>
 <script>
@@ -1729,6 +1732,7 @@ function reset(){let n=0;mute=1;TABS.split(",").forEach(s=>{const b=qa(s+" butto
 document.addEventListener("click",e=>{if(cur()&&e.target.closest(TABS+",.kgr"))setTimeout(()=>tighten(cur()),0)});
 function foot(){
   const w=W[lang],gl=qa(`.guides ul.${lang==="th"?"gTh":"gEn"} a`),fb=$("fbLink");
+  {const y=$("yrA"),t=lang==="th";if(y){y.href=t?"/th/year/":"/year/";q("strong",y).textContent=t?"หนึ่งปีกับอากาศเชียงราย":"A year of air in Chiang Rai";q("small",y).textContent=t?"ทะเลหมอก หมอกควัน ฝน และฟ้าใส เล่าให้จบในหน้าเดียว":"Mist, smoke, rain and clear skies, told in one scroll"}}
   $("ein").innerHTML=`<div><h2>${h(w.made)}</h2><p>${h(w.free)}</p>${fb?`<a class="tell" href="${h(fb.href)}" target="_blank" rel="noopener">${h(fb.textContent)}</a>`:""}</div>
 <nav aria-label="Guides"><h3>${h(tx(`.guides .${lang==="th"?"gTh":"gEn"}`))}</h3><ul>${gl.slice(0,-1).map(a=>`<li><a href="${h(a.getAttribute("href"))}">${h(a.textContent)}</a></li>`).join("")}</ul></nav>
 <div class="one"><h3>${h(w.how)}</h3><ul>${HELP.map(k=>`<li><button type="button" data-go="${k}">${h(tx("#"+k+">summary"))}</button></li>`).join("")}${gl.slice(-1).map(a=>`<li><a href="${h(a.getAttribute("href"))}">${h(a.textContent)}</a></li>`).join("")}</ul></div>

@@ -897,6 +897,7 @@ OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic':
 # ---------- page shell ----------
 NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level", 'about': "About and contact"},
        'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก", 'about': "เกี่ยวกับและติดต่อ"}}
+YEAR = {'en': "A year of air in Chiang Rai", 'th': "หนึ่งปีกับอากาศเชียงราย"}      # the story page, year.py
 UI = {'en': {'home': "Chiang Rai Today", 'live': "As of", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
       'th': {'home': "เชียงรายวันนี้", 'live': "ข้อมูล ณ วันที่", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
@@ -960,7 +961,7 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <p class="lead">{lead}</p>
 {f'<section class="card live"><p class="k">{e(("Next mornings · as of" if L == "en" else "เช้าวันถัดไป · ข้อมูล ณ วันที่") if slug == "phu-chi-fa" else UI[L]["live"])} {e(day(upd.date(),L))}{"," if L == "en" else ""} {upd:%H:%M}{"" if L == "en" else " น."}</p>{live}</section>' if live else ''}
 {figs}
-<p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a></p>
+<p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a>{f'<a class="btn alt" href="/{"th/" if L == "th" else ""}year/">{e(YEAR[L])}</a>' if slug in ('smoke-season', 'phu-chi-fa') else ''}</p>
 {secs}
 {q}
 <p class="foot nav">{e(UI[L]['more'])}: {nav}</p>
