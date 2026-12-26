@@ -60,7 +60,7 @@ def main():
             png = os.path.join(SITE, 's', slug, f'og-{lang}.png')
             ok = bool(exe) and shoot(exe, sec, lang, png)
             shot += ok
-            img = f"{base}s/{slug}/og-{lang}.png?v={v}" if ok else f"{base}share.png?v=dark1"
+            img = f"{base}s/{slug}/og-{lang}.png?v={v}" if ok else f"{base}share.png?v=hills1"
             tl = 'en' if lang == 'us' else lang
             ttl = html.escape(f"{T[slug][tl]} · Chiang Rai Today")
             to = f"/?from={slug}#{sec}"

@@ -131,7 +131,7 @@ function town(f,night){
     +both("M-47 0C-52 -5 -51 -11 -46 -13C-51 -17 -47 -24 -41 -21C-45 -18 -42 -15 -40 -12C-38 -8 -42 -4 -37 0z",B,B2);
   const tree=(x,s)=>p(`M${x-9*s} 0c-3 -${15*s} 2 -${25*s} ${9*s} -${31*s}c${8*s} ${6*s} ${12*s} ${16*s} ${9*s} ${31*s}z`,T0);
   return N?at(0,257,1,tree(388,.8)+tree(545,.7)+tree(688,.75)+tree(812,1)+tree(838,.7))+at(474,257,.82,white)+at(606,258,.86,clock)+at(732,258,.82,blue)
-    :at(0,566,1,tree(398,.8)+tree(414,1)+tree(541,.75)+tree(556,.55)+tree(655,.6)+tree(812,1)+tree(838,.75))+at(484,567,.96,white)+at(602,567,1.05,clock)+at(720,562,.92,blue);
+    :at(0,566,1,tree(398,.8)+tree(414,1)+tree(541,.75)+tree(556,.55)+tree(784,.6)+tree(812,1)+tree(838,.75))+at(484,567,.96,white)+at(602,567,1.05,clock)+at(720,562,.92,blue);
 }
 
 const haze=pm=>pm<=15?pm/15*.1:pm<=35?.1+(pm-15)/20*.2:pm<=55?.3+(pm-35)/20*.25:pm<=125?.55+(pm-55)/70*.3:Math.min(1,.85+(pm-125)/100*.15);
@@ -139,7 +139,7 @@ const L=[["0",0,34,"M0 640V418l70-34 62 20 88-58 70 40 84-66 60 38 74-52 76 46 6
 const B={0:["#7FAEC6",1.35],1:["#3F7C8C",1.05],"1b":["#2F6675",1.05],2:["#27605F",.72],3:["#17434A",.34]},tone=pm=>{const t=haze(pm);return[t,mix("#62B4E4","#B99B78",Math.min(1,t*1.15)),mix("#E9F5F6","#D8BE98",t)]};
 document.querySelectorAll("[data-sky]").forEach(e=>{const[t,top,low]=tone(+e.dataset.sky);e.style.background=`linear-gradient(${top},${low} 72%)`});
 document.querySelectorAll("[data-hills]").forEach(e=>{const[t,top,low]=tone(+e.dataset.hills);
- e.innerHTML=`<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice">${L.map(([k,x,y,d])=>`<path transform="translate(${x} ${y})" fill="${mix(B[k][0],low,Math.min(1,t*B[k][1]))}" d="${d}"/>`).join("")}<path d="M0 639h1200v180H0z" fill="${mix(B[3][0],low,Math.min(1,t*B[3][1]))}"/><path d="M542 639h190c10 40 40 90 96 180H452c20-70 60-130 90-180z" fill="${mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))}"/><path d="M640 545c-34 6-30 14 4 20 44 8 40 20-14 32-50 10-84 26-92 43h190c-16-20 2-34 34-46 42-16 26-32-34-38-46-4-62-8-88-11z" fill="${mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))}"/><g>${town(c=>mix(c,low,t*.62),0)}</g></svg>`});
+ e.innerHTML=`<svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice">${L.map(([k,x,y,d])=>`<path transform="translate(${x} ${y})" fill="${mix(B[k][0],low,Math.min(1,t*B[k][1]))}" d="${d}"/>`).join("")}<path d="M0 639h1200v180H0z" fill="${mix(B[3][0],low,Math.min(1,t*B[3][1]))}"/><path d="M542 639h190c10 40 40 90 96 180H452c20-70 60-130 90-180z" fill="${mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))}"/><path d="M642 547C656 552 654 558 643 564C626 573 622 580 636 588C654 599 640 618 590 640H748C756 620 738 603 706 594C680 587 662 581 666 573C670 565 670 553 652 547Z" fill="${mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))}"/><g>${town(c=>mix(c,low,t*.62),0)}</g></svg>`});
 $("nt").innerHTML=town(c=>c,1);
 /* typical season */
 const BR=[[0,9,0,50],[9,35.4,50,100],[35.4,55.4,100,150],[55.4,125.4,150,200],[125.4,225.4,200,300]],aqi=v=>{const b=BR.find(b=>v<=b[1]);return Math.round(b[2]+(v-b[0])/(b[1]-b[0])*(b[3]-b[2]))},
