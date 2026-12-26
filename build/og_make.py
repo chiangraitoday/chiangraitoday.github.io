@@ -34,8 +34,8 @@ def chrome():
     return None
 
 
-def shoot(exe, sec, lang, out):
-    url = 'file://' + os.path.join(SITE, 'index.html') + (f'?og={sec}&sc=us#en' if lang == 'us' else f'?og={sec}#{lang}')
+def shoot(exe, sec, lang, out, page='index.html'):
+    url = 'file://' + os.path.join(SITE, page) + (f'?og={sec}&sc=us#en' if lang == 'us' else f'?og={sec}#{lang}')
     cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio',
            '--force-device-scale-factor=1.5', '--window-size=800,420', '--virtual-time-budget=8000',
            '--screenshot=' + out, url]
@@ -52,13 +52,22 @@ def main():
     T = titles()
     exe = chrome()
     made = shot = 0
+    # The quake card reads its map from eq_static.json, which a file:// page cannot fetch: its picture was an empty box until 26 Dec 2026.
+    # So that one picture is drawn from a copy of the page with the map put in. The copy is removed again and never published.
+    eqp = 'og_eq.html'
+    try:
+        eqs = json.dumps(json.load(open(os.path.join(SITE, 'eq_static.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
+        assert s.count('EQS=null') == 1
+        open(os.path.join(SITE, eqp), 'w', encoding='utf-8').write(s.replace('EQS=null', 'EQS=' + eqs))
+    except Exception as e:
+        eqp = None; print('og: quake picture without its map,', type(e).__name__)
     for slug, sec, _ in CARDS:
         if slug not in T: continue
         for lang in ('en', 'th') + (('us',) if slug in OGUS else ()):
             d = os.path.join(SITE, 's', slug, *([lang] if lang != 'en' else []))
             os.makedirs(d, exist_ok=True)
             png = os.path.join(SITE, 's', slug, f'og-{lang}.png')
-            ok = bool(exe) and shoot(exe, sec, lang, png)
+            ok = bool(exe) and (sec != 'eqSec' or bool(eqp)) and shoot(exe, sec, lang, png, *([eqp] if sec == 'eqSec' else []))
             shot += ok
             img = f"{base}s/{slug}/og-{lang}.png?v={v}" if ok else f"{base}share.png?v=hills1"
             tl = 'en' if lang == 'us' else lang
@@ -74,6 +83,7 @@ def main():
 '''
             open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(page)
             made += 1
+    if eqp: os.remove(os.path.join(SITE, eqp))
     print(f"og: {made} share pages, {shot} pictures" + ("" if exe else " (no Chrome found, general picture used)"))
     # The cards, 1080x1350, drawn from this page's own numbers (?card= in tpl.html):
     # today.png and week.png carry both languages and both numbers (the Page's daily post, launch t20; weekly card t07, approved 20 Dec 2026);

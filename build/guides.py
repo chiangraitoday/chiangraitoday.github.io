@@ -888,7 +888,7 @@ def kok_years(D, L):
         out.append(f'<rect x="{x + 9:.1f}" y="{yy(v):.1f}" width="{w - 18:.1f}" height="{b - yy(v):.1f}" rx="3" style="fill:var({"--fire" if over else "--accent"});opacity:{1 if over else .55}"><title>{y if en else be(y)}: {v:+.1f} m</title></rect>'
                    f'<text class="lb b" x="{x + w / 2:.1f}" y="{yy(v) - 5 if over else yy(v) + 15:.1f}" text-anchor="middle">{v:+.1f}</text><text class="ax" x="{x + w / 2:.1f}" y="{b + 15}" text-anchor="middle">{y if en else be(y)}</text>')
     out.append(f'<line x1="0" x2="{VW}" y1="{yy(0):.1f}" y2="{yy(0):.1f}" style="stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4"/>')
-    return svg(b + 22, "".join(out), "Highest level each year in metres above or below the top of the bank" if en else "ระดับน้ำสูงสุดของแต่ละปี เทียบกับขอบตลิ่ง (เมตร)")
+    return svg(b + 22, "".join(out), "Highest level each year in meters above or below the top of the bank" if en else "ระดับน้ำสูงสุดของแต่ละปี เทียบกับขอบตลิ่ง (เมตร)")
 
 
 OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic': {1}, 'earthquakes': set(), 'phu-chi-fa': {1}, 'mae-sai-air': {0}, 'kok-river-level': {0}, 'about': {0, 1, 2, 3, 4}}   # body sections left open; the rest fold behind a tap
