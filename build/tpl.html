@@ -278,6 +278,9 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 .day3 div{max-width:1080px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:0 18px}
 .day3 .dy{display:block;max-width:1080px;margin:0 auto;padding:9px 18px 0;font-size:13px;color:#B9CDCD}.day3 p{margin:0;padding:5px 0 11px 12px;font-size:13.5px;line-height:1.35;border-left:1px solid rgba(255,255,255,.17)}.day3 p:first-child{border:0;padding-left:0}
 .day3 b{display:flex;align-items:center;gap:7px;font:600 24px/1.25 var(--f-d)}.day3 b::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+/* map land is green, so maps do not melt into the page's grey (26 Dec 2026); Thailand is the deeper one, tiles and cards alike */
+:root{--ld:#CFE5D3;--ld2:#E4EFDC}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ld:#24473F;--ld2:#1B332F}}:root[data-theme="dark"]{--ld:#24473F;--ld2:#1B332F}
+svg.map:has(.land){background:var(--ld2)!important}svg.map .land{fill:var(--ld2)}svg.map .land.th{fill:var(--ld)}svg.map.km{background:var(--ld)!important}.km .kok,.km .tail{opacity:1}svg.map.km text.sm,svg.map text.ctry{fill:var(--ink2)}
 /* tiles */
 #tiles2{max-width:1080px;margin:0 auto;padding:12px max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .ti{font:inherit;color:inherit;text-align:left;cursor:pointer;background:var(--surface);border:0;border-radius:20px;padding:14px 15px;display:flex;flex-direction:column;gap:3px;min-height:168px;overflow:hidden;position:relative;box-shadow:var(--card-sh)}
