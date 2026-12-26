@@ -45,4 +45,8 @@ if __name__ == '__main__':
         import eve_trial; eve_trial.run()
     except Exception as e:
         print('eve trial: not run,', type(e).__name__, str(e)[:80])
+    try:                                       # the number on the daily card, for the owner's desk (card_log.py)
+        import card_log; card_log.run()
+    except Exception as e:
+        print('card log: skipped,', type(e).__name__, str(e)[:80])
     sys.exit(0)
