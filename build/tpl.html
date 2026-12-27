@@ -177,7 +177,7 @@ body.v-all #bar{display:flex;padding:calc(env(safe-area-inset-top,0px) + 6px) 0 
 #bar button{border:0;cursor:pointer;color:var(--ink);background:var(--soft);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
 #bar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #bar #cl{margin-left:auto}#bar #bk{display:none;width:auto;border-radius:22px;padding:0 18px;font:600 15px/1 var(--f-b)}
-body.v-all #bar #bk{display:block}body.v-all #bar :is(#pv,#nx,#cl){display:none}body.v-card.help #bar :is(#pv,#nx),body.v-card.help #nextWrap{display:none!important}
+body.v-all #bar #bk{display:block}body.v-all #bar :is(#pv,#nx,#cl){display:none}body.v-card.help #bar :is(#pv,#nx){display:none!important}
 #nextWrap{display:none;flex:none}body.v-card #nextWrap{display:block}
 #nextCard{width:100%;min-height:54px;font:600 15px/1.2 var(--f-b);text-align:left;color:var(--accent);background:var(--surface);border:0;border-radius:18px;padding:0 18px;cursor:pointer}
 .wrap>.cur{flex:none}.wrap>details.cur{border:0;padding:0;margin:0;background:none}.wrap>details.cur>summary{list-style:none;pointer-events:none;font:600 24px/1.25 var(--f-d);color:var(--ink);padding:0 0 8px}.wrap>details.cur>summary::-webkit-details-marker{display:none}.wrap>details.cur>summary::before{display:none!important}
@@ -1237,7 +1237,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
     $("hFresh").textContent=T.hFresh;$("freshNote").innerHTML=T.frNote.map(x=>`<li>${x}</li>`).join("");
     {const tm=ms=>(dayOf(ms)===dayOf(nowMs)?"":new Date(ms).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"Asia/Bangkok"})+" ")+new Date(ms).toLocaleTimeString(loc,{hour:"2-digit",minute:"2-digit",hour12:false,timeZone:"Asia/Bangkok"})+(lang==="th"?" น.":""),
       ago=ms=>{const m=Math.max(0,Math.round((nowMs-ms)/6e4));return T.frAgo(Math.floor(m/60),m%60)},gms=Date.parse(D.gen),
-      row=(n,sub,r,late)=>`<li><div><b>${n}</b>${sub?`<small>${sub}</small>`:""}</div><span${late?' class="late"':""}>${r}</span></li>`,
+      row=(n,sub,r,late)=>`<li><div><b>${n}</b>${sub?`<small${late?' class="lt"':""}>${sub}</small>`:""}</div><span${late?' class="late"':""}>${r}</span></li>`,
       one=(k,sub,right)=>{const at=F[k][0],lim=F[k][1];if(!at)return row(T.frN[k],T.frNone,"–",1);const ms=Date.parse(at),late=(nowMs-ms)/6e4>lim;return row(T.frN[k],[sub(ms),late?T.frLate:""].filter(Boolean).join(" · "),right?right(ms):ago(ms),late)};
      // two groups: sources that report through the day, and those that only change when something happens
      $("fresh").innerHTML=`<li class="frg">${T.frG[0]}</li>`+["ap","st","obs","fc","wl","nb","hills"].filter(k=>k in F).map(k=>one(k,()=>"",ms=>tm(ms)+" · "+ago(ms))).join("")+`<li class="frg">${T.frG[1]}</li>`
@@ -1245,7 +1245,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
       +(F.fire?row(T.frFire,F.fire[0]?T.frFireAt(tm(Date.parse(F.fire[0]))):T.frFireNone,T.frChk(ago(F.fire[2]?Date.parse(F.fire[2]):gms))):"")
       +(D.river&&D.river.round?row(T.frKok,T.frKokAt(lang==="th"?D.river.round.when_th:D.river.round.when_en),T.frHand):"")}}}
   
-$("hAbout").textContent=T.hAbout;$("about").innerHTML=[T.who,T.about.concat(D.year?T.yAbout:[]),T.offic,((matchMedia("(display-mode: standalone)").matches||navigator.standalone)?[]:[T.addHome]).concat(GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[])].map((g,i)=>g.length?`<li class="ah">${T.aboutH[i]}</li>`+g.map(x=>`<li>${x}</li>`).join(""):"").join("")+`<li class="crd">${T.cred}</li>`;
+$("hAbout").textContent=T.hAbout;$("about").innerHTML=[T.who,T.about.concat(D.year?T.yAbout:[]),T.offic,((matchMedia("(display-mode: standalone)").matches||navigator.standalone)?[]:[T.addHome]).concat(GC?[T.gcNote]:[],FB?[T.fbAbout(`<a href="${FB}" target="_blank" rel="noopener">${T.fbHere}</a>`)]:[])].map((g,i)=>g.length?`<li class="ah${i>2?" mo":""}">${T.aboutH[i]}</li>`+g.map(x=>`<li${i>2?' class="mo"':""}>${x}</li>`).join(""):"").join("")+`<li class="crd mo">${T.cred}</li>`;
   $("foot").textContent=T.updated+" "+new Intl.DateTimeFormat(T.loc,{timeZone:"Asia/Bangkok",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))+(lang==="th"?" น.":" (Chiang Rai time)")+" · "+T.refresh+skipNote();
   $("foot2").innerHTML=T.free+(FB?` <a href="${FB}" target="_blank" rel="noopener" id="fbLink">${T.fb}</a>`:"");
   {const j=$("jump"),ks=Object.keys(T.jump).filter(k=>$(k)&&!$(k).hidden);j.hidden=ks.length<3;j.setAttribute("aria-label",T.jAria);$("toTop").textContent=T.toTop;{const sm=matchMedia("(max-width:560px)").matches;const sig={},CR=(D.map.cities||[]).find(c=>c[4])||[365,265];
@@ -1658,7 +1658,7 @@ function scene(pm){
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
 // what waits behind "More detail" in each card
-const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill"};
+const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
 function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(k&&XTRA[k])qa(XTRA[k],$(k)).forEach(e=>e.classList.add("xtra"));
   // second tabs that carry a longer list keep only its first line in view
   const two=s=>{const b=q(s+" button:nth-of-type(2)");return b&&b.getAttribute("aria-pressed")==="true"};
@@ -1670,7 +1670,7 @@ function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(
   const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k)}
 // phones: shrink the card a little until nothing scrolls. When it fits, a swipe in any direction closes it
 function fit(k){
-  const s=q(".wrap"),b=document.body,p=k&&q(".panel",$(k));/* never the heading: shrunk, it slipped under the bar */qa(".wrap .panel,.wrap>details").forEach(e=>{e.style.transform=e.style.width=e.style.marginBottom=e.style.transformOrigin=""});b.classList.remove("fits");
+  const s=q(".wrap"),b=document.body,p=k&&q(".panel,#fresh,#about",$(k));/* never the heading: shrunk, it slipped under the bar */qa(".wrap .panel,.wrap>details,#fresh,#about").forEach(e=>{e.style.transform=e.style.width=e.style.marginBottom=e.style.transformOrigin=""});b.classList.remove("fits");
   if(!k)return;mapText(k);if(innerWidth>=760)return;const over=()=>s.scrollHeight-s.clientHeight;
   if(p&&!more&&innerHeight>=480)for(let z=1;over()>0&&z>.8;){z-=.02;p.style.transformOrigin="0 0";p.style.width=100/z+"%";p.style.transform=`scale(${z})`;p.style.marginBottom="0px";const H=p.offsetHeight;p.style.marginBottom=-(H*(1-z))+"px"}
   b.classList.toggle("fits",over()<=1)}
