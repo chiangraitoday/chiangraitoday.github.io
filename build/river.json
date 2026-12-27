@@ -10,7 +10,7 @@
   "limit": "0.010",
   "text_en": "Latest official round: 16 to 20 November 2026. One of nine Kok River points was over the limit: Rim Kok-Wiang Nuea bridge in Wiang Chai, downstream of the city, at 0.015 mg/L (limit 0.010). The two points in the city were within it.",
   "text_th": "ผลตรวจทางการรอบล่าสุด: 16 ถึง 20 พฤศจิกายน 2569 พบเกินค่ามาตรฐาน 1 จาก 9 จุดตรวจวัดในแม่น้ำกก คือสะพานริมกก-เวียงเหนือรวมใจ อ.เวียงชัย ซึ่งอยู่ท้ายน้ำจากตัวเมือง มีค่า 0.015 มก./ล. (ค่ามาตรฐาน 0.010) ส่วน 2 จุดในตัวเมืองอยู่ในเกณฑ์มาตรฐาน",
-  "official": true,
+  "note_en": "News in mid-December about six sites over the limit is this same round: three on the Sai River and one each on the Kok, Ruak and Mekong.", "note_th": "ข่าวช่วงกลางเดือนธันวาคมที่ว่าพบเกินค่ามาตรฐาน 6 จุด คือผลตรวจรอบเดียวกันนี้ ได้แก่ แม่น้ำสาย 3 จุด และแม่น้ำกก แม่น้ำรวก แม่น้ำโขง แห่งละ 1 จุด", "official": true,
   "src_en": "round 25 report",
   "src_th": "รายงานครั้งที่ 25",
   "url": "https://epo01.pcd.go.th/th/information/more/358",

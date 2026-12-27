@@ -227,7 +227,7 @@ def kok(D, L):
         title = "Kok River arsenic: latest official test results"
         desc = f"Arsenic in the Kok River at Chiang Rai: the latest Pollution Control Department round ({rd.get('when_en','')}), every round since March 2025."
         h1 = "Kok River arsenic"
-        lead = e(rd.get('text_en', ''))
+        lead = e(' '.join(x for x in (rd.get('text_en'), rd.get('note_en')) if x))
         live = ""   # no tap-water figure here (22 Dec 2026 rule): the measured result stays only in the Kok card's Tap water tab
         body = [("Recent rounds", [hline(*h) for h in hist] + [f"Limit {lim:.3f} mg/L. Source: <a href=\"{e(src)}\">Pollution Control Department reports</a>."]),
                 ("What it means", [
@@ -244,7 +244,7 @@ def kok(D, L):
         title = "สารหนูแม่น้ำกก ผลตรวจทางการล่าสุด"
         desc = f"สารหนูในแม่น้ำกก จังหวัดเชียงราย ผลตรวจรอบล่าสุดของกรมควบคุมมลพิษ ({rd.get('when_th','')}) ทุกรอบตั้งแต่มีนาคม 2568"
         h1 = "สารหนูในแม่น้ำกก"
-        lead = e(rd.get('text_th', ''))
+        lead = e(' '.join(x for x in (rd.get('text_th'), rd.get('note_th')) if x))
         live = ""
         body = [("ผลตรวจรอบล่าสุด", [hline(*h) for h in hist] + [f"ค่ามาตรฐาน {lim:.3f} มก./ล. ที่มา: <a href=\"{e(src)}\">รายงานของกรมควบคุมมลพิษ</a>"]),
                 ("หมายความว่าอย่างไร", [
@@ -749,15 +749,15 @@ def maesai(D, L):
 
 
 def about(D, L):
-    """What this is, where the numbers come from, what we got wrong, how to reach us (24 Dec 2026). Never names the person who runs it."""
+    """What this is, where the numbers come from, what we got wrong, how to reach us (24 Dec 2026)."""
     A = lambda u, t: f'<a href="{u}">{t}</a>'; r = '/th/' if L == 'th' else '/'
     M = 'chiangraitoday.org@gmail.com'
     try: cfg = json.load(open('../site.json'))
     except Exception: cfg = {}
     fb = str(cfg.get('feedback') or '')
     if L == 'en':
-        return ("About this site, its sources and contact", "Who runs Chiang Rai Today, where its numbers come from, how often they change, what we have corrected, and how to reach us.",
-            "About Chiang Rai Today", "A free, independent community page about air, smoke, fires, rivers and earthquakes in Chiang Rai. The readings come from official agencies and satellites, and are collected automatically about every hour. It is owned and run by a Chiang Rai resident. It is not a government site and not a business.", "", [
+        return ("About this site, its sources and contact", "What Chiang Rai Today is, where its numbers come from, how often they change, what we have corrected, and how to reach us.",
+            "About Chiang Rai Today", "A free, independent community page about air, smoke, fires, rivers and earthquakes in Chiang Rai. The readings come from official agencies and satellites, and are collected automatically about every hour. It is run from Chiang Rai. It is not a government site and not a business.", "", [
             ("Contact and corrections", [f"Email: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'Send a note')}: tell us what is wrong or missing. No name needed."] if fb else []) + ["If a number looks wrong, tell us the time and what you saw. We check it against the source."]),
             ("Where the numbers come from", [
                 f"<b>Air in the city:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')}, Pollution Control Department. Hourly, usually 1 to 2 hours behind.",
@@ -777,10 +777,10 @@ def about(D, L):
                 "24 December 2026: when the city sensor went silent, the page showed a worldwide model that reads too low in smoke season. It now keeps the last measured level and says so.",
                 "22 December 2026: we removed lines that said tap water tests were within the limit. We show the waterworks' published figure with its date and do not rate the water."]),
             ("Money and privacy", ["No ads, no sponsors, no donations. No money is made or taken.", f"No accounts. {A('/privacy/', 'What we keep and what we do not')}."])],
-            [("Is Chiang Rai Today a government website?", "No. It is an independent community page, owned and run by a Chiang Rai resident. The air, river and water readings come from Thai government agencies. Fires come from NASA satellites, earthquakes from the Thai Meteorological Department and USGS, and weather forecasts from Open-Meteo. Our air forecast starts from Europe's Copernicus model. Each card names its source."),
+            [("Is Chiang Rai Today a government website?", "No. It is an independent community page, run from Chiang Rai. The air, river and water readings come from Thai government agencies. Fires come from NASA satellites, earthquakes from the Thai Meteorological Department and USGS, and weather forecasts from Open-Meteo. Our air forecast starts from Europe's Copernicus model. Each card names its source."),
              ("How often is Chiang Rai Today updated?", "About every hour. The city air reading usually arrives 1 to 2 hours after it is measured.")], ('airSec', "Open today's page"))
-    return ("เกี่ยวกับเว็บนี้ แหล่งข้อมูล และการติดต่อ", "ใครจัดทำเชียงรายวันนี้ ข้อมูลมาจากไหน อัปเดตบ่อยแค่ไหน เคยแก้ไขอะไรบ้าง และติดต่อได้อย่างไร",
-        "เกี่ยวกับเชียงรายวันนี้", "หน้าเว็บชุมชนอิสระที่ใช้ฟรี เรื่องฝุ่น หมอกควัน จุดความร้อน แม่น้ำ และแผ่นดินไหวในเชียงราย ค่าต่าง ๆ มาจากหน่วยงานทางการและดาวเทียม ระบบรวบรวมให้อัตโนมัติประมาณทุกชั่วโมง ผู้อยู่อาศัยในเชียงรายเป็นเจ้าของและผู้ดูแล ไม่ใช่เว็บของหน่วยงานรัฐและไม่ใช่ธุรกิจ", "", [
+    return ("เกี่ยวกับเว็บนี้ แหล่งข้อมูล และการติดต่อ", "เชียงรายวันนี้คืออะไร ข้อมูลมาจากไหน อัปเดตบ่อยแค่ไหน เคยแก้ไขอะไรบ้าง และติดต่อได้อย่างไร",
+        "เกี่ยวกับเชียงรายวันนี้", "หน้าเว็บชุมชนอิสระที่ใช้ฟรี เรื่องฝุ่น หมอกควัน จุดความร้อน แม่น้ำ และแผ่นดินไหวในเชียงราย ค่าต่าง ๆ มาจากหน่วยงานทางการและดาวเทียม ระบบรวบรวมให้อัตโนมัติประมาณทุกชั่วโมง จัดทำในเชียงราย ไม่ใช่เว็บของหน่วยงานรัฐและไม่ใช่ธุรกิจ", "", [
         ("ติดต่อและแจ้งแก้ไข", [f"อีเมล: {A('mailto:' + M, M)}"] + ([f"{A(fb, 'ส่งข้อความถึงเรา')} เพื่อแจ้งสิ่งที่ผิดหรือสิ่งที่ยังขาด ไม่ต้องระบุชื่อ"] if fb else []) + ["หากตัวเลขดูผิด โปรดแจ้งเวลาและสิ่งที่คุณเห็น เราจะตรวจกับแหล่งข้อมูล"]),
         ("ข้อมูลมาจากไหน", [
             f"<b>ฝุ่นในตัวเมือง:</b> {A('https://air4thai.pcd.go.th/', 'Air4Thai')} กรมควบคุมมลพิษ รายชั่วโมง มักช้ากว่าเวลาจริง 1 ถึง 2 ชั่วโมง",
@@ -800,7 +800,7 @@ def about(D, L):
             "24 ธันวาคม 2569: เมื่อเครื่องวัดในตัวเมืองไม่ส่งค่า หน้าเว็บเคยใช้แบบจำลองโลกซึ่งต่ำกว่าความจริงในฤดูหมอกควัน ตอนนี้ใช้ค่าที่วัดได้ล่าสุดและบอกไว้ชัดเจน",
             "22 ธันวาคม 2569: เราลบข้อความที่บอกว่าผลตรวจน้ำประปาไม่เกินเกณฑ์ ตอนนี้แสดงตัวเลขที่การประปาเผยแพร่พร้อมวันที่ และไม่ประเมินคุณภาพน้ำ"]),
         ("รายได้และความเป็นส่วนตัว", ["ไม่มีโฆษณา ไม่มีผู้สนับสนุน ไม่รับบริจาค ไม่มีรายได้", f"ไม่มีบัญชีผู้ใช้ {A('/privacy/', 'เราเก็บและไม่เก็บอะไรบ้าง')}"])],
-        [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระ มีผู้อยู่อาศัยในเชียงรายเป็นเจ้าของและผู้ดูแล ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานรัฐของไทย จุดความร้อนมาจากดาวเทียมของ NASA แผ่นดินไหวมาจากกรมอุตุนิยมวิทยาและ USGS พยากรณ์อากาศมาจาก Open-Meteo ส่วนพยากรณ์ฝุ่นของเราเริ่มจากแบบจำลอง Copernicus ของยุโรป การ์ดแต่ละใบระบุแหล่งข้อมูลไว้"),
+        [("เชียงรายวันนี้เป็นเว็บของหน่วยงานรัฐหรือไม่", "ไม่ใช่ เป็นหน้าเว็บชุมชนอิสระ จัดทำในเชียงราย ค่าฝุ่น ระดับน้ำ และผลตรวจน้ำมาจากหน่วยงานรัฐของไทย จุดความร้อนมาจากดาวเทียมของ NASA แผ่นดินไหวมาจากกรมอุตุนิยมวิทยาและ USGS พยากรณ์อากาศมาจาก Open-Meteo ส่วนพยากรณ์ฝุ่นของเราเริ่มจากแบบจำลอง Copernicus ของยุโรป การ์ดแต่ละใบระบุแหล่งข้อมูลไว้"),
          ("เชียงรายวันนี้อัปเดตบ่อยแค่ไหน", "ประมาณทุกชั่วโมง ค่าฝุ่นในตัวเมืองมักมาถึงหลังการวัด 1 ถึง 2 ชั่วโมง")], ('airSec', "เปิดหน้าวันนี้"))
 
 
@@ -898,8 +898,8 @@ OPEN = {'smoke-season': {3}, 'air-quality-forecast': set(), 'kok-river-arsenic':
 NAV = {'en': {'smoke-season': "Smoke season", 'air-quality-forecast': "PM2.5 forecast", 'kok-river-arsenic': "Kok River arsenic", 'earthquakes': "Earthquakes", 'phu-chi-fa': "Phu Chi Fa at dawn", 'mae-sai-air': "Mae Sai air", 'kok-river-level': "Kok River level", 'about': "About and contact"},
        'th': {'smoke-season': "ฤดูหมอกควัน", 'air-quality-forecast': "พยากรณ์ฝุ่น", 'kok-river-arsenic': "สารหนูแม่น้ำกก", 'earthquakes': "แผ่นดินไหว", 'phu-chi-fa': "ภูชี้ฟ้ายามเช้า", 'mae-sai-air': "ฝุ่นแม่สาย", 'kok-river-level': "ระดับน้ำแม่น้ำกก", 'about': "เกี่ยวกับและติดต่อ"}}
 YEAR = {'en': "A year of air in Chiang Rai", 'th': "หนึ่งปีกับอากาศเชียงราย"}      # the story page, year.py
-UI = {'en': {'home': "Chiang Rai Today", 'live': "As of", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Made by a Chiang Rai resident.", 'alerts': "Get free alerts"},
-      'th': {'home': "เชียงรายวันนี้", 'live': "ข้อมูล ณ วันที่", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยผู้อยู่อาศัยในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
+UI = {'en': {'home': "Chiang Rai Today", 'live': "As of", 'more': "More guides", 'other': "อ่านภาษาไทย", 'free': "Free community page · no ads, no sponsors. Independent, made in Chiang Rai.", 'alerts': "Get free alerts"},
+      'th': {'home': "เชียงรายวันนี้", 'live': "ข้อมูล ณ วันที่", 'more': "คู่มืออื่น", 'other': "Read in English", 'free': "หน้าชุมชน ใช้ฟรี ไม่มีโฆษณา ไม่มีผู้สนับสนุน จัดทำโดยอิสระในเชียงราย", 'alerts': "รับการแจ้งเตือนฟรี"}}
 CSS = """:root{color-scheme:light;--soft:#E1E8E7;--fire:#D43D1F;--cTH:#257de0;--cMM:#f47230;--cLA:#00b894;--bg:#E8EEEC;--surface:#FFF;--ink:#10202F;--ink2:#35465A;--ink3:#5A6978;--rule:#CCD6D4;--accent:#234E7D;--accent-bg:#DDE8F2;--sh:0 1px 2px rgba(16,32,47,.05),0 6px 18px rgba(16,32,47,.06);--b0:#3BA7E0;--b1:#45A862;--b2:#F0C030;--b3:#EE8A2B;--b4:#E5574B}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D151D;--surface:#17222E;--ink:#EEF3F7;--ink2:#B7C4CF;--ink3:#8896A3;--rule:#2C3B4A;--accent:#8DB8E8;--accent-bg:#1B2E42;--sh:none;--soft:#1F2D3A;--fire:#FF7A59;--cTH:#338ced;--cMM:#e76624;--cLA:#00a888;--b0:#4AA9DC;--b1:#4FAE6B;--b2:#E6BA36;--b3:#E88B33;--b4:#E2635A}}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans Thai","Anuphan",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
