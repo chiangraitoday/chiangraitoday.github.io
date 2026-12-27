@@ -583,6 +583,29 @@ MONF = {'en': "January February March April May June July August September Octob
         'th': "มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม".split()}
 
 
+PCF_FB = 'https://www.facebook.com/profile.php?id=100069372229150'          # the park's own page: it posts the measured summit low in the morning
+PCF_JS = """<script>(function(){var T0=@T0,V=@V,M=@M,$=function(i){return document.getElementById(i)},r=function(x){return Math.floor(x+.5)};
+function go(){var k=Math.floor((Date.now()/1000-T0)/3600),v=V[k];if(k<0)return;$("pn").hidden=v==null;if(v==null)return;
+var d=new Date((T0+k*3600+25200)*1000);$("pnV").textContent=r(v);if($("pnF"))$("pnF").textContent="("+r(v*9/5+32)+"°F)";
+$("pnT").textContent=d.getUTCDate()+" "+M[d.getUTCMonth()]+"@A "+("0"+d.getUTCHours()).slice(-2)+":00@B"}go();setInterval(go,60000)})()</script>"""
+
+
+def pcf_now(s, now, L):
+    """Temperature now at the summit, from the hourly forecast (hills_fetch.py 'hr'; 27 Dec 2026). Written with its date and hour, because Google
+    may show it days later. The script moves it to the reader's hour, and hides the card once the hours we hold run out."""
+    hr = (s or {}).get('hr')
+    if not hr: return ''
+    t0 = dt.datetime.fromisoformat(hr[0] + ':00+07:00'); k = int((now - t0).total_seconds() // 3600)
+    if not 0 <= k < len(hr[1]) or hr[1][k] is None: return ''
+    en = L == 'en'; v = hr[1][k]; t = t0 + dt.timedelta(hours=k)
+    f = f' <small id="pnF">({rnd(v * 9 / 5 + 32)}°F)</small>' if en else ''
+    cap = (f'An estimate for the summit from a weather model, not a thermometer. The park often posts the low it measured that morning on <a href="{PCF_FB}" rel="noopener">its Facebook page</a>.' if en else
+           f'ค่าประมาณบนยอดดอยจากแบบจำลองอากาศ ไม่ใช่ค่าจากเครื่องวัด อุทยานฯ มักโพสต์อุณหภูมิต่ำสุดที่วัดได้ในตอนเช้าทาง<a href="{PCF_FB}" rel="noopener">เฟซบุ๊กของอุทยานฯ</a>')
+    js = PCF_JS.replace('@T0', str(int(t0.timestamp()))).replace('@V', json.dumps(hr[1])).replace('@M', json.dumps(MON[L], ensure_ascii=False)).replace('@A', ',' if en else '').replace('@B', '' if en else ' น.')
+    return (f'<section class="card live" id="pn"><p class="k">{"Phu Chi Fa now" if en else "ภูชี้ฟ้าตอนนี้"} · <span id="pnT">{e(day(t.date(), L, 0))}{"," if en else ""} {t:%H:%M}{"" if en else " น."}</span></p>'
+            f'<p style="font-size:32px;font-weight:600;line-height:1.25;margin:4px 0">{"About" if en else "ประมาณ"} <span id="pnV">{rnd(v)}</span>°C{f}</p><p class="cap">{cap}</p>{js}</section>')
+
+
 def phuchifa(D, L):
     H = D.get('hills') or {}
     s = next((x for x in H.get('spots', []) if x['en'] == 'Phu Chi Fa'), None)
@@ -624,10 +647,10 @@ def phuchifa(D, L):
     else:
         head = "<tr><th>วัน</th><th>ต่ำสุดยามเช้า</th><th>ท้องฟ้า</th><th>ฝุ่น</th></tr>"
         live = (f"<table>{head}{rows}</table><p>จุดความร้อนจากดาวเทียมในรัศมี 20 กม. ใน 24 ชั่วโมงที่ผ่านมา: <b>{n}</b> จุด</p><p class=\"cap\">พยากรณ์อากาศเมื่อ {at:%H:%M} น. ตารางนี้เป็นค่าพยากรณ์ ไม่ใช่ค่าที่วัดบนดอย</p>") if rows else ""
-        title = "พยากรณ์อากาศภูชี้ฟ้า ช่วงพระอาทิตย์ขึ้น: อุณหภูมิ ท้องฟ้า ฝน และฝุ่น"
-        desc = "ภูชี้ฟ้าเช้าวันพรุ่งนี้หนาวแค่ไหน ฟ้าโปร่งไหม ฝนตกหรือเปล่า ค่าฝุ่นเท่าไร และพระอาทิตย์ขึ้นกี่โมง พร้อมข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
-        h1 = "ภูชี้ฟ้า ช่วงพระอาทิตย์ขึ้น"
-        lead = "พยากรณ์เช้าวันถัดไปบนภูชี้ฟ้า และข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
+        title = "อุณหภูมิภูชี้ฟ้าตอนนี้ และพยากรณ์อากาศช่วงพระอาทิตย์ขึ้น"
+        desc = "ตอนนี้ภูชี้ฟ้ากี่องศา เช้าวันถัดไปหนาวแค่ไหน ฟ้าโปร่งไหม ฝนตกหรือเปล่า ค่าฝุ่นเท่าไร และพระอาทิตย์ขึ้นกี่โมง พร้อมข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
+        h1 = "อุณหภูมิภูชี้ฟ้าตอนนี้ และช่วงพระอาทิตย์ขึ้น"
+        lead = "อุณหภูมิโดยประมาณบนยอดดอยตอนนี้ พยากรณ์เช้าวันถัดไป และข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
         body = [("อ่านตารางนี้อย่างไร", [
                     "ต่ำสุดยามเช้า คืออุณหภูมิต่ำสุดช่วง 05:00 ถึง 07:59 น. ที่ความสูงประมาณ 1,490 เมตร ถ้ามีลมจะรู้สึกหนาวกว่านี้",
                     "ท้องฟ้า คือปริมาณเมฆในช่วงเช้า ไม่ได้บอกว่าจะมีทะเลหมอกในหุบเขาด้านล่างหรือไม่",
@@ -645,7 +668,7 @@ def phuchifa(D, L):
                ("ภูชี้ฟ้าตอนเช้าหนาวแค่ไหน", f"เดือน{MONF[L][mm]} อุณหภูมิต่ำสุดช่วงเช้ามักอยู่ที่ประมาณ {tmp(x['t'], L)} และราว 1 ใน 10 วันจะอยู่ที่ {tmp(x['lo'], L)} หรือต่ำกว่า"),
                ("จะมีทะเลหมอกไหม", "เราไม่ได้พยากรณ์ทะเลหมอก แต่จากภาพดาวเทียมเวลา 08:00 น. ในฤดูหนาวที่ผ่านมา เช้าที่มีทะเลหมอกมีประมาณ 7 ใน 10 เช้าในเดือนธันวาคม ครึ่งหนึ่งในต้นเดือนมกราคม 2 ใน 10 เช้าในปลายเดือนมกราคม และ 1 ใน 14 เช้าในเดือนกุมภาพันธ์ หมอกมักเกิดหลังคืนที่ฟ้าโปร่ง ลมสงบ และอากาศชื้น")]
         btn = "ดูยอดดอยทั้ง 5 จุดบนหน้าหลัก"
-    return title, desc, h1, lead, live, body, faq, ('hillSec', btn)
+    return title, desc, h1, lead, pcf_now(s, today, L) + '<!--mor-->' + live, body, faq, ('hillSec', btn)
 
 
 def pcf_months(L):
@@ -940,6 +963,7 @@ def hills():
 
 def page(cfg, slug, L, parts, gen, gc, pix=()):
     title, desc, h1, lead, live, body, faq, (sec, btn) = parts
+    pre, live = live.split('<!--mor-->') if '<!--mor-->' in live else ('', live)          # Phu Chi Fa: 'now' has its own card above the mornings
     base = cfg['url']
     url = f"{base}{'th/' if L == 'th' else ''}{slug}/"
     alt = f"{base}{'' if L == 'th' else 'th/'}{slug}/"
@@ -979,7 +1003,7 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <p class="lead">{lead}</p>
 </div>{hills()}</header>
 <div class="wrap">
-{f'<section class="card live"><p class="k">{e(("Next mornings · as of" if L == "en" else "เช้าวันถัดไป · ข้อมูล ณ วันที่") if slug == "phu-chi-fa" else UI[L]["live"])} {e(day(upd.date(),L))}{"," if L == "en" else ""} {upd:%H:%M}{"" if L == "en" else " น."}</p>{live}</section>' if live else ''}
+{pre}{f'<section class="card live"><p class="k">{e(("Next mornings · as of" if L == "en" else "เช้าวันถัดไป · ข้อมูล ณ วันที่") if slug == "phu-chi-fa" else UI[L]["live"])} {e(day(upd.date(),L))}{"," if L == "en" else ""} {upd:%H:%M}{"" if L == "en" else " น."}</p>{live}</section>' if live else ''}
 {figs}
 <p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a>{f'<a class="btn alt" href="/{"th/" if L == "th" else ""}year/">{e(YEAR[L])}</a>' if slug in ('smoke-season', 'phu-chi-fa') else ''}</p>
 {secs}

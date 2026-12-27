@@ -22,7 +22,7 @@ def get(u):
         except Exception: pass
         time.sleep(3)
     raise ValueError('no answer')
-if old and old.get('day') == day and age < 3: keep(f'{age:.1f} h old')
+if old and old.get('day') == day and age < 3 and old['spots'][0].get('hr'): keep(f'{age:.1f} h old')
 else:
     try:
         la = ",".join(str(x[2]) for x in SPOTS); lo = ",".join(str(x[3]) for x in SPOTS)
@@ -46,6 +46,9 @@ else:
                             "cc": round(sum(p('cloud_cover', 5, 7)) / 3), "ws": round(max(p('wind_speed_10m', 5, 7))), "pm": round(sum(pm) / len(pm), 1) if len(pm) == 5 else None})
             out[0]['mor'] = mor[:3]
         except Exception as e: print('hills: mornings skipped,', type(e).__name__)
+        try:                                              # Phu Chi Fa hour by hour for the next two days, for "temperature now" on its page (27 Dec 2026)
+            h = w[0]['hourly']; k = h['time'].index(bk.strftime('%Y-%m-%dT%H:00')); out[0]['hr'] = [h['time'][k], h['temperature_2m'][k:k + 48]]
+        except Exception as e: print('hills: hours skipped,', type(e).__name__)
         json.dump({"at": now.isoformat(timespec='seconds'), "day": day, "spots": out}, open('hills.json', 'w'), ensure_ascii=False); print('hills fetched for', day)
     except Exception as e:
         if old and old.get('day') == day: keep('fetch did not work')
