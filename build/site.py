@@ -104,6 +104,9 @@ if home:                                       # the test phone's home-screen co
 if os.path.exists('../assets/privacy.html'):   # /privacy/, required by Meta for the app that posts the daily card to our Page
     os.makedirs('../_site/privacy', exist_ok=True); _p = open('../assets/privacy.html', encoding='utf-8').read(); _on = bool((cfg.get('push') or {}).get('on'))
     _p = re.sub(r'<!--push:(on|off)-->(.*?)<!--/push-->', lambda m: m.group(2) if (m.group(1) == 'on') == _on else '', _p, flags=re.S)      # the notification lines appear the day push.on turns true
+    try:                                       # the same sky and hills as the guides; without them the page is plain
+        import guides as _g; _p = _p.replace('<!--hcss-->', _g.HCSS + '.hd{--ink:#10202E}.pv{max-width:680px;margin:0 auto;padding:18px 16px 14px}.pv .top{margin:0 0 14px;font-size:14px;font-weight:600}.pv .top a{text-decoration:none}.pv h1{margin:0}main{padding-top:18px}@media (prefers-color-scheme:dark){.hd{--ink:#e6ebf0}}').replace('<!--hills-->', _g.hills())
+    except Exception as x: print('privacy hills skipped:', type(x).__name__)
     open('../_site/privacy/index.html', 'w', encoding='utf-8').write(_p)
 try:                                     # topic pages /<slug>/ and /th/<slug>/ for search engines; also rewrites sitemap.xml with them. Never stops the build.
     import guides; guides.main()

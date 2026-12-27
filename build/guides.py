@@ -227,10 +227,10 @@ def kok(D, L):
         title = "Kok River arsenic: latest official test results"
         desc = f"Arsenic in the Kok River at Chiang Rai: the latest Pollution Control Department round ({rd.get('when_en','')}), every round since March 2025."
         h1 = "Kok River arsenic"
-        lead = e(' '.join(x for x in (rd.get('text_en'), rd.get('note_en')) if x))
+        lead = e(rd.get('text_en', ''))
         live = ""   # no tap-water figure here (22 Dec 2026 rule): the measured result stays only in the Kok card's Tap water tab
         body = [("Recent rounds", [hline(*h) for h in hist] + [f"Limit {lim:.3f} mg/L. Source: <a href=\"{e(src)}\">Pollution Control Department reports</a>."]),
-                ("What it means", [
+                ("What it means", ([e(rd['note_en'])] if rd.get('note_en') else []) + [
                     "The highest readings are often at the Myanmar border (Tha Ton), so the arsenic is coming from upstream.",
                     "Don't drink or cook with untreated river water.",
                     "Skip river shellfish; follow Fisheries notices on fish.",
@@ -244,10 +244,10 @@ def kok(D, L):
         title = "สารหนูแม่น้ำกก ผลตรวจทางการล่าสุด"
         desc = f"สารหนูในแม่น้ำกก จังหวัดเชียงราย ผลตรวจรอบล่าสุดของกรมควบคุมมลพิษ ({rd.get('when_th','')}) ทุกรอบตั้งแต่มีนาคม 2568"
         h1 = "สารหนูในแม่น้ำกก"
-        lead = e(' '.join(x for x in (rd.get('text_th'), rd.get('note_th')) if x))
+        lead = e(rd.get('text_th', ''))
         live = ""
         body = [("ผลตรวจรอบล่าสุด", [hline(*h) for h in hist] + [f"ค่ามาตรฐาน {lim:.3f} มก./ล. ที่มา: <a href=\"{e(src)}\">รายงานของกรมควบคุมมลพิษ</a>"]),
-                ("หมายความว่าอย่างไร", [
+                ("หมายความว่าอย่างไร", ([e(rd['note_th'])] if rd.get('note_th') else []) + [
                     "ค่าสูงสุดมักอยู่ที่ชายแดนเมียนมา (ท่าตอน) แสดงว่าสารหนูมาจากต้นน้ำ",
                     "อย่าดื่มน้ำจากแม่น้ำที่ยังไม่ผ่านการบำบัด และอย่านำมาประกอบอาหาร",
                     "หลีกเลี่ยงการกินหอยจากแม่น้ำ และติดตามประกาศของกรมประมงเรื่องปลา",
@@ -919,6 +919,24 @@ details summary{cursor:pointer;font-weight:600}.foot{font-size:13px;color:var(--
 .pn{margin-top:8px;font-size:14px}.pn ol{margin:6px 0 0;padding-left:22px}details.card summary{font:600 17px/1.4 "Anuphan","IBM Plex Sans Thai",system-ui,sans-serif}details.card[open] summary{margin-bottom:6px}
 .nav a{margin-right:12px;white-space:nowrap}"""
 
+# The front page's sky, sun and hills behind each guide's title (the owner's yes, 27 Dec 2026); the charts stay on a plain ground. The shapes are
+# read from tpl.html (CRL), so both always match. Each range is drawn across all pieces at once: no seams, and Phu Chi Fa appears once.
+HCSS = """
+.hd{--s1:#6DB6DF;--s2:#E3F0F2;--sun:#FFF3CF;--h0:#8DB8CC;--h1:#4A8494;--h1b:#386C7B;--h2:#2F6664;--h3:#1C484F;background:linear-gradient(var(--s1),var(--s2));overflow:hidden}
+@media (prefers-color-scheme:dark){.hd{--s1:#0E2233;--s2:#2A4F64;--sun:#E9EEF0;--h0:#21414F;--h1:#1B3843;--h1b:#142C36;--h2:#122C2C;--h3:#0D2023}}
+.hd .wrap{padding-bottom:0}.hd .top a,.hd .lead{color:var(--ink)}.hd .lead a{color:var(--ink)}.hh{display:block;width:100%;height:84px;margin-top:-22px}.hd+.wrap{padding-top:18px}
+@media(min-width:760px){.hh{height:max(132px,7vw);margin-top:-16px}}"""
+
+
+def hills():
+    try:
+        t = open('tpl.html', encoding='utf-8').read(); R = json.JSONDecoder().raw_decode(t[t.index('const CRL=') + 10:])[0]
+        side = ('translate(-2376 0)', 'translate(12 0) scale(-1 1)', 'translate(2388 0) scale(-1 1)', 'translate(2376 0)')      # the picture is 1200 wide; the pieces overlap by 12
+        g = ''.join(f'<g fill="var(--h{k})">' + ''.join(f'<path transform="{(x + " ") if x else ""}translate(0 {y})" d="{d}"/>' for x in ((side if k not in ('1', '1b') else ()) + ('',))) + '</g>' for k, y, d in R)
+        return f'<svg class="hh" viewBox="-1780 300 4760 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="770" cy="386" r="42" fill="var(--sun)"/>{g}</svg>'
+    except Exception as x:
+        print('guides: hills not drawn,', type(x).__name__); return ''
+
 
 def page(cfg, slug, L, parts, gen, gc, pix=()):
     title, desc, h1, lead, live, body, faq, (sec, btn) = parts
@@ -947,18 +965,20 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <link rel="alternate" hreflang="en" href="{en}"><link rel="alternate" hreflang="th" href="{th}"><link rel="alternate" hreflang="x-default" href="{en}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Chiang Rai Today"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{base}share.png?v=hills1"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-180.png?v=3"><meta name="theme-color" content="#E8EEEC">
+<link rel="icon" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-180.png?v=3"><meta name="theme-color" content="#6DB6DF" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E2233" media="(prefers-color-scheme:dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
-<style>{CSS}</style>
+<style>{CSS}{HCSS}</style>
 {gc}
 </head>
 <body>
-<div class="wrap">
+<header class="hd"><div class="wrap">
 <div class="top"><a href="{home}">← {e(UI[L]['home'])}</a><a href="{alt}" hreflang="{'en' if L == 'th' else 'th'}" lang="{'en' if L == 'th' else 'th'}">{e(UI[L]['other'])}</a></div>
 <h1>{e(h1)}</h1>
 <p class="lead">{lead}</p>
+</div>{hills()}</header>
+<div class="wrap">
 {f'<section class="card live"><p class="k">{e(("Next mornings · as of" if L == "en" else "เช้าวันถัดไป · ข้อมูล ณ วันที่") if slug == "phu-chi-fa" else UI[L]["live"])} {e(day(upd.date(),L))}{"," if L == "en" else ""} {upd:%H:%M}{"" if L == "en" else " น."}</p>{live}</section>' if live else ''}
 {figs}
 <p><a class="btn" href="{root}?from=g-{slug}#{sec}">{e(btn)}</a>{f'<a class="btn alt" href="/{"th/" if L == "th" else ""}year/">{e(YEAR[L])}</a>' if slug in ('smoke-season', 'phu-chi-fa') else ''}</p>
