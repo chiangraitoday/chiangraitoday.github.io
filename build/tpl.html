@@ -1693,10 +1693,19 @@ function hills(big){
     return{d,x,y,s:q0}});
   const C=["#3F7C8C","#5C93A3","#2F6675","#4B8796","#27605F"];
   return `<svg class="hv" viewBox="0 0 ${X} ${H}" ${big?"":'preserveAspectRatio="xMidYMax slice"'} role="img" aria-label="${h(s.map(z=>z[lang]+" "+deg(z.t)).join(", "))}"><defs><linearGradient id="dw${big?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FBBD6"/><stop offset="1" stop-color="#F6D2A2"/></linearGradient></defs><rect width="${X}" height="${b}" fill="url(#dw${big?1:0})"/><circle cx="${X*.8}" cy="${b-34}" r="13" fill="#FFF0C2"/>${pk.map((p,i)=>`<path d="${p.d}" fill="${C[i%5]}"/>`).reverse().join("")}<g text-anchor="middle" font-weight="600" fill="#10202F" font-size="${big?15:14}">${pk.map(p=>`<text x="${p.x+(/Phu Chi/.test(p.s.en)?2:0)}" y="${p.y-6}">${deg(p.s.t)}</text>`).join("")}</g>${big?"":`<g text-anchor="middle" fill="#fff">${pk.map(p=>{const w=p.s[lang].split(" "),two=w.length>2?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:[p.s[lang]];return two.map((x,i)=>`<text class="nm" x="${p.x}" y="${H-(two.length-i)*15+8}">${h(x)}</text>`).join("")}).join("")}</g>`}</svg>`}
+// one update time for the whole page above the tiles (27 Dec 2026). A tile names its own time only when a source behind it is past its limit;
+// Fires always names the newest fire seen, since the satellites pass only a few times a day. Same words as the How fresh list.
+function tileAges(){const T=L[lang],F=D.fresh||{},now=Date.now(),up=s=>s.charAt(0).toUpperCase()+s.slice(1),bk=ms=>new Date(ms+252e5).toISOString(),
+  tm=ms=>(bk(ms).slice(0,10)===bk(now).slice(0,10)?"":new Date(ms).toLocaleDateString(lang==="th"?"th-TH":"en-GB",{day:"numeric",month:"short",timeZone:"Asia/Bangkok"})+" ")+bk(ms).slice(11,16)+(lang==="th"?" น.":"");
+  $("hint").textContent=up(T.upd)+" "+tm(Date.parse(D.gen))+" · "+W[lang].tap;
+  qa("#tiles2 .ta").forEach(e=>e.remove());
+  const put=(k,x)=>{const b=q(`#tiles2 [data-go="${k}"]`);if(!b)return;const e=document.createElement("small");e.className="ta";e.textContent=x;(q("small",b)||q("strong",b)||q("h3",b)).after(e)};
+  Object.entries({airSec:["obs","fc"],weekSec:["fc"],nbSec:["nb"],wlSec:["wl"],hillSec:["hills"]}).forEach(([k,a])=>{const o=a.filter(x=>F[x]&&F[x][0]&&F[x][1]&&(now-Date.parse(F[x][0]))/6e4>F[x][1]).map(x=>Date.parse(F[x][0])+(x==="obs"?36e5:0));if(o.length)put(k,up(T.frLate)+": "+tm(Math.min(...o)))});
+  if(F.fire&&F.fire[0])put("fireSec",up(T.frFireAt(tm(Date.parse(F.fire[0])))))}
+setInterval(()=>{try{tileAges()}catch(e){}},6e4);
 function home(){
   const T=L[lang],w=W[lang],shown=tx("#hero .disc .v"),measured=tx("#hero .rn")===T.rightNow,known=/^\d/.test(shown),pm=(measured?AQ[OBS]:AQ[nowKey])??AQ[OBS]??20,l=lvl(pm),dot=k=>SIGS[k]?`<i style="--c:var(${SIGS[k][0]})"></i>`:"",sg=k=>SIGS[k]?SIGS[k][1]:"";
   const up=s=>s.charAt(0).toUpperCase()+s.slice(1);
-  $("hint").textContent=w.tap;
   qa(".brand [data-lg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lg===lang));
   scene(pm);
   const ap=qa("#hero .nowline .ap").map(e=>e.textContent.trim()),facts=qa("#hero .facts li").slice(0,2).map(e=>e.textContent.trim());
@@ -1731,6 +1740,7 @@ function home(){
    t("scoreSec",tx("#scoreSec h2"),qa("#scoreSec *").map(e=>own(e)).find(s=>/^\d+ (of|ใน|จาก) \d+/.test(s))||"",tx("#sScore").split(/[?] | (?=ผลจริง)/)[0]+(lang==="en"?"?":""),`<span class="g"><span class="dots">${live14().map(y=>`<i class="${y?"":"n"}"></i>`).join("")}</span></span>`).replace("ti\"","ti hf\"")+
    t("uvSec",tx("#hUv").split(" · ")[0],tx("#uvline b")||tx("#hUv").split(" · ").pop(),(tx("#uvline b")?w.sun:""),`<span class="g"><span class="uvt">${qa("#uvb .ub .b").map((b,i,A)=>`<i ${i===uvP?`data-v="${h(tx(".n",b.parentElement))}" `:""}style="${h(b.getAttribute("style").replace("background:","--c:"))}"></i>`).join("")}</span><span class="dl3"><span>${h(tx("#uvb .ub:first-child .h"))}:00</span><span style="text-align:right">${h(tx("#uvb .ub:last-child .h"))}:00</span></span></span>`).replace("ti\"","ti hf\"");
   if(mine)zoomMine();
+  tileAges();
   labels();
   view();
 }
