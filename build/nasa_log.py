@@ -74,3 +74,7 @@ if __name__ == '__main__':
         import smoke_log; smoke_log.run()
     except Exception as e:
         print('smoke_log: skipped,', type(e).__name__)
+    try:   # Data that cannot be downloaded again later: station hours, area estimates, old log rows, tap figure (data audit, 27 Dec 2026)
+        import keep_log; keep_log.run()
+    except Exception as e:
+        print('keep_log: skipped,', type(e).__name__)
