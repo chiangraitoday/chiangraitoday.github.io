@@ -263,6 +263,7 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 #scene ellipse,#scene rect{transition:fill .6s,opacity .6s}
 #sSock .w{transform-origin:557px 452px}#sSock.on .w{animation:sSock var(--wd,2.600s) ease-in-out infinite alternate}@keyframes sSock{from{transform:rotate(calc(var(--wa,3deg)*-1))}to{transform:rotate(var(--wa,3deg))}}
 #sSock .t{transform-origin:21px 0}#sSock.on .t{animation:sTail calc(var(--wd,2.600s)*.43) ease-in-out infinite alternate}@keyframes sTail{from{transform:rotate(calc(var(--wa,3deg)*-2.200))}to{transform:rotate(calc(var(--wa,3deg)*2.200))}}
+#sCloudHi.dr,#sCloudLo.dr{animation:sDrift var(--cd,780s) linear infinite}#sCloudHi.dr{animation-duration:calc(var(--cd,780s)*1.350)}@keyframes sDrift{to{transform:translateX(var(--cx,1200px))}}
 #sRain.on{animation:sRain .7s linear infinite}@keyframes sRain{to{transform:translate(-14px,46px)}}
 /* the live sky (28 Dec 2026): when the sky alone would not carry dark words, the words turn light and a soft shade (--scr, set by scene()) goes behind them */
 .hin{background:linear-gradient(rgba(8,18,38,var(--scr,0)) 60%,rgba(8,18,38,0) 86%)}
@@ -1720,8 +1721,11 @@ function scene(pm,when){
   at("sMoon","d",`M${mx} ${my-mr}A${mr} ${mr} 0 0 ${wax?1:0} ${mx} ${my+mr}A${(Math.abs(k)*mr).toFixed(1)} ${mr} 0 0 ${(k>0)!==wax?1:0} ${mx} ${my-mr}z`);
   at("sMoon","opacity",(up?cl((dk-.5)*2)*cl(1-g*1.4)*(1-fg*.9)*(1-t*.6):0).toFixed(2));
   at("sStars","opacity",(cl((dk-.4)*1.7)*(1-g)*(1-fg)*(1-cov/5)*(1-t)).toFixed(2));
-  const n=[0,3,6,10,14][cov]+(wet?3:0),cld=j0=>SKYC.map(([x,y,z],j)=>j%2===j0&&j<n?`<g transform="translate(${x} ${y}) scale(${z})"><ellipse rx="46" ry="15"/><ellipse cx="-20" cy="-9" rx="22" ry="14"/><ellipse cx="12" cy="-14" rx="26" ry="17"/><ellipse cx="38" cy="-4" rx="18" ry="11"/></g>`:"").join("");
-  for(const[id,j0]of [["sCloudHi",0],["sCloudLo",1]]){$(id).innerHTML=cld(j0);at(id,"fill",fin(wet||thun?"#6E7B86":"#FFFFFF"));at(id,"opacity",night?.55:.92)}
+  const n=[0,3,6,10,14][cov]+(wet?3:0),cld=j0=>[-1200,0,1200].map(dx=>SKYC.map(([x,y,z],j)=>j%2===j0&&j<n?`<g transform="translate(${x+dx} ${y}) scale(${z})"><ellipse rx="46" ry="15"/><ellipse cx="-20" cy="-9" rx="22" ry="14"/><ellipse cx="12" cy="-14" rx="26" ry="17"/><ellipse cx="38" cy="-4" rx="18" ry="11"/></g>`:"").join("")).join("");
+  // The clouds drift the way the windsock points, faster as the wind rises, and are still in a calm. Each is drawn three times, 1200 apart,
+  // so the sky wraps round without a gap. A sketch: real clouds ride the wind high up, which is not the airport's wind at the ground.
+  for(const[id,j0]of [["sCloudHi",0],["sCloudLo",1]]){const e=$(id),k=n+"|"+j0;if(e.dataset.k!==k){e.innerHTML=cld(j0);e.dataset.k=k}at(id,"fill",fin(wet||thun?"#6E7B86":"#FFFFFF"));at(id,"opacity",night?.55:.92);
+    e.classList.toggle("dr",wl>0);if(wl>0){e.style.setProperty("--cd",[0,780,520,330,200][wl]+"s");e.style.setProperty("--cx",wsd*1200+"px")}}
   // fog and mist as the airport names them; with no weather word at all, a short view in clean air is drawn as thin mist
   const fog=pic==="fog"?.92:pic==="mist"?.5:ap&&ap.vis!=null&&ap.vis<3000&&!ap.wx&&t<.3?.4:0;at("sFog1","opacity",fog);at("sFog2","opacity",(fog*.55).toFixed(2));qa("#sFogG stop").forEach(e=>e.setAttribute("stop-color",mix("#FFFFFF","#32445C",dk*.8)));
   at("sRain","opacity",pic==="storm"?.95:pic==="rain"?.7:0);$("sRain").classList.toggle("on",wet);
@@ -1783,7 +1787,7 @@ function home(){
 <div class="n" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}"><b>${h(shown||"–")}</b><span>${known?`<i>${h(T.band[l])}</i>`:""}${h(uL())}</span></div>
 <div class="ad" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${forS?`<small>${h(forS)}</small>`:""}${known&&!qa("#alerts .adv").some(e=>!$("alerts").hidden&&e.textContent.trim()===T.adv[advI(pm)].trim())?`<p class="a">${h(T.adv[advI(pm)])}</p>`:""}${alarm?`<p class="s">${h(best)}</p>`:""}</div>
 <p class="s">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}${alarm&&known?"":"<br>"+h(best)}</p>
-<div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div><p class="lv">${h(skyLine())}</p>`;
+<div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>${alarm||!$("alerts").hidden?"":`<p class="lv">${h(skyLine())}</p>`}`;   // no Live sky line when a warning bar or the unhealthy-air card is showing: the words then need the room, and the line is the least of them
   $("day3").innerHTML=`<span class="dy">${eye.map(h).map(x=>`<span>${x}</span>`).join("<i> · </i>")}</span><div>`+qa("#parts .pn").map((e,i)=>{const c=e.parentElement,m=c.outerHTML.match(/var\((--q\d)\)/);return `<p>${h(own(e)||e.textContent)} ${h(tx(".num",e))}<b style="--c:var(${m?m[1]:"--q1"})">${h((c.querySelector(".pd").textContent.match(/~|ราว/)?"~":"")+tx(".pd .num",c))}</b></p>`}).join("")+"</div>";
   // tiles
   const ks=Object.keys(AQ).sort().filter(k=>k>=today+"T00:00"&&k<addDays(today,3)),mx=Math.max(60,...ks.map(k=>AQ[k]));
