@@ -3,7 +3,7 @@ Same design as the picture the owner approved on 22 Dec 2026, split by language 
 New look on 28 Dec 2026: a sea of mist and Phu Chi Fa; the last sunrise is violet, the first one is gold.
 Drawn by og_make.py on 30 and 31 December from 16:00, from the page's own hill data; sent by page_posts.py (check "hills").
 python3 hills_post.py OUTDIR draws both now, whatever the date, for looking at."""
-import json, os, subprocess, sys
+import json, math, os, subprocess, sys
 from datetime import date, datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.join(HERE, '..', '_site')
 BKK = timezone(timedelta(hours=7))
@@ -53,7 +53,8 @@ def page(H, L):
     else: h1 = 'Sunrise in the hills' if en else 'พระอาทิตย์ขึ้นบนยอดดอย'
     rise = sorted(x['rise'] for x in H['spots']); mid = rise[len(rise) // 2]
     sky = lambda x: 'rain' if x['pp'] >= 50 else 'sun' if x['cc'] < 30 else 'partly' if x['cc'] < 70 else 'cloud'      # same limits as the page
-    deg = lambda t: f"{round(t)}°C<small>{round(t * 9 / 5 + 32)}°F</small>" if en else f'{round(t)}°'
+    rd = lambda v: math.floor(v + .5)      # half goes up, as on the page (Python's round() made 10.5 a 10, the page shows 11)
+    deg = lambda t: f"{rd(t)}°C<small>{rd(t * 9 / 5 + 32)}°F</small>" if en else f'{rd(t)}°'
     P = FIRST if (d.month, d.day) == (1, 1) else LAST
     day = f"{d:%A} {d.day} {d:%B %Y}" if en else f'วัน{WD[d.weekday()]}ที่ {d.day} {MO[d.month - 1]} {d.year + 543}'
     rows = ''.join(f'''<div class="r"><svg viewBox="0 0 64 64">{IC[sky(x)].replace('#f2bd4b', P.get('icon', '#f2bd4b'))}</svg><div class="n"><b>{x[L]}</b><span>{x['elev']:,} {'m' if en else 'ม.'}</span></div>
