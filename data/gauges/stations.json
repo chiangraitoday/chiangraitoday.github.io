@@ -1,0 +1,1019 @@
+{
+"537": {
+"name": "เมืองเชียงราย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "HII",
+"lat": 19.8264,
+"lon": 99.7789,
+"km": 10.5,
+"from": "SW"
+},
+"545": {
+"name": "แม่จัน",
+"amphoe": "Mae Chan District",
+"agency": "HII",
+"lat": 20.1575,
+"lon": 99.8597,
+"km": 27.9,
+"from": "N"
+},
+"548": {
+"name": "ทต.โยนก",
+"amphoe": "Chiang Saen District",
+"agency": "HII",
+"lat": 20.2401,
+"lon": 100.0674,
+"km": 44.4,
+"from": "NE"
+},
+"550": {
+"name": "แม่สรวย",
+"amphoe": "Mae Suai District",
+"agency": "HII",
+"lat": 19.6527,
+"lon": 99.5379,
+"km": 41.7,
+"from": "SW"
+},
+"554": {
+"name": "ทต.พญาเม็งราย",
+"amphoe": "Phaya Mengrai District",
+"agency": "HII",
+"lat": 19.8392,
+"lon": 100.1692,
+"km": 36.2,
+"from": "E"
+},
+"558": {
+"name": "ทต.ดงมะดะ",
+"amphoe": "Mae Lao District",
+"agency": "HII",
+"lat": 19.7472,
+"lon": 99.6835,
+"km": 23.5,
+"from": "SW"
+},
+"1239": {
+"name": "บ้านดอยช้าง",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8196,
+"lon": 99.5582,
+"km": 30.2,
+"from": "W"
+},
+"1481": {
+"name": "บ้านนางแลใน (บ้านลิไข่)",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0499,
+"lon": 99.8226,
+"km": 15.8,
+"from": "N"
+},
+"1482": {
+"name": "บ้านหัวฝาย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.007,
+"lon": 99.8131,
+"km": 11.2,
+"from": "N"
+},
+"1483": {
+"name": "บ้านก๊อดยาว",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.1025,
+"lon": 99.9579,
+"km": 25.4,
+"from": "NE"
+},
+"1484": {
+"name": "บ้านห้วยขมนอก",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9871,
+"lon": 99.7624,
+"km": 11.4,
+"from": "NW"
+},
+"1485": {
+"name": "บ้านจะนู",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9578,
+"lon": 99.6392,
+"km": 20.8,
+"from": "W"
+},
+"1486": {
+"name": "บ้านพนาสวรรค์",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0359,
+"lon": 99.6018,
+"km": 27.9,
+"from": "NW"
+},
+"1487": {
+"name": "บ้านหนองเขียว",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.8705,
+"lon": 99.7257,
+"km": 11.7,
+"from": "W"
+},
+"1489": {
+"name": "บ้านห้วยแม่เลี่ยม",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.92,
+"lon": 99.6233,
+"km": 21.8,
+"from": "W"
+},
+"1490": {
+"name": "บ้านแม่มอญ",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.8524,
+"lon": 99.6103,
+"km": 23.9,
+"from": "W"
+},
+"1491": {
+"name": "บ้านห้วยชมภู",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.9688,
+"lon": 99.5134,
+"km": 33.9,
+"from": "W"
+},
+"1492": {
+"name": "บ้านโป่งน้ำร้อน",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9321,
+"lon": 99.6846,
+"km": 15.6,
+"from": "W"
+},
+"1493": {
+"name": "บ้านแคววัวคำ",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9764,
+"lon": 99.6548,
+"km": 20.0,
+"from": "NW"
+},
+"1494": {
+"name": "บ้านบ่อทอง",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0974,
+"lon": 99.8719,
+"km": 21.5,
+"from": "N"
+},
+"1495": {
+"name": "บ้านทุ่งโค้ง",
+"amphoe": "Wiang Chai District",
+"agency": "DWR",
+"lat": 19.8121,
+"lon": 100.0342,
+"km": 23.7,
+"from": "SE"
+},
+"1506": {
+"name": "บ้านทุ่งมะฝาง",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.5715,
+"lon": 99.6783,
+"km": 40.5,
+"from": "SW"
+},
+"1507": {
+"name": "บ้านเวียงสา",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.6317,
+"lon": 99.6744,
+"km": 34.7,
+"from": "SW"
+},
+"1508": {
+"name": "บ้านศรีดอนชัย",
+"amphoe": "Pa Daet District",
+"agency": "DWR",
+"lat": 19.5529,
+"lon": 99.9531,
+"km": 41.3,
+"from": "S"
+},
+"1509": {
+"name": "บ้านห้วยต่าง",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.0867,
+"lon": 99.7385,
+"km": 22.1,
+"from": "NW"
+},
+"1510": {
+"name": "บ้านผาเรือ",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1815,
+"lon": 100.065,
+"km": 39.1,
+"from": "NE"
+},
+"1511": {
+"name": "บ้านผาแตก",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1383,
+"lon": 99.9552,
+"km": 28.7,
+"from": "NE"
+},
+"1512": {
+"name": "บ้านแม่ลาก",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1691,
+"lon": 100.0092,
+"km": 34.5,
+"from": "NE"
+},
+"1513": {
+"name": "บ้านเล่าชีก๋วย",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1019,
+"lon": 99.7408,
+"km": 23.6,
+"from": "NW"
+},
+"1514": {
+"name": "บ้านปางสา",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1055,
+"lon": 99.6853,
+"km": 26.8,
+"from": "NW"
+},
+"1516": {
+"name": "บ้านห้วยส้าน",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2243,
+"lon": 99.7699,
+"km": 35.7,
+"from": "N"
+},
+"1517": {
+"name": "บ้านสามัคคีใหม่",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2415,
+"lon": 99.7665,
+"km": 37.7,
+"from": "N"
+},
+"1520": {
+"name": "บ้านดอนงาม",
+"amphoe": "Doi Luang District",
+"agency": "DWR",
+"lat": 20.1274,
+"lon": 100.189,
+"km": 44.7,
+"from": "NE"
+},
+"1526": {
+"name": "บ้านมูเซอป่ากล้วย",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2987,
+"lon": 99.8113,
+"km": 43.5,
+"from": "N"
+},
+"1530": {
+"name": "บ้านแม่สรวย",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.6525,
+"lon": 99.5381,
+"km": 41.7,
+"from": "SW"
+},
+"1541": {
+"name": "บ้านดอยล้าน",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.7638,
+"lon": 99.5611,
+"km": 32.4,
+"from": "SW"
+},
+"1542": {
+"name": "บ้านห้วยน้ำอุ่น",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8193,
+"lon": 99.4873,
+"km": 37.3,
+"from": "W"
+},
+"1543": {
+"name": "บ้านห้วยน้ำมา",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.7134,
+"lon": 99.4962,
+"km": 41.1,
+"from": "SW"
+},
+"1545": {
+"name": "บ้านปางกลาง",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.9134,
+"lon": 99.4687,
+"km": 37.9,
+"from": "W"
+},
+"1556": {
+"name": "บ้านนาเจริญ",
+"amphoe": "Phaya Mengrai District",
+"agency": "DWR",
+"lat": 19.8893,
+"lon": 100.107,
+"km": 29.0,
+"from": "E"
+},
+"1557": {
+"name": "บ้านขุนห้วยแม่เปา",
+"amphoe": "Phaya Mengrai District",
+"agency": "DWR",
+"lat": 19.9655,
+"lon": 100.1351,
+"km": 32.5,
+"from": "E"
+},
+"1568": {
+"name": "บ้านอากู่",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2512,
+"lon": 99.6788,
+"km": 41.3,
+"from": "NW"
+},
+"1572": {
+"name": "บ้านผาเดื่อ",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.1692,
+"lon": 99.7408,
+"km": 30.6,
+"from": "N"
+},
+"1573": {
+"name": "บ้านแม่แสลป",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.1841,
+"lon": 99.7077,
+"km": 33.3,
+"from": "NW"
+},
+"1575": {
+"name": "บ้านสันติคีรี",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.1651,
+"lon": 99.6252,
+"km": 35.8,
+"from": "NW"
+},
+"1576": {
+"name": "บ้านสันติสุข (บ้านกิ่วสะไต)",
+"amphoe": "Mae Chan District",
+"agency": "DWR",
+"lat": 20.1044,
+"lon": 99.6246,
+"km": 30.7,
+"from": "NW"
+},
+"1579": {
+"name": "บ้านป่ายางอาข่า",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2963,
+"lon": 99.7719,
+"km": 43.6,
+"from": "N"
+},
+"1580": {
+"name": "บ้านห้วยส้าน",
+"amphoe": "Mae Lao District",
+"agency": "DWR",
+"lat": 19.7449,
+"lon": 99.6242,
+"km": 28.1,
+"from": "SW"
+},
+"1581": {
+"name": "บ้านดอยชมภู",
+"amphoe": "Mae Lao District",
+"agency": "DWR",
+"lat": 19.7952,
+"lon": 99.6379,
+"km": 23.7,
+"from": "SW"
+},
+"1582": {
+"name": "บ้านน้ำตกพัฒนา",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "DWR",
+"lat": 19.9647,
+"lon": 100.0695,
+"km": 25.8,
+"from": "E"
+},
+"1583": {
+"name": "บ้านป่าสักงาม",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "DWR",
+"lat": 20.0798,
+"lon": 100.0204,
+"km": 27.6,
+"from": "NE"
+},
+"1584": {
+"name": "บ้านห้วยหมากเอียก",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "DWR",
+"lat": 20.0408,
+"lon": 100.1006,
+"km": 31.9,
+"from": "NE"
+},
+"1585": {
+"name": "บ้านตาดควัน",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "DWR",
+"lat": 20.0458,
+"lon": 100.1773,
+"km": 39.4,
+"from": "NE"
+},
+"1586": {
+"name": "บ้านป่าลัน",
+"amphoe": "Doi Luang District",
+"agency": "DWR",
+"lat": 20.0803,
+"lon": 100.0635,
+"km": 31.0,
+"from": "NE"
+},
+"479230": {
+"name": "สะพานแม่ฟ้าหลวง",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "HII",
+"lat": 19.9219,
+"lon": 99.8183,
+"km": 2.1,
+"from": "NW"
+},
+"479231": {
+"name": "คลองแม่พุง",
+"amphoe": "Pa Daet District",
+"agency": "HII",
+"lat": 19.5666,
+"lon": 99.9842,
+"km": 41.0,
+"from": "SE"
+},
+"501117": {
+"name": "บ้านใหม่สุขสันต์",
+"amphoe": "Thoeng District",
+"agency": "DWR",
+"lat": 19.5988,
+"lon": 100.0595,
+"km": 41.7,
+"from": "SE"
+},
+"501171": {
+"name": "บ้านมอล่อง",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.2109,
+"lon": 99.6392,
+"km": 39.2,
+"from": "NW"
+},
+"501173": {
+"name": "บ้านเกี๋ยงห้วยน่าน",
+"amphoe": "Thoeng District",
+"agency": "DWR",
+"lat": 19.5722,
+"lon": 100.0358,
+"km": 42.9,
+"from": "SE"
+},
+"501183": {
+"name": "บ้านศรีบุญเรือง",
+"amphoe": "Doi Luang District",
+"agency": "DWR",
+"lat": 20.1818,
+"lon": 100.1374,
+"km": 44.2,
+"from": "NE"
+},
+"501184": {
+"name": "บ้านดอย",
+"amphoe": "Doi Luang District",
+"agency": "DWR",
+"lat": 20.1313,
+"lon": 100.1087,
+"km": 38.2,
+"from": "NE"
+},
+"501186": {
+"name": "บ้านดงมะเฟือง",
+"amphoe": "Mae Lao District",
+"agency": "DWR",
+"lat": 19.7637,
+"lon": 99.7144,
+"km": 20.1,
+"from": "SW"
+},
+"501188": {
+"name": "บ้านดงเจริญ",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.7789,
+"lon": 99.8117,
+"km": 14.4,
+"from": "S"
+},
+"501195": {
+"name": "บ้านม่วงคำ",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0048,
+"lon": 99.8761,
+"km": 11.8,
+"from": "NE"
+},
+"501196": {
+"name": "บ้านดงขนุน",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.6967,
+"lon": 99.6638,
+"km": 29.2,
+"from": "SW"
+},
+"501352": {
+"name": "บ้านแม่แก้วเหนือ",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.6613,
+"lon": 99.8363,
+"km": 27.3,
+"from": "S"
+},
+"501365": {
+"name": "บ้านแม่อ้อใน",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.6913,
+"lon": 99.8642,
+"km": 24.2,
+"from": "S"
+},
+"501376": {
+"name": "บ้านสันหลวง",
+"amphoe": "Phaya Mengrai District",
+"agency": "DWR",
+"lat": 19.8439,
+"lon": 100.132,
+"km": 32.3,
+"from": "E"
+},
+"501383": {
+"name": "บ้านหัวดอย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.8326,
+"lon": 99.8802,
+"km": 9.7,
+"from": "SE"
+},
+"501488": {
+"name": "บ้านดอยฮางใน",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9141,
+"lon": 99.7377,
+"km": 9.8,
+"from": "W"
+},
+"501489": {
+"name": "บ้านขุนสรวย",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8913,
+"lon": 99.4088,
+"km": 44.2,
+"from": "W"
+},
+"501490": {
+"name": "บ้านแม่โมงเย้า",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.9519,
+"lon": 99.4561,
+"km": 39.5,
+"from": "W"
+},
+"501582": {
+"name": "บ้านศรีวังมูล",
+"amphoe": "Mae Lao District",
+"agency": "DWR",
+"lat": 19.8091,
+"lon": 99.7578,
+"km": 13.3,
+"from": "SW"
+},
+"1121206": {
+"name": "หน่วยพิทักษ์อุทยานแห่งชาติที่ มป. ๒ (ห้วยพญาเก๊า)",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "FOP",
+"lat": 19.803,
+"lon": 99.8733,
+"km": 12.4,
+"from": "S"
+},
+"1121207": {
+"name": "หน่วยพิทักษ์อุทยานแห่งชาติที่ ดล. ๔ (สันกลาง)",
+"amphoe": "Phan District",
+"agency": "FOP",
+"lat": 19.6334,
+"lon": 99.6518,
+"km": 35.7,
+"from": "SW"
+},
+"1123669": {
+"name": "บ้านเย้าแม่ต๋ำ",
+"amphoe": "Phaya Mengrai District",
+"agency": "DWR",
+"lat": 19.9958,
+"lon": 100.1656,
+"km": 36.4,
+"from": "E"
+},
+"1123671": {
+"name": "บ้านโล๊ะป่าตุ้ม",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.6788,
+"lon": 99.9735,
+"km": 29.4,
+"from": "SE"
+},
+"1123672": {
+"name": "บ้านห้วยแม่ซ้าย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9852,
+"lon": 99.7299,
+"km": 13.7,
+"from": "NW"
+},
+"1123673": {
+"name": "บ้านพนาสวรรค์ (อาดี่)",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0699,
+"lon": 99.6043,
+"km": 29.8,
+"from": "NW"
+},
+"1123676": {
+"name": "บ้านแม่สลัก",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.039,
+"lon": 99.4763,
+"km": 39.9,
+"from": "W"
+},
+"1123680": {
+"name": "บ้านจู้จี้",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8982,
+"lon": 99.5115,
+"km": 33.5,
+"from": "W"
+},
+"1123681": {
+"name": "บ้านห้วยน้ำเย็น",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8394,
+"lon": 99.5064,
+"km": 34.8,
+"from": "W"
+},
+"1123691": {
+"name": "บ้านท่าดีหมี",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.5303,
+"lon": 99.6967,
+"km": 44.1,
+"from": "S"
+},
+"1123692": {
+"name": "บ้านดงตะเคียน",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.6497,
+"lon": 99.7744,
+"km": 29.2,
+"from": "S"
+},
+"1123693": {
+"name": "บ้านดอยงาม",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.5261,
+"lon": 99.8618,
+"km": 42.4,
+"from": "S"
+},
+"1123711": {
+"name": "บ้านธาตุ",
+"amphoe": "Mae Fa Luang District",
+"agency": "DWR",
+"lat": 20.149,
+"lon": 99.6677,
+"km": 31.8,
+"from": "NW"
+},
+"1123915": {
+"name": "บ้านป่าหุ่ง",
+"amphoe": "Phan District",
+"agency": "DWR",
+"lat": 19.567,
+"lon": 99.7001,
+"km": 40.1,
+"from": "S"
+},
+"1123917": {
+"name": "บ้านสวนดอก",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.8459,
+"lon": 99.7292,
+"km": 12.6,
+"from": "SW"
+},
+"1123918": {
+"name": "บ้านใหม่บัวแดง",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 20.0337,
+"lon": 99.9642,
+"km": 19.8,
+"from": "NE"
+},
+"1123920": {
+"name": "บ้านป่าซางบุนนาก",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "DWR",
+"lat": 20.0638,
+"lon": 100.1306,
+"km": 35.8,
+"from": "NE"
+},
+"1316457": {
+"name": "อบต.ป่าซาง",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "RID",
+"lat": 20.0347,
+"lon": 100.1143,
+"km": 32.9,
+"from": "NE"
+},
+"1316458": {
+"name": "บ้านสันกลาง",
+"amphoe": "Mae Suai District",
+"agency": "RID",
+"lat": 19.6687,
+"lon": 99.5412,
+"km": 40.2,
+"from": "SW"
+},
+"1316459": {
+"name": "ท่าก่อบง",
+"amphoe": "Doi Luang District",
+"agency": "RID",
+"lat": 20.1258,
+"lon": 100.0302,
+"km": 32.0,
+"from": "NE"
+},
+"1316460": {
+"name": "บ้านศรีวังมูล",
+"amphoe": "Mae Lao District",
+"agency": "RID",
+"lat": 19.8082,
+"lon": 99.7567,
+"km": 13.5,
+"from": "SW"
+},
+"1459044": {
+"name": "บ้านผาแดงหลวง",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.8668,
+"lon": 99.5407,
+"km": 30.7,
+"from": "W"
+},
+"1459045": {
+"name": "บ้านสันทรายงาม",
+"amphoe": "Thoeng District",
+"agency": "DWR",
+"lat": 19.7474,
+"lon": 100.1788,
+"km": 40.5,
+"from": "SE"
+},
+"1459046": {
+"name": "บ้านท่าสาย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.8573,
+"lon": 99.8443,
+"km": 5.7,
+"from": "S"
+},
+"1459047": {
+"name": "ชุมชนบ้านใหม่",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "DWR",
+"lat": 19.9182,
+"lon": 99.8327,
+"km": 1.2,
+"from": "N"
+},
+"1556820": {
+"name": "สะพานน้ำแม่สรวย",
+"amphoe": "Mae Suai District",
+"agency": "FOP",
+"lat": 19.7263,
+"lon": 99.5075,
+"km": 39.4,
+"from": "SW"
+},
+"1556827": {
+"name": "หน่วยจัดการต้นน้ำและพัฒนาชุมชนในพื้นที่ป่าอนุรักษ์แม่สลอง",
+"amphoe": "Mae Fa Luang District",
+"agency": "FOP",
+"lat": 20.1494,
+"lon": 99.676,
+"km": 31.4,
+"from": "NW"
+},
+"1556834": {
+"name": "หน่วยจัดการต้นน้ำและพัฒนาชุมชนในพื้นที่ป่าอนุรักษ์แม่ซ้าย",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "FOP",
+"lat": 20.0202,
+"lon": 99.6067,
+"km": 26.6,
+"from": "NW"
+},
+"1556847": {
+"name": "วนอุทยานน้ำตกห้วยแม่สัก",
+"amphoe": "Wiang Chiang Rung District",
+"agency": "FOP",
+"lat": 19.9576,
+"lon": 100.0792,
+"km": 26.6,
+"from": "E"
+},
+"8269796": {
+"name": "สะพานคลองแม่คำ",
+"amphoe": "Mae Fa Luang District",
+"agency": "FOP",
+"lat": 20.2259,
+"lon": 99.693,
+"km": 38.2,
+"from": "N"
+},
+"8269799": {
+"name": "หน่วยจัดการต้นน้ำและพัฒนาชุมชนในพื้นที่ป่าอนุรักษ์แม่ส้าน",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "FOP",
+"lat": 19.8255,
+"lon": 99.6048,
+"km": 25.3,
+"from": "W"
+},
+"8269802": {
+"name": "สะพานน้ำแม่จัน",
+"amphoe": "Mae Chan District",
+"agency": "FOP",
+"lat": 20.1088,
+"lon": 99.6847,
+"km": 27.1,
+"from": "NW"
+},
+"8269807": {
+"name": "สะพานคลองแม่สะลอง",
+"amphoe": "Mae Fa Luang District",
+"agency": "FOP",
+"lat": 20.1647,
+"lon": 99.6684,
+"km": 33.2,
+"from": "NW"
+},
+"11567307": {
+"name": "ศูนย์ศึกษาการพัฒนาการอนุรักษ์ต้นน้ำลุ่มน้ำโขงเหนือ",
+"amphoe": "Mae Chan District",
+"agency": "FOP",
+"lat": 20.1068,
+"lon": 99.7703,
+"km": 23.0,
+"from": "N"
+},
+"11567308": {
+"name": "หน่วยพิทักษ์อุทยานแห่งชาติลำน้ำกกที่ 2 (น้ำตกโป่งพระบาท)",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "FOP",
+"lat": 20.0108,
+"lon": 99.8044,
+"km": 11.8,
+"from": "N"
+},
+"11567309": {
+"name": "ที่ทำการอุทยานแห่งชาติลำน้ำกก (เตรียมการ)",
+"amphoe": "Mueang Chiang Rai District",
+"agency": "FOP",
+"lat": 19.9629,
+"lon": 99.6774,
+"km": 17.2,
+"from": "W"
+},
+"11567310": {
+"name": "หน่วยพิทักษ์อุทยานแห่งชาติดอยหลวงที่ 5 (ปางอ้อย)",
+"amphoe": "Mae Suai District",
+"agency": "FOP",
+"lat": 19.6085,
+"lon": 99.5647,
+"km": 43.3,
+"from": "SW"
+},
+"538": {
+"name": "ทต.สิริเวียงชัย",
+"amphoe": "Wiang Chai District",
+"agency": "HII",
+"lat": 19.8675,
+"lon": 99.89,
+"km": 7.6,
+"from": "SE"
+},
+"542": {
+"name": "เทิง",
+"amphoe": "Thoeng District",
+"agency": "HII",
+"lat": 19.6882,
+"lon": 100.1876,
+"km": 44.5,
+"from": "SE"
+},
+"543": {
+"name": "สุสานคริสเตียน",
+"amphoe": "Phan District",
+"agency": "HII",
+"lat": 19.5615,
+"lon": 99.7411,
+"km": 39.5,
+"from": "S"
+}
+}
