@@ -92,6 +92,15 @@ def merge(folder, cols, got):
     return added
 
 
+def head_cols(folder):
+    """Every column already in the folder's monthly files, oldest first."""
+    out = []
+    for m in months(folder):
+        with open(os.path.join(DATA, folder, m + '.csv'), newline='') as f:
+            out += [c for c in next(csv.reader(f), [])[1:] if c not in out]
+    return out
+
+
 def due(last, now):
     """True when the newest kept hour of any column is EVERY_H or more hours old (or nothing is kept)."""
     if not last: return True
@@ -166,14 +175,15 @@ def gauges(now, get=ga_get):
     p = os.path.join(DATA, 'gauges', 'stations.json')
     known = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
     got, new, seen = {}, 0, set()
-    lo, hi = (now - timedelta(hours=48)).strftime('%Y-%m-%dT%H:00'), now.strftime('%Y-%m-%dT%H:00')
+    lo, hi = (now - timedelta(hours=48)).strftime('%Y-%m-%dT%H:00'), (now + timedelta(hours=1)).strftime('%Y-%m-%dT%H:00')
     for x in get():
         s = x.get('station') or {}
         try: sid, la, lon = str(int(s['id'])), float(s['tele_station_lat']), float(s['tele_station_long'])
         except (KeyError, TypeError, ValueError): continue
         dy, dx = (la - TOWER[0]) * 110.9, (lon - TOWER[1]) * 111.32 * math.cos(math.radians(TOWER[0]))
         km, v = math.hypot(dx, dy), num(x.get('rain_1h'))
-        h = str(x.get('rainfall_datetime') or '')[:13].replace(' ', 'T') + ':00'      # a reading at 12:50 goes in the 12:00 row
+        try: h = (datetime.fromisoformat(str(x.get('rainfall_datetime') or '').replace(' ', 'T')) + timedelta(minutes=30)).strftime('%Y-%m-%dT%H:00')
+        except ValueError: continue      # to the nearest hour: a reading at 12:50 (rain since 11:50) sits with the 13:00 readings
         if km > GAUGE_KM or v is None or not lo <= h <= hi: continue
         if sid not in known:
             g = x.get('geocode') or {}
@@ -182,7 +192,7 @@ def gauges(now, get=ga_get):
                           "km": round(km, 1), "from": ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][round(math.degrees(math.atan2(dx, dy)) / 45) % 8]}
             new += 1
         got.setdefault(h, {})[sid] = v; seen.add(sid)
-    n = merge('gauges', list(known), got)
+    n = merge('gauges', list(dict.fromkeys(head_cols('gauges') + list(known))), got)      # the files' own columns first: a lost stations.json cannot drop a kept gauge
     if new:
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p + '.tmp', 'w', encoding='utf-8') as f: json.dump(known, f, ensure_ascii=False, indent=0)

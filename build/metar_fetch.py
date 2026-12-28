@@ -19,7 +19,7 @@ def parse(raw):
     # (FEW, SCT, BKN, OVC; VV means the sky cannot be seen, as in fog). pic: what to draw, from weather at the airfield itself, so
     # words that begin VC (in the vicinity) are left out: storm = thunder with rain, thunder = thunder without rain, rain, fog,
     # mist (also fog in patches: BCFG, MIFG, PRFG), or nothing.
-    cov = max([{'FEW': 1, 'SCT': 2, 'BKN': 3, 'OVC': 4}[x[:3]] for x in t if re.fullmatch(r'(FEW|SCT|BKN|OVC)\d{3}(CB|TCU)?', x)] + [4 for x in t if re.fullmatch(r'VV(\d{3}|///)', x)] or [0])
+    cov = max([{'FEW': 1, 'SCT': 2, 'BKN': 3, 'OVC': 4}[x[:3]] for x in t if re.fullmatch(r'(FEW|SCT|BKN|OVC)(\d{3}|///)(CB|TCU|///)?', x)] + [4 for x in t if re.fullmatch(r'VV(\d{3}|///)', x)] or [0])
     here = [x.lstrip('+-') for x in wx if not x.lstrip('+-').startswith('VC')]
     wet, thunder = any(re.search(r'RA|DZ|SH', x) for x in here), any('TS' in x for x in here)
     pic = ('storm' if wet else 'thunder') if thunder else 'rain' if wet else 'fog' if any(re.fullmatch(r'(FZ)?FG', x) for x in here) else 'mist' if any(re.search(r'FG|BR', x) for x in here) else None

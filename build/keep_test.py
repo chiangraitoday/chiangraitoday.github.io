@@ -51,15 +51,17 @@ def G(i, la, lon, v, t, name='ก'):
     return {'rain_1h': v, 'rainfall_datetime': t, 'station': {'id': i, 'tele_station_lat': la, 'tele_station_long': lon, 'tele_station_name': {'th': name}},
             'geocode': {'amphoe_name': {'en': 'Mueang'}}, 'agency': {'agency_shortname': {'en': 'HII'}}}
 feed = [G(1, 19.91, 99.83, 0, '2026-11-02 07:00'), G(2, 19.95, 99.60, 2.5, '2026-11-02 06:50'), G(3, 18.9, 99.0, 9, '2026-11-02 07:00'), G(4, 19.9, 99.9, None, '2026-11-02 07:00'),
-        G(5, 19.9, 99.8, 1, '2026-11-02 09:00'), G(6, 19.9, 99.8, 1, '2026-10-20 07:00'), {'rain_1h': 1, 'station': {}}]
+        G(5, 19.9, 99.8, 1, '2026-11-02 10:00'), G(6, 19.9, 99.8, 1, '2026-10-20 07:00'), {'rain_1h': 1, 'station': {}}]
 msg = K.gauges(now, lambda: feed); g = rd('gauges', '2026-11'); names = json.load(open(os.path.join(T, 'gauges', 'stations.json'), encoding='utf-8'))
 check('far, empty, future and stale gauges left out', sorted(g[0].keys()) == ['1', '2', 'hour'] and '2 new readings from 2 gauges, 1 with rain, 2 gauges new' in msg)
-check('reading at 06:50 sits in the 06:00 row', [r['hour'] for r in g] == ['2026-11-02T06:00', '2026-11-02T07:00'] and g[0]['2'] == '2.5' and g[1]['1'] == '0')
+check('reading at 06:50 sits with the 07:00 readings', [r['hour'] for r in g] == ['2026-11-02T07:00'] and g[0]['2'] == '2.5' and g[0]['1'] == '0')
 check('gauge named with distance and side', names['2']['from'] == 'W' and 23 < names['2']['km'] < 26 and names['1']['km'] < 1)
 check('same feed again adds nothing', 'gauges: 0 new readings' in K.gauges(now, lambda: feed))
 feed2 = [G(1, 19.91, 99.83, 3, '2026-11-02 08:00'), G(7, 19.92, 99.85, 4, '2026-11-02 08:00')]
 K.gauges(now, lambda: feed2); g = rd('gauges', '2026-11')
-check('new gauge gets a column, earlier values stay', sorted(g[0].keys()) == ['1', '2', '7', 'hour'] and g[0]['2'] == '2.5' and g[2]['7'] == '4' and g[2]['1'] == '3' and g[2]['2'] == '')
+check('new gauge gets a column, earlier values stay', sorted(g[0].keys()) == ['1', '2', '7', 'hour'] and g[0]['2'] == '2.5' and g[1]['7'] == '4' and g[1]['1'] == '3' and g[1]['2'] == '')
+os.remove(os.path.join(T, 'gauges', 'stations.json')); K.gauges(now, lambda: [G(7, 19.92, 99.85, 0, '2026-11-02 09:00')]); g = rd('gauges', '2026-11')
+check('a lost list of names does not drop kept gauges', sorted(g[0].keys()) == ['1', '2', '7', 'hour'] and g[0]['2'] == '2.5' and g[2]['7'] == '0')
 
 # archive: only rows older than 35 days, by month, never twice, live file untouched
 open(os.path.join(T, 'fcsnap.jsonl'), 'w').write(''.join(json.dumps({'d': d, 'x': 1}) + '\n' for d in ('2026-08-30', '2026-09-02', '2026-09-27', '2026-10-20', '2026-11-01')))
