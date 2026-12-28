@@ -23,7 +23,9 @@ def parse(raw):
     here = [x.lstrip('+-') for x in wx if not x.lstrip('+-').startswith('VC')]
     wet, thunder = any(re.search(r'RA|DZ|SH', x) for x in here), any('TS' in x for x in here)
     pic = ('storm' if wet else 'thunder') if thunder else 'rain' if wet else 'fog' if any(re.fullmatch(r'(FZ)?FG', x) for x in here) else 'mist' if any(re.search(r'FG|BR', x) for x in here) else None
-    return {"vis": vis, "wind": round(int(w.group(2)) * 1.852) if w else None, "temp": num(td.group(1)) if td else None, "dew": num(td.group(2)) if td else None, "wx": kind, "cov": cov, "pic": pic}
+    return {"vis": vis, "wind": round(int(w.group(2)) * 1.852) if w else None, "temp": num(td.group(1)) if td else None, "dew": num(td.group(2)) if td else None, "wx": kind, "cov": cov, "pic": pic,
+            # for the windsock: where the wind comes from in degrees (none when calm or changing, VRB) and the gust in km/h when one is reported
+            "wdir": int(w.group(1)) if w and w.group(1) != 'VRB' and int(w.group(2)) > 0 else None, "gust": round(int(w.group(3)[1:]) * 1.852) if w and w.group(3) else None}
 if __name__ == '__main__':
     try:
         r = json.loads(subprocess.run(['curl', '-fsS', '-m', '30', 'https://aviationweather.gov/api/data/metar?ids=VTCT&format=json&hours=4'], capture_output=True, check=True).stdout)

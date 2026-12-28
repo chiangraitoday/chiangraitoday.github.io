@@ -266,7 +266,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "year": year, "race": race, "fy": fy, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
 # The airport's hourly report (metar_fetch.py): measured visibility, temperature and wind for the "Right now" lines.
 ap = json.load(open('metar.json')) if os.path.exists('metar.json') else None
-D['ap'] = ap and {k: ap.get(k) for k in ('at', 'vis', 'wind', 'temp', 'wx', 'cov', 'pic')}   # cov and pic are for the front screen's picture
+D['ap'] = ap and {k: ap.get(k) for k in ('at', 'vis', 'wind', 'temp', 'wx', 'cov', 'pic', 'wdir', 'gust')}   # cov, pic, wdir and gust are for the front screen's picture
 sat = json.load(open('sat.json')) if os.path.exists('sat.json') and os.path.exists('sat.jpg') else None; D['sat'] = sat and {'day': sat['day']}
 # Alert sign-up (15 Dec 2026; corrected 22 Dec): @469kypvq is a Thailand account (LOG 15 Dec 23:10), so paid plans are available.
 # LINE's own Thai price table (lineforbusiness.com/th/service/line-oa-features, read 22 Dec 2026): Free 300 messages a month,

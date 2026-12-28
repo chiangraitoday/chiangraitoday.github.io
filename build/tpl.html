@@ -261,6 +261,7 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 #scene{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
 #scene path,#scene circle,#scene g{transition:fill .6s,opacity .6s}
 #scene ellipse,#scene rect{transition:fill .6s,opacity .6s}
+#sSock .w{transform-origin:557px 452px}#sSock.on .w{animation:sSock 2.600s ease-in-out infinite alternate}@keyframes sSock{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 #sRain.on{animation:sRain .7s linear infinite}@keyframes sRain{to{transform:translate(-14px,46px)}}
 /* the live sky (28 Dec 2026): when the sky alone would not carry dark words, the words turn light and a soft shade (--scr, set by scene()) goes behind them */
 .hin{background:linear-gradient(rgba(8,18,38,var(--scr,0)) 60%,rgba(8,18,38,0) 86%)}
@@ -350,6 +351,7 @@ body.v-all #end{margin-top:0}
    <path data-l="3" d="M0 640V560c130-24 236-26 350-10 100 14 176 14 270 0 122-18 236-14 330 4 90 16 170 14 250 0v86z"/>
    <path id="sRiv" d="M642 547C656 552 654 558 643 564C626 573 622 580 636 588C654 599 640 618 590 640H748C756 620 738 603 706 594C680 587 662 581 666 573C670 565 670 553 652 547Z"/>
    <g id="sTown"></g>
+   <g id="sSock"></g>
    <rect id="sFog2" x="0" y="470" width="1200" height="170" fill="url(#sFogG)" opacity="0"/>
    <g id="sRain" opacity="0"></g>
   </svg>
@@ -1679,7 +1681,10 @@ const sunAt=ms=>{const d=new Date(ms),doy=(Date.UTC(d.getUTCFullYear(),d.getUTCM
 const relL=c=>{const f=i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(1)+.7152*f(3)+.0722*f(5)},ctr=(a,b)=>{const x=relL(a),y=relL(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const SKYC=[[560,392,1],[700,378,1.1],[470,404,.8],[640,372,1],[760,398,.9],[330,380,1.1],[900,330,1.3],[180,392,1],[1040,360,1.1],[60,372,.9],[1150,318,1],[250,402,.8],[840,300,.9],[980,318,.9]];   // left of x 790 the clouds stay low, under the words
 const skyLine=()=>{const a=D.ap,age=a&&a.at?(Date.now()-Date.parse(a.at))/36e5:99,ok=age<3&&age>-1,tm=ok?new Date(Date.parse(a.at)+252e5).toISOString().slice(11,16):"";
-  return lang==="th"?"ท้องฟ้าขณะนี้ · "+(ok?"รายงานสนามบิน "+tm+" น.":"ตามเวลา"):"Live sky · "+(ok?"airport report "+tm:"by the clock")};
+  const k=ok&&a.wind!=null?(a.wind<2?0:a.wdir==null?1:2):-1,d8=k===2?Math.round(a.wdir/45)%8:0,
+    wE=k<0?"":" · "+(k===0?"calm":k===1?"wind changing direction":"wind from the "+["north","north-east","east","south-east","south","south-west","west","north-west"][d8]),
+    wT=k<0?"":" · "+(k===0?"ลมสงบ":k===1?"ลมเปลี่ยนทิศ":"ลมจากทิศ"+["เหนือ","ตะวันออกเฉียงเหนือ","ตะวันออก","ตะวันออกเฉียงใต้","ใต้","ตะวันตกเฉียงใต้","ตะวันตก","ตะวันตกเฉียงเหนือ"][d8]);
+  return lang==="th"?"ท้องฟ้าขณะนี้ · "+(ok?"รายงานสนามบิน "+tm+" น."+wT:"ตามเวลา"):"Live sky · "+(ok?"airport report "+tm+wE:"by the clock")};
 function sceneOnce(){   // stars, rain streaks: placed once, from a fixed seed, so the picture does not jump from minute to minute
   let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
   $("sStars").innerHTML=Array.from({length:300},()=>[r()*1200,r()*410,[.8,1,1.3,1.7][Math.floor(r()*4)],.4+r()*.6]).filter(([x,y])=>!(x<790&&y<345)).map(([x,y,k,o])=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${k}" fill="#fff" opacity="${o.toFixed(2)}"/>`).join("");
@@ -1700,6 +1705,11 @@ function scene(pm,when){
   const B={0:["#7FAEC6",1.35],1:["#3F7C8C",1.05],"1b":["#2F6675",1.05],2:["#27605F",.72],3:["#17434A",.34]};
   qa("#scene [data-l]").forEach(e=>{const[b,k]=B[e.dataset.l];e.setAttribute("fill",fin(mix(b,low0,Math.min(1,t*k))))});
   $("sTown").innerHTML=town(c=>mix(mix(mix(c,low0,t*.62),"#6B7780",g*.25),"#0D1B2E",dk*(night?.28:.6)),night?1:0,0);at("sRiv","fill",fin(mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))));
+  // The windsock (28 Dec 2026), drawn only with a fresh airport report. It fills out with the wind (a gust counts) and is straight out from
+  // about 28 km/h, as a real one is. It points downwind as if the picture looks north: wind from the west blows it to the right.
+  // With no direction (calm, or changing) it hangs on the right. It sways a little whenever there is wind.
+  const wsp=ap&&ap.wind!=null?Math.max(ap.wind,ap.gust||0):null,wl=wsp==null?-1:wsp<2?0:wsp<12?1:wsp<28?2:wsp<45?3:4,wsd=ap&&ap.wdir!=null&&Math.sin(ap.wdir*Math.PI/180)>0?-1:1,sf=c=>mix(mix(mix(c,low0,t*.62),"#6B7780",g*.25),"#0D1B2E",dk*.6);
+  $("sSock").innerHTML=wl<0?"":`<path d="M556 566V449h2.500V566z" fill="${sf("#56666E")}"/><g class="w"><g transform="translate(557 452) scale(${wsd} 1) rotate(${[82,52,28,12,4][wl]})">${[0,1,2,3,4].map(i=>`<path d="M${i*7} ${-6.5+i*.75}L${i*7+7.300} ${-6.5+(i+1)*.75}V${6.5-(i+1)*.75}L${i*7} ${6.5-i*.75}z" fill="${sf(i%2?"#FFFFFF":"#F26B2A")}"/>`).join("")}</g></g>`;$("sSock").classList.toggle("on",wl>0);
   // the sun: left of its small arc before noon, right after, higher at midday; it dims behind cloud, fog and smoke and sets behind the hills
   const sx=702+Math.max(-1,Math.min(1,sun.ha/90))*43,sy=Math.max(352,410-sun.el/50*70),so=cl((sun.el+3)/6)*(1-g*.9)*(1-fg*.85),sc=mix(mix("#FFF6D8","#F0A24E",t),"#F6A45C",tw*.6);
   for(const id of ["sSun","sGlow"]){at(id,"cx",sx.toFixed(0));at(id,"cy",sy.toFixed(0));at(id,"fill",sc)}at("sSun","opacity",(so*(t>.8?.55:1)).toFixed(2));at("sGlow","opacity",(so*.25).toFixed(2));
