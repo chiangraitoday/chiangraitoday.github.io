@@ -12,7 +12,7 @@ CATCH = ('<script>window.__e=[];addEventListener("error",function(e){if(e.messag
 LOOK = '''<script>addEventListener("load",function(){setTimeout(function(){var q=function(s){return document.querySelector(s)},r=[];
 try{var t=function(s){var e=q(s);return e?e.textContent.trim():""};
 if(t(".verdict").length<3)r.push("headline empty");if(!/^[0-9–]+$/.test(t(".disc .v")))r.push("circle has no number");
-if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
+if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
 var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
 }catch(x){r.push("test stopped: "+x.message)}
 var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)},1500)})</script>'''
