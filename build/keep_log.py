@@ -1,6 +1,6 @@
 """Keeps data that cannot be downloaded again later (data audit, 27 Dec 2026). Nothing here reaches the page and no message is sent.
 Called at the end of nasa_log.py, so the workflow needs no change. A problem in one part never stops the others or the build.
-Four parts, each writing under ../data (the workflow's "git add data" saves them):
+Five parts, each writing under ../data (the workflow's "git add data" saves them):
 
   stations  Hourly PM2.5 at the four official stations (city 57t, Mae Sai 73t, Chiang Khong o68, Phayao 70t), from Air4Thai's
             history feed. Why: on 27 Dec 2026 that feed answered from 1 Oct 2026 only (September and March came back empty),
@@ -12,12 +12,17 @@ Four parts, each writing under ../data (the workflow's "git add data" saves them
   archive   Six logs delete their own old rows (fcsnap, card_log, week_card and eve_trial after 120 rows; nasa_cf, silam and
             gistda_fc after 150 days; log.json after 120 days). Before that happens, rows older than 35 days are copied to
             ../data/archive/<name>/YYYY-MM.<csv|jsonl>. The live files are not touched, so nothing that reads them changes.
+  gauges    Rain in the last hour at every ThaiWater rain gauge within 45 km of the clock tower (about 110 of them; rain_24h
+            feed, province 57, no key). The feed holds only each gauge's newest reading, so this asks on every build and
+            an hour with no build is lost. Why: measured rain on the ground, kept to test radar and a rain line for riders
+            (desk idea "dry window", 28 Dec 2026). ../data/gauges/YYYY-MM.csv: hour, then one column per gauge id, in mm.
+            ../data/gauges/stations.json names each gauge: name, place, distance and direction from the clock tower.
   tap       The waterworks figure in river.json is replaced by hand when a newer one is published. Each new version is added
             to ../data/tap_log.jsonl with the day it was first seen, so the earlier figures are not lost.
 
 Times are Bangkok time, like the other logs. A value already kept is never replaced by an empty one.
 Test: python3 keep_test.py. Replay: KEEP_DATA=/tmp/d KEEP_NOW=2027-03-01T08:00 python3 keep_log.py"""
-import csv, json, os, ssl, urllib.request, concurrent.futures
+import csv, json, math, os, ssl, urllib.request, concurrent.futures
 from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,6 +34,7 @@ EVERY_H, CHUNK_D, BACK_D = 6, 15, 60
 TB = [570101, 570102, 570103, 570104, 570105, 570106, 570107, 570111, 570112, 570113, 570114, 570115, 570116, 570118, 570120, 570121]
 AM = [5701 + i for i in range(18)]
 AGE_D = 35
+GAUGE_KM, TOWER = 45, (19.9072, 99.8310)      # the clock tower, as in city_make.py
 TRIMMED = ['fcsnap.jsonl', 'card_log.jsonl', 'week_card.jsonl', 'eve_trial.jsonl', 'nasa_cf.csv', 'silam.csv', 'gistda_fc.csv']
 
 
@@ -150,6 +156,41 @@ def areas(now, get=ar_get):
     return f'areas: {n} new values' + (f', {bad} of {len(cols)} areas not answered' if bad else '')
 
 
+# ---- gauges ----
+def ga_get():
+    u = 'https://api-v3.thaiwater.net/api/v1/thaiwater30/public/rain_24h?province_code=57'
+    return json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60))['data']
+
+
+def gauges(now, get=ga_get):
+    p = os.path.join(DATA, 'gauges', 'stations.json')
+    known = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    got, new, seen = {}, 0, set()
+    lo, hi = (now - timedelta(hours=48)).strftime('%Y-%m-%dT%H:00'), now.strftime('%Y-%m-%dT%H:00')
+    for x in get():
+        s = x.get('station') or {}
+        try: sid, la, lon = str(int(s['id'])), float(s['tele_station_lat']), float(s['tele_station_long'])
+        except (KeyError, TypeError, ValueError): continue
+        dy, dx = (la - TOWER[0]) * 110.9, (lon - TOWER[1]) * 111.32 * math.cos(math.radians(TOWER[0]))
+        km, v = math.hypot(dx, dy), num(x.get('rain_1h'))
+        h = str(x.get('rainfall_datetime') or '')[:13].replace(' ', 'T') + ':00'      # a reading at 12:50 goes in the 12:00 row
+        if km > GAUGE_KM or v is None or not lo <= h <= hi: continue
+        if sid not in known:
+            g = x.get('geocode') or {}
+            known[sid] = {"name": (s.get('tele_station_name') or {}).get('th') or '', "amphoe": (g.get('amphoe_name') or {}).get('en') or '',
+                          "agency": ((x.get('agency') or {}).get('agency_shortname') or {}).get('en') or '', "lat": round(la, 4), "lon": round(lon, 4),
+                          "km": round(km, 1), "from": ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][round(math.degrees(math.atan2(dx, dy)) / 45) % 8]}
+            new += 1
+        got.setdefault(h, {})[sid] = v; seen.add(sid)
+    n = merge('gauges', list(known), got)
+    if new:
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p + '.tmp', 'w', encoding='utf-8') as f: json.dump(known, f, ensure_ascii=False, indent=0)
+        os.replace(p + '.tmp', p)
+    wet = sum(1 for r in got.values() for v in r.values() if v > 0)
+    return f'gauges: {n} new readings from {len(seen)} gauges' + (f', {wet} with rain' if wet else '') + (f', {new} gauges new' if new else '')
+
+
 # ---- archive ----
 def _key(name, line):
     if name.endswith('.csv'): return line.split(',', 1)[0]
@@ -198,7 +239,7 @@ def tap(now):
 
 def run():
     now = now_bk(); os.makedirs(DATA, exist_ok=True)
-    for part in (stations, areas, archive, tap):
+    for part in (stations, areas, gauges, archive, tap):
         try: print('keep:', part(now))
         except Exception as e: print(f'keep: {part.__name__} skipped,', type(e).__name__)   # never the word the workflow treats as a stop
 
