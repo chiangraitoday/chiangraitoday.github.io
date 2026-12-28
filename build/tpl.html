@@ -261,7 +261,8 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 #scene{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
 #scene path,#scene circle,#scene g{transition:fill .6s,opacity .6s}
 #scene ellipse,#scene rect{transition:fill .6s,opacity .6s}
-#sSock .w{transform-origin:557px 452px}#sSock.on .w{animation:sSock 2.600s ease-in-out infinite alternate}@keyframes sSock{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+#sSock .w{transform-origin:557px 452px}#sSock.on .w{animation:sSock var(--wd,2.600s) ease-in-out infinite alternate}@keyframes sSock{from{transform:rotate(calc(var(--wa,3deg)*-1))}to{transform:rotate(var(--wa,3deg))}}
+#sSock .t{transform-origin:21px 0}#sSock.on .t{animation:sTail calc(var(--wd,2.600s)*.43) ease-in-out infinite alternate}@keyframes sTail{from{transform:rotate(calc(var(--wa,3deg)*-2.200))}to{transform:rotate(calc(var(--wa,3deg)*2.200))}}
 #sRain.on{animation:sRain .7s linear infinite}@keyframes sRain{to{transform:translate(-14px,46px)}}
 /* the live sky (28 Dec 2026): when the sky alone would not carry dark words, the words turn light and a soft shade (--scr, set by scene()) goes behind them */
 .hin{background:linear-gradient(rgba(8,18,38,var(--scr,0)) 60%,rgba(8,18,38,0) 86%)}
@@ -1707,9 +1708,10 @@ function scene(pm,when){
   $("sTown").innerHTML=town(c=>mix(mix(mix(c,low0,t*.62),"#6B7780",g*.25),"#0D1B2E",dk*(night?.28:.6)),night?1:0,0);at("sRiv","fill",fin(mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))));
   // The windsock (28 Dec 2026), drawn only with a fresh airport report. It fills out with the wind (a gust counts) and is straight out from
   // about 28 km/h, as a real one is. It points downwind as if the picture looks north: wind from the west blows it to the right.
-  // With no direction (calm, or changing) it hangs on the right. It sways a little whenever there is wind.
+  // With no direction (calm, or changing) it hangs on the right. In any wind it flutters, faster as the wind rises, and its tail flicks; in a calm it is still.
   const wsp=ap&&ap.wind!=null?Math.max(ap.wind,ap.gust||0):null,wl=wsp==null?-1:wsp<2?0:wsp<12?1:wsp<28?2:wsp<45?3:4,wsd=ap&&ap.wdir!=null&&Math.sin(ap.wdir*Math.PI/180)>0?-1:1,sf=c=>mix(mix(mix(c,low0,t*.62),"#6B7780",g*.25),"#0D1B2E",dk*.6);
-  $("sSock").innerHTML=wl<0?"":`<path d="M556 566V449h2.500V566z" fill="${sf("#56666E")}"/><g class="w"><g transform="translate(557 452) scale(${wsd} 1) rotate(${[82,52,28,12,4][wl]})">${[0,1,2,3,4].map(i=>`<path d="M${i*7} ${-6.5+i*.75}L${i*7+7.300} ${-6.5+(i+1)*.75}V${6.5-(i+1)*.75}L${i*7} ${6.5-i*.75}z" fill="${sf(i%2?"#FFFFFF":"#F26B2A")}"/>`).join("")}</g></g>`;$("sSock").classList.toggle("on",wl>0);
+  $("sSock").innerHTML=wl<0?"":`<path d="M556 566V449h2.500V566z" fill="${sf("#56666E")}"/><g class="w"><g transform="translate(557 452) scale(${wsd} 1) rotate(${[82,52,28,12,4][wl]})">${[0,1,2,3,4].map(i=>`${i===3?'<g class="t">':""}<path d="M${i*7} ${-6.5+i*.75}L${i*7+7.300} ${-6.5+(i+1)*.75}V${6.5-(i+1)*.75}L${i*7} ${6.5-i*.75}z" fill="${sf(i%2?"#FFFFFF":"#F26B2A")}"/>`).join("")}</g></g></g>`;$("sSock").classList.toggle("on",wl>0);
+  if(wl>0){$("sSock").style.setProperty("--wd",[0,3.2,2,1.1,.55][wl]+"s");$("sSock").style.setProperty("--wa",[0,3,4,4.5,3][wl]+"deg")}   // the stronger the wind, the faster it flutters; the tail flicks more than the mouth
   // the sun: left of its small arc before noon, right after, higher at midday; it dims behind cloud, fog and smoke and sets behind the hills
   const sx=702+Math.max(-1,Math.min(1,sun.ha/90))*43,sy=Math.max(352,410-sun.el/50*70),so=cl((sun.el+3)/6)*(1-g*.9)*(1-fg*.85),sc=mix(mix("#FFF6D8","#F0A24E",t),"#F6A45C",tw*.6);
   for(const id of ["sSun","sGlow"]){at(id,"cx",sx.toFixed(0));at(id,"cy",sy.toFixed(0));at(id,"fill",sc)}at("sSun","opacity",(so*(t>.8?.55:1)).toFixed(2));at("sGlow","opacity",(so*.25).toFixed(2));
