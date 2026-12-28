@@ -1015,5 +1015,14 @@
 "lon": 99.7411,
 "km": 39.5,
 "from": "S"
+},
+"1533": {
+"name": "บ้านปางกลาง",
+"amphoe": "Mae Suai District",
+"agency": "DWR",
+"lat": 19.5979,
+"lon": 99.6141,
+"km": 41.1,
+"from": "SW"
 }
 }
