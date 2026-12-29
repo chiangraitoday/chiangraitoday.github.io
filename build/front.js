@@ -150,6 +150,10 @@ setInterval(()=>{try{tileAges()}catch(e){}},6e4);
 // It always runs the next 24 hours, one step an hour. The windsock is a measurement, so it is not drawn. A second tap stops it.
 let FCP=null;
 const bandS=(T,l)=>(T.bandS&&T.bandS[T.band[l]])||T.band[l];   // the short name of a level, for the badge beside the big number
+// The air clock's face: twelve marks and one hand. The hand's angle (--ha) is set on the circle itself, outside the written block, so a new minute does not rewrite the front screen.
+const DIAL=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fa" cx="60" cy="60" r="54"/><g class="tk">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,s=Math.sin(a),c=-Math.cos(a),r=i%3?46.5:45;return `<line x1="${(60+r*s).toFixed(1)}" y1="${(60+r*c).toFixed(1)}" x2="${(60+49.5*s).toFixed(1)}" y2="${(60+49.5*c).toFixed(1)}" stroke-width="${i%3?1.3:2.2}"/>`}).join("")}</g><g class="hd"><line x1="60" y1="18" x2="60" y2="7"/><circle cx="60" cy="6" r="5"/></g></svg>`,
+  dialK=s=>[.46,.46,.46,.4,.3,.25,.21,.18][Math.min(7,String(s).length)],   // the number's size in the circle, by how many characters it has
+  dialA=t=>{const e=$("dial");if(e)e.style.setProperty("--ha",(((t+252e5)/36e5*30)%360).toFixed(2)+"deg")};   // the hand, on a 12-hour face, Chiang Rai time
 const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg>','<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1h8v8H1z"/></svg>'],
   fcDay=t=>{const d=new Date(t+252e5).toISOString().slice(0,10);return d===today?"":wd(d,{weekday:"short"})+" "},   // past midnight the time carries its day: 'Tue 08:38'
   fcKey=t=>new Date(Math.floor((t+252e5)/36e5)*36e5).toISOString().slice(0,13)+":00",
@@ -163,20 +167,20 @@ function fcDraw(t,words){
   const k=fcKey(t),k2=fcKey(t+36e5),f=((t+252e5)%36e5)/36e5,a=AQ[k]??20,pm=a+((AQ[k2]??a)-a)*f,w=WX[k]||{t:null,p:0,c:0},
     j=D.wx.time.indexOf(k),cc=D.wx.cc&&j>=0&&D.wx.cc[j]!=null?D.wx.cc[j]:[0,20,50,90][Math.min(3,w.c)]??90,wet=(w.p||0)>=50&&w.c>=51,k0=kind(w.c),kd=(k0==="rain"||k0==="storm")&&!wet?"cloud":k0,pc=Math.round(w.p||0);   // the word never says rain while the picture is dry
   D.ap={at:new Date(t-6e5).toISOString(),vis:10000,temp:w.t,wx:null,pic:wet?(w.c>=95?"storm":"rain"):kd==="fog"?"fog":null,cov:wet?Math.max(3,cc<85?3:4):cc<12?0:cc<35?1:cc<60?2:cc<85?3:4,wind:null,wdir:null,gust:null};
-  scene(pm,t);if(!words)return;   // the picture glides: the haze follows the air between two hours, the sun and moon follow the minute
-  const F=FCP,tl=$("fcT");if(tl&&F)tl.style.setProperty("--p",((t-F.t0)/(F.t1-F.t0)*100).toFixed(2)+"%");
+  scene(pm,t);dialA(t);if(!words)return;   // the picture glides: the haze follows the air between two hours, the sun and moon follow the minute
+  const F=FCP,dc=$("dial");
   if(F&&F.hk===k+lang)return;if(F)F.hk=k+lang;   // the words change once an hour, and say the forecast's own value for that hour
   const T=L[lang],S=$("say"),th=Math.floor(t/36e5)*36e5,hh=k.slice(11,16),v=AQ[k]??20,l=lvl(v),n=q(".n",S),b=$("fcB");
   if(b)b.lastChild.textContent=hh;
   q(".k",S).textContent=T.fcP+" · "+fcDay(th)+hh+(lang==="th"?" น.":"");
-  if(tl&&F){const r=tl.firstChild;r.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));r.setAttribute("aria-valuetext",fcDay(th)+hh)}
-  if(n&&/\d/.test(q("b",n).textContent)){q("b",n).textContent="~"+pmV(v);const i=q("i",n);if(i)i.textContent=bandS(T,l);n.style.setProperty("--qc",`var(--q${l})`);n.style.setProperty("--qt",DK(l)?"#fff":"#10202F")}
+  if(dc&&F){dc.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));dc.setAttribute("aria-valuetext",fcDay(th)+hh+", "+pmV(v)+" "+uL()+", "+T.band[l])}
+  if(n&&/\d/.test(q("b",n).textContent)){const nb=q("b",n);nb.textContent="~"+pmV(v);nb.style.setProperty("--k",dialK(nb.textContent));const i=q("i",n);if(i)i.textContent=bandS(T,l);n.style.setProperty("--qc",`var(--q${l})`);n.style.setProperty("--qt",DK(l)?"#fff":"#10202F")}
   const s=q(":scope>.s",S);if(s)s.innerHTML=`<span class="w1">${h([w.t==null?"":dual(w.t),wet?T.sky[kd]+" "+pc+"%":T.sky[kd],!wet&&pc>=20?T.fcRain(pc):""].filter(Boolean).join(" · "))}</span>`;
-  const ad=q(".ad",S);if(tl&&ad)tl.style.top=ad.offsetTop+"px"}   // the level name can wrap to more or fewer lines: the bar keeps its place under it
-function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r);D.ap=FCP.ap;FCP=null;$("say").classList.remove("fc");const ff=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#fcT");home();if(ff&&$("fcB"))$("fcB").focus();$("say").setAttribute("aria-live","polite")}
-// The playback has a timeline (28 Dec 2026): a bar where the advice was, with a mark for each hour and a knob for the hour being shown.
-// Hold the knob, or anywhere on the bar, and the playback waits at that hour; slide to choose another; let go and it plays on to the end,
-// then glides back to now. The play button stops it at any moment. There is nothing else to press, and it cannot be left paused.
+  if(F&&F.h0){const d=F.h0-S.getBoundingClientRect().height;F.h0=0;if(s&&d>0)s.style.paddingBottom=d+"px"}}   // once, at the first hour: the room the advice and the second line took stays, below the weather line
+function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r);D.ap=FCP.ap;FCP=null;$("say").classList.remove("fc");const ff=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#dial");home();if(ff&&$("fcB"))$("fcB").focus();$("say").setAttribute("aria-live","polite")}
+// The playback's clock (29 Dec 2026; a slider bar stood here for a day): the air clock's hand goes round with the forecast hours and its circle takes
+// each hour's colour and number. Hold a finger anywhere on the front screen and it waits at that hour; slide to choose another; let go and it plays on
+// to the end, then glides back to now. The play button stops it at any moment. With the keyboard the circle is the slider: arrows step an hour.
 const fcT=p=>FCP.t0+(FCP.t1-FCP.t0)*p;
 function fcStep(ts){const F=FCP;if(!F||F.paused)return;if(ts-F.l<30){F.r=requestAnimationFrame(fcStep);return}const dt=F.l?Math.min(100,ts-F.l):0;F.l=ts;
   try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false)}
@@ -189,20 +193,14 @@ function fcLater(ms){const F=FCP;if(!F||F.back!=null)return;clearTimeout(F.w);F.
 function fcBack(){const F=FCP;if(!F||F.back!=null)return;F.from=fcT(F.pos);F.back=0;fcRun()}
 function fcPlay(){
   if(FCP){fcBack();return}
-  const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB"),hm=t=>fcDay(t)+new Date(t+252e5).toISOString().slice(11,16);
-  FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:""};
+  const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB");
+  FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:"",h0:S.getBoundingClientRect().height};
   {const k=q(".k",S);if(k)k.style.minHeight=k.offsetHeight+"px"}   // the top line gets shorter while it plays: the number below must not jump
   S._h=null;S.classList.add("fc");S.setAttribute("aria-live","off");   // the words change many times a second: a screen reader is told once, by the button
   if(b){b.classList.add("on");b.innerHTML=FCI[1]+"<em></em>";b.setAttribute("aria-label",T.fcBS)}
-  const tl=document.createElement("div"),ad=q(".ad",S);tl.className="tl";tl.id="fcT";
-  tl.innerHTML=`<div class="tr" role="slider" tabindex="0" aria-label="${h(T.fcSL)}" aria-valuemin="0" aria-valuemax="${FCP.n}" aria-valuenow="0"><i></i><b></b></div><div class="tx"><span>${h(T.fcN)}</span><span>${h(hm(t1))}</span></div>`;
-  tl.style.setProperty("--n",FCP.n);if(ad)tl.style.top=ad.offsetTop+"px";else tl.style.position="static";S.appendChild(tl);
-  const tr=tl.firstChild,at=e=>{const r=tr.getBoundingClientRect();fcSeek((e.clientX-r.left)/r.width)};
-  tr.addEventListener("pointerdown",e=>{if(e.isPrimary===false)return;e.preventDefault();try{tr.setPointerCapture(e.pointerId)}catch(x){}tr.dataset.d=1;at(e)});
-  tr.addEventListener("pointermove",e=>{if(tr.dataset.d&&e.isPrimary!==false)at(e)});
-  const up=e=>{if((e&&e.isPrimary===false)||!tr.dataset.d)return;delete tr.dataset.d;fcLater(600)};tr.addEventListener("pointerup",up);tr.addEventListener("pointercancel",up);tr.addEventListener("lostpointercapture",up);
+  const tr=$("dial");if(tr){tr.setAttribute("role","slider");tr.tabIndex=0;tr.setAttribute("aria-label",T.fcSL);tr.setAttribute("aria-valuemin",0);tr.setAttribute("aria-valuemax",FCP.n);tr.setAttribute("aria-valuenow",0);
   tr.addEventListener("keydown",e=>{const k=e.key,F=FCP;if(!F)return;const d=k==="ArrowRight"||k==="ArrowUp"?1:k==="ArrowLeft"||k==="ArrowDown"?-1:0;
-    if(d){e.preventDefault();fcSeek(F.pos+d/F.n);fcLater(1500)}else if(k==="Home"){e.preventDefault();fcSeek(0);fcLater(1500)}else if(k==="End"){e.preventDefault();fcSeek(1);fcLater(1500)}else if(k==="Escape")fcBack()});
+    if(d){e.preventDefault();fcSeek(F.pos+d/F.n);fcLater(1500)}else if(k==="Home"){e.preventDefault();fcSeek(0);fcLater(1500)}else if(k==="End"){e.preventDefault();fcSeek(1);fcLater(1500)}else if(k==="Escape")fcBack()})}
   fcRun()}
 // put(): write a block only if it differs from what we last wrote there (29 Dec 2026, review: the front screen was rebuilt every minute, which dropped
 // keyboard focus and made the live region speak again). Anything that changes the block by hand must clear ._h (the forecast playback does).
@@ -224,10 +222,11 @@ function home(){
   const adIn=`${forS?`<small>${h(forS)}</small>`:""}${known&&!qa("#alerts .adv").some(e=>!$("alerts").hidden&&e.textContent.trim()===T.adv[advI(pm)].trim())?`<p class="a">${h(T.adv[advI(pm)])}</p>`:""}${alarm&&best?`<p class="s">${h(best)}</p>`:""}`;   // nothing at all when there is nothing to say: an empty coloured box looked broken on the worst days (29 Dec 2026, review)
   const fcF=document.activeElement&&document.activeElement.id==="fcB";   // the lines are rebuilt: the keyboard stays on the Play button
   put($("say"),`${fcSpan()?`<button type="button" class="pl" id="fcB" aria-label="${h(T.fcBA)}">${FCI[0]}<em>${h(T.fcB)}</em></button>`:""}<p class="k">${h([measured?tx("#hero .nl1"):tx("#hero .rn"),tx("#hero .nl0").split(" · ")[0]].filter(Boolean).join(measured?", ":". "))}</p>
-<div class="n" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}"><b>${h(shown||"–")}</b><span>${known?`<i>${h(bandS(T,l))}</i>`:""}${h(uL())}</span></div>
+<div class="n" style="--qc:${known?`var(--q${l})`:"rgba(255,255,255,.78)"};--qt:${known&&DK(l)?"#fff":"#10202F"}"><div class="dc" id="dial">${DIAL}<b style="--k:${dialK(shown||"–")}">${h(shown||"–")}</b><small>${h(uL())}</small></div><span>${known?`<i>${h(bandS(T,l))}</i>`:""}</span></div>
 <div class="ad${adIn?"":" e"}" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${adIn}</div>
 <p class="s"><span class="w1">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}</span>${alarm&&known?"":"<br>"+h(best)}</p>
 <div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>`);
+  dialA(Date.now());
   // one row for the weather line on any phone: if it cannot fit, the mountains item goes (the picture shows them), and only then may it wrap
   {const w=$("say").querySelector(".w1");if(w&&w.offsetWidth>w.parentElement.clientWidth){const t=w.textContent.split(" · ");if(t.length>2){t.pop();w.textContent=t.join(" · ")}if(w.offsetWidth>w.parentElement.clientWidth)w.style.whiteSpace="normal"}}
   if(!home.f&&document.fonts&&document.fonts.ready){home.f=1;document.fonts.ready.then(()=>{$("say")._h=null;home()})}   // measured again once the web fonts are in, so a wide stand-in font does not cost the mountains item
@@ -352,13 +351,13 @@ setInterval(()=>{if(document.hidden||FCP||cur()||$("alSheet")||location.protocol
   if(Date.now()-Date.parse(D.gen)>6.6*36e5){try{if((sessionStorage.getItem("cr-old")||"")===D.gen)return}catch(e){return}
     fetch("/health.json?o="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok||FCP||cur()||$("alSheet"))return;try{sessionStorage.setItem("cr-old",D.gen)}catch(e){return}location.reload()}).catch(()=>{})}},6e4);
 $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
-// A finger held anywhere on the front screen while the forecast plays does what holding the bar does: it waits. Slide sideways and the hour follows the finger;
+// A finger held anywhere on the front screen while the forecast plays waits at that hour. Slide sideways and the hour follows the finger;
 // let go and it plays on. Buttons keep their own taps, and an up-and-down scroll takes the finger away from us (pointercancel), which lets it play on.
 {let H=null;const T2=$("top2"),end=e=>{if(!H||(e&&e.pointerId!==H.id))return;const m=H.m;H=null;fcLater(m?600:200)};
- T2.addEventListener("pointerdown",e=>{const F=FCP;if(!F||F.back!=null||e.button||e.isPrimary===false||e.target.closest("button,a,.tr"))return;
+ T2.addEventListener("pointerdown",e=>{const F=FCP;if(!F||F.back!=null||e.button||e.isPrimary===false||e.target.closest("button,a"))return;
    H={id:e.pointerId,x:e.clientX,p:F.pos,m:0};clearTimeout(F.w);cancelAnimationFrame(F.r);F.paused=true;try{T2.setPointerCapture(e.pointerId)}catch(x){}});
- T2.addEventListener("pointermove",e=>{const F=FCP;if(!H||e.pointerId!==H.id)return;if(!F||(e.pointerType==="mouse"&&!e.buttons)){H=null;if(F)fcLater(200);return}const dx=e.clientX-H.x,tr=$("fcT")&&$("fcT").firstChild;
-   if(tr&&(H.m||Math.abs(dx)>10)){H.m=1;fcSeek(H.p+dx/tr.getBoundingClientRect().width)}});
+ T2.addEventListener("pointermove",e=>{const F=FCP;if(!H||e.pointerId!==H.id)return;if(!F||(e.pointerType==="mouse"&&!e.buttons)){H=null;if(F)fcLater(200);return}const dx=e.clientX-H.x;
+   if(H.m||Math.abs(dx)>10){H.m=1;fcSeek(H.p+dx/Math.min(300,T2.clientWidth-60))}});   // a slide of most of a phone's width is the whole 24 hours
  addEventListener("pointerup",end);addEventListener("pointercancel",end)}   // on the window: a hold that ends off the picture still ends
 if("IntersectionObserver" in window)new IntersectionObserver(e=>$("scene").classList.toggle("off",!e[0].isIntersecting)).observe($("top2"));   // rain, clouds and windsock rest while the picture is off the screen
 addEventListener("resize",()=>{if(cur())fit(cur())});

@@ -121,9 +121,16 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 .brand .lang{background:rgba(255,255,255,.55);border-color:rgba(16,32,47,.18)}.brand .lang button{color:#10202F}.brand .lang button[aria-pressed=true]{background:#10202F;color:#fff}
 .say{margin:clamp(18px,4vw,44px) 0 0;max-width:560px}
 .say .k{font-size:14px;margin:0}
-.say .n{display:flex;align-items:center;gap:14px;margin:2px 0 8px}
-.say .n b{flex:none;margin-left:-.035em;font:600 clamp(84px,24vw,128px)/.95 var(--f-d);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.say .n span{display:grid;gap:7px;justify-items:center;text-align:center;font-size:14px}
+.say .n{display:flex;align-items:center;gap:14px;margin:5px 0 8px}
+/* the air clock (29 Dec 2026): the number sits in a circle of its level's colour, as on the first page, and the circle is a clock face with one hand on its rim.
+   The hand shows the time now; while the forecast plays it goes round with the hours, and the circle takes each hour's colour and number. */
+.say .dc{position:relative;flex:none;--ds:clamp(104px,30vw,140px);width:var(--ds);height:var(--ds);display:grid;place-content:center;justify-items:center;color:var(--qt);border-radius:50%;outline-offset:4px}
+.say .dc svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 5px 13px rgba(16,32,47,.26))}
+.say .dc .fa{fill:var(--qc);stroke:rgba(255,255,255,.9);stroke-width:2.5;transition:fill .35s}.say .dc .tk{stroke:var(--qt);stroke-linecap:round;opacity:.5}
+.say .dc .hd{transform-origin:60px 60px;transform:rotate(var(--ha,0deg))}.say .dc .hd line{stroke:var(--qt);stroke-width:4.5;stroke-linecap:round}.say .dc .hd circle{fill:#fff;stroke:#10202F;stroke-width:1.8}
+.say .n b{position:relative;font:600 calc(var(--ds)*var(--k,.4))/1 var(--f-d);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.say .dc small{position:relative;margin-top:.35em;font:600 calc(var(--ds)*.088)/1 var(--f-b);opacity:.85}
+.say .n span{display:grid;gap:7px;justify-items:start;font-size:14px}
 .say .n i{font-style:normal;font-weight:600;font-size:17px;line-height:1.2;padding:6px 13px;border-radius:14px;background:var(--qc);color:var(--qt)}
 .say .a{font:500 18px/1.4 var(--f-b);margin:0;max-width:30em}
 .say .s{font-size:14px;margin:8px 0 0}
@@ -141,16 +148,8 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 .say .n{clear:both}
 /* while the forecast plays the whole front screen is the control: a finger held anywhere waits, a sideways slide chooses the hour, up and down still scrolls */
 #top2:has(.say.fc){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.say .tl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.say .ad.e{display:none}.say.fc .ad.e{display:block}
-.say.fc{position:relative}.say.fc .ad{visibility:hidden;min-height:62px;box-sizing:border-box}.say.fc .acts{opacity:.3;pointer-events:none}
-.say .tl{position:absolute;left:0;right:0;max-width:22em;--p:0%}
-.say .tl .tr{position:relative;height:40px;margin:0 12px;touch-action:none;cursor:pointer;outline-offset:2px}
-.say .tl .tr::before{content:"";position:absolute;left:0;right:0;top:18px;height:4px;border-radius:2px;background:currentColor;opacity:.55}
-.say .tl .tr::after{content:"";position:absolute;left:0;right:-1px;top:25px;height:5px;opacity:.45;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px calc(100%/var(--n,24)))}
-.say .tl .tr i{position:absolute;left:0;top:18px;height:4px;width:var(--p);border-radius:2px;background:currentColor}
-.say .tl .tr b{position:absolute;top:11px;left:var(--p);width:18px;height:18px;margin-left:-9px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(128,128,128,.28)}
-.say .tl .tx{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 12px/1 var(--f-b);font-variant-numeric:tabular-nums;margin-top:-4px}
+.say .ad.e{display:none}
+.say.fc .ad{display:none}   /* the advice is about now, so it steps aside while the forecast plays; fcDraw() keeps its room under the weather line, so the buttons stay put */.say.fc .acts{opacity:.3;pointer-events:none}
 .day3 b{display:flex;align-items:center;gap:7px;font:600 24px/1.25 var(--f-d)}.day3 b::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
 /* map land is green, so maps do not melt into the page's grey (26 Dec 2026); Thailand is the deeper one, tiles and cards alike */
 :root{--ld:#CFE5D3;--ld2:#E4EFDC;--trw:#A9540A;--fireT:#B8300F}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ld:#24473F;--ld2:#1B332F;--trw:var(--b3);--fireT:var(--fire)}}:root[data-theme="dark"]{--ld:#24473F;--ld2:#1B332F;--trw:var(--b3);--fireT:var(--fire)}

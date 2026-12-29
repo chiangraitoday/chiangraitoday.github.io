@@ -15,7 +15,7 @@ CATCH = ('<script>window.__e=[];addEventListener("error",function(e){if(e.messag
 LOOK = '''<script>addEventListener("load",function(){setTimeout(function(){var q=function(s){return document.querySelector(s)},r=[];
 try{var t=function(s){var e=q(s);return e?e.textContent.trim():""};
 if(t(".verdict").length<3)r.push("headline empty");if(!/^[0-9–]+$/.test(t(".disc .v")))r.push("circle has no number");
-if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
+if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");if(q("#say")&&!q("#dial .hd"))__e.push("air clock not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
 /*EXTRA*/var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
 }catch(x){r.push("test stopped: "+x.message)}
 var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
@@ -32,10 +32,10 @@ SMOKY = ('{D.gen=new Date(Date.now()-12e5).toISOString();D.fcAt=D.gen;const k=ne
          'if(!/^[0-9]+$/.test(t("#say .n b")))__e.push("smoky page: no number on the front screen");')
 # (headless Chrome in this mode draws only one animation frame, so for this look alone the page's frame clock is driven by a timer)
 TICK = '<script>requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},16)};cancelAnimationFrame=clearTimeout</script>'
-# the Play button: starts (timeline appears, words say forecast), stops on a second tap, and the lines come back exactly
-PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(!q("#fcT")||!q("#say").classList.contains("fc"))__e.push("Play did not start");'
+# the Play button: starts (the air clock becomes the slider, words say forecast), stops on a second tap, and the lines come back exactly
+PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(!q("#dial[role=slider]")||!q("#say").classList.contains("fc"))__e.push("Play did not start");'
         'else{PLAYING=1;setTimeout(function(){try{if(q("#say").textContent===k0)__e.push("Play started but the words did not change");q("#fcB").click();'
-        'setTimeout(function(){try{if(q("#fcT")||q("#say").classList.contains("fc"))__e.push("Play did not stop");else if(q("#say").textContent!==k0)__e.push("after Play the front screen is not as it was")}catch(x){__e.push("Play test: "+x.message)}done()},1800)'
+        'setTimeout(function(){try{if(q("#dial[role=slider]")||q("#say").classList.contains("fc"))__e.push("Play did not stop");else if(q("#say").textContent!==k0)__e.push("after Play the front screen is not as it was")}catch(x){__e.push("Play test: "+x.message)}done()},1800)'
         '}catch(x){__e.push("Play test: "+x.message);done()}},900)}}')
 
 
