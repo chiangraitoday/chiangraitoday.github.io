@@ -14,7 +14,7 @@ def block(D, first='en'):
         en.append(f"<b>Chiang Rai city air, measured {a:%H:%M} to {b:%H:%M} on {dE(a)}: US AQI {us_aqi(v)} ({us[uql(v)]}), PM2.5 {round(v)} \u00b5g/m\u00b3.</b> {e(ae)}")
         tx.append(f"<b>ฝุ่นในตัวเมืองเชียงราย วัดเวลา {a:%H:%M} ถึง {b:%H:%M} น. วันที่ {dT(a)}: PM2.5 {round(v)} มคก./ลบ.ม. ({th[lvl(v)]})</b> {e(at)}")
     else:
-        en.append("<b>The city air sensor has no recent reading.</b>"); tx.append("<b>สถานีวัดฝุ่นในตัวเมืองยังไม่มีค่าล่าสุด</b>")
+        en.append("<b>The city air sensor has no recent reading.</b>"); tx.append("<b>ยังไม่มีข้อมูลค่าฝุ่นล่าสุดจากสถานีวัดฝุ่นในตัวเมือง</b>")
     f = ((D.get('log') or [{}])[-1].get('f') or {}); ds = [k for k in sorted(f) if k > gen.date().isoformat()][:3]
     if ds:
         p = lambda k: dt.date.fromisoformat(k)
@@ -26,7 +26,7 @@ def block(D, first='en'):
         en.append(f"Kok River in the city at {w['at'][11:16]}: {abs(w['below']):.1f} m {'above' if up else 'below'} the top of the bank.")
         tx.append(f"แม่น้ำกกในตัวเมือง เวลา {w['at'][11:16]} น.: {'สูงกว่า' if up else 'ต่ำกว่า'}ขอบตลิ่ง {abs(w['below']):.1f} เมตร")
     en.append(f"Page made {gen:%H:%M} on {dE(gen)}, rebuilt about every hour. Sources: Air4Thai (Pollution Control Department), Open-Meteo, CAMS, NASA FIRMS, ThaiWater.")
-    tx.append(f"จัดทำหน้าเมื่อ {gen:%H:%M} น. วันที่ {dT(gen)} สร้างใหม่ประมาณทุกชั่วโมง แหล่งข้อมูล: Air4Thai (กรมควบคุมมลพิษ) Open-Meteo CAMS NASA FIRMS ThaiWater")
+    tx.append(f"อัปเดตล่าสุดเมื่อ {gen:%H:%M} น. วันที่ {dT(gen)} อัปเดตประมาณทุกชั่วโมง แหล่งข้อมูล: Air4Thai (กรมควบคุมมลพิษ), Open-Meteo, CAMS, NASA FIRMS, ThaiWater")
     x = lambda L, r: f'<div class="pl" lang="{L}">' + "".join(f"<p>{i}</p>" for i in r) + "</div>"
     return ('<style>.pl p{margin:0 0 10px;font-size:15px;line-height:1.5}html[lang=en] .pl[lang=th],html[lang=th] .pl[lang=en]{display:none}</style>'
             + (x('th', tx) + x('en', en) if first == 'th' else x('en', en) + x('th', tx)))

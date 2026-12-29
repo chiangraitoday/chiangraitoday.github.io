@@ -185,7 +185,7 @@ def message(kind, v, at, B):
 def silent_parts(at):
     """The "alerts are on hold" message. at = the last measured hour; it ended an hour later."""
     e = at + timedelta(hours=1)
-    d_en, d_th = f"{e:%H:%M} on {e.day} {e:%b}", f"{e:%H:%M} น. วันที่ {e.day}"
+    d_en, d_th = f"{e:%H:%M} on {e.day} {e:%b}", f"{e:%H:%M} น. วันที่ {e.day} {'ม.ค. ก.พ. มี.ค. เม.ย. พ.ค. มิ.ย. ก.ค. ส.ค. ก.ย. ต.ค. พ.ย. ธ.ค.'.split()[e.month - 1]}"
     return (("Air alerts are on hold", f"We have had no new readings from the city air sensor since {d_en}. We can't tell you if the air changes until readings are back. The page shows a forecast until then."),
             ("หยุดแจ้งเตือนฝุ่นชั่วคราว", f"เราไม่ได้รับค่าใหม่จากสถานีวัดฝุ่นในตัวเมืองตั้งแต่เวลา {d_th} เราจึงแจ้งเตือนไม่ได้จนกว่าจะได้รับค่าอีกครั้ง ระหว่างนี้หน้าเว็บแสดงค่าพยากรณ์"))
 

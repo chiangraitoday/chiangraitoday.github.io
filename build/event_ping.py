@@ -54,8 +54,8 @@ def quake_event(D, now):
     en = (f"{'Earthquake likely felt in Chiang Rai' if f == 2 else 'Some in Chiang Rai may have felt an earthquake'}: magnitude {m:.1f}, "
           f"{k} km {DIR_EN[d]} of the city ({cn}), at {hm}. Check your home for new cracks; aftershocks are normal for days. "
           f"Official updates: Thai Meteorological Department.")
-    th = (f"{'แผ่นดินไหว น่าจะรู้สึกได้ในเชียงราย' if f == 2 else 'แผ่นดินไหว บางคนในเชียงรายอาจรู้สึกได้'} ขนาด {m:.1f} ห่างจากตัวเมือง {k} กม. ทิศ{DIR_TH[d]} "
-          f"({x[8] or 'ประเทศไทย'}) เวลา {hm} น. ตรวจรอยร้าวของบ้าน อาฟเตอร์ช็อกเกิดได้อีกหลายวัน ข้อมูลทางการ: กรมอุตุนิยมวิทยา")
+    th = (f"{'แผ่นดินไหว น่าจะรู้สึกได้ในเชียงราย' if f == 2 else 'แผ่นดินไหว บางคนในเชียงรายอาจรู้สึกได้'} ขนาด {m:.1f} ห่างจากตัวเมือง {k} กม. ทางทิศ{DIR_TH[d]} "
+          f"({x[8] or 'ประเทศไทย'}) เวลา {hm} น. ตรวจหารอยร้าวใหม่ในบ้าน อาฟเตอร์ช็อกเกิดได้อีกหลายวัน ข้อมูลทางการ: กรมอุตุนิยมวิทยา")
     return {'key': f'q-{t}-{f}', 'what': f"Earthquake {'likely felt' if f == 2 else 'possibly felt'}: M{m:.1f}, {k} km {DIR_EN[d]}, {hm}",
             'cards': ['quake_en', 'quake_th'], 'en': en, 'th': th}
 
@@ -76,7 +76,7 @@ def kok_event(D):
     en = (f"Kok River arsenic, round {r['n']} (sampled {span(r['a'], r['b'], MON_EN)}): {len(over)} of {n} points over the limit. Highest {r['v'][top]} mg/L at "
           f"{pt.get(top, {}).get('en', top)} (limit {RP.get('limit')}). City points {'within' if city_ok else 'over'} the limit. "
           f"Don't drink or cook with river water. Source: Pollution Control Department.")
-    th = (f"สารหนูในแม่น้ำกก รอบที่ {r['n']} (เก็บตัวอย่าง {span(r['a'], r['b'], MON_TH)}): เกินมาตรฐาน {len(over)} จาก {n} จุด สูงสุด {r['v'][top]} มก./ล. ที่"
+    th = (f"ผลตรวจสารหนูในแม่น้ำกก รอบที่ {r['n']} (เก็บตัวอย่าง {span(r['a'], r['b'], MON_TH)}): เกินมาตรฐาน {len(over)} จาก {n} จุด สูงสุด {r['v'][top]} มก./ล. ที่"
           f"{pt.get(top, {}).get('th', top)} (ค่ามาตรฐาน {RP.get('limit')}) จุดในตัวเมือง{'ผ่านเกณฑ์' if city_ok else 'เกินเกณฑ์'} "
           f"อย่าดื่มน้ำจากแม่น้ำ และอย่านำมาปรุงอาหาร ที่มา: กรมควบคุมมลพิษ")
     return {'key': f"k-{r['n']}", 'what': f"Kok River round {r['n']}: {len(over)} of {n} points over the limit", 'cards': ['kok_en', 'kok_th'], 'en': en, 'th': th}
