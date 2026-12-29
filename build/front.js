@@ -61,13 +61,19 @@ function sceneOnce(){   // stars, rain streaks: placed once, from a fixed seed, 
   $("sStars").innerHTML=Array.from({length:300},()=>[r()*1200,r()*410,[.8,1,1.3,1.7][Math.floor(r()*4)],.4+r()*.6]).filter(([x,y])=>!(x<790&&y<345)).map(([x,y,k,o])=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${k}" fill="#fff" opacity="${o.toFixed(2)}"/>`).join("");
   // rain: each streak is drawn four times along its own path, 138 apart, and the sheet slides 138 and starts again, so the loop has no seam
   $("sRain").innerHTML=Array.from({length:110},()=>{const x=r()*1290,y=350+r()*138,o=(.3+r()*.5).toFixed(2);return [-1,0,1,2].map(k=>`<line x1="${(x-42*k).toFixed(0)}" y1="${(y+138*k).toFixed(0)}" x2="${(x-42*k-7).toFixed(0)}" y2="${(y+138*k+23).toFixed(0)}" stroke="#DDEBF5" stroke-width="1.600" stroke-linecap="round" opacity="${o}"/>`).join("")}).join("");
+  // smoke: soft bands, each drawn three times 1200 apart so the layer wraps round without a gap as it drifts (no blur filter: a gradient is cheap on a phone)
+  const band=(n,y0,y1,rx0,rx1,ry0,ry1)=>Array.from({length:n},(_,i)=>{const x=(i+.2+r()*.6)*1200/n,y=y0+r()*(y1-y0),rx=rx0+r()*(rx1-rx0),ry=ry0+r()*(ry1-ry0),o=(.55+r()*.4).toFixed(2);return [-1200,0,1200].map(dx=>`<ellipse cx="${(x+dx).toFixed(0)}" cy="${y.toFixed(0)}" rx="${rx.toFixed(0)}" ry="${ry.toFixed(0)}" fill="url(#sSmokeG)" opacity="${o}"/>`).join("")}).join("");
+  $("sSmokeA").innerHTML=band(7,452,566,170,300,15,28);$("sSmokeB").innerHTML=band(6,486,600,250,400,26,44);
 }
 function scene(pm,when){
   const now=when||Date.now(),cl=x=>Math.max(0,Math.min(1,x)),at=(id,k,v)=>$(id).setAttribute(k,v);if(!$("sStars").firstChild)sceneOnce();
   const t=pm<=15?pm/15*.1:pm<=35?.1+(pm-15)/20*.2:pm<=55?.3+(pm-35)/20*.25:pm<=125?.55+(pm-55)/70*.3:Math.min(1,.85+(pm-125)/100*.15);
   const age=D.ap&&D.ap.at?(now-Date.parse(D.ap.at))/36e5:99,ap=age<3&&age>-1?D.ap:null,pic=ap&&ap.pic||null,wet=pic==="rain"||pic==="storm",thun=pic==="storm"||pic==="thunder",cov=thun?4:ap&&ap.cov!=null?ap.cov:0;
   const sun=sunAt(now),g=pic==="storm"?.9:pic==="rain"?.75:pic==="thunder"?.7:cov>=4?.6:cov===3?.35:0,fg=pic==="fog"?1:pic==="mist"?.45:0,dk=cl((2-sun.el)/12),tw=cl(1-Math.abs(sun.el+2)/9)*(1-g)*(1-fg*.6);
-  const low0=mix("#E9F5F6","#D8BE98",t);let top=mix("#62B4E4","#B99B78",Math.min(1,t*1.15)),low=low0;
+  // Bad air made visible (29 Dec 2026). Nothing changes below the red level (55.5). s1 runs through red, s2 through purple (from 125.5), s3 into hazardous (from 225.5);
+  // sm is the smoke coming in over the first ten micrograms. The picture follows the PM2.5 value, not a scale's name, so both scales show the same smoke.
+  const s1=cl((pm-55.4)/70),s2=cl((pm-125.4)/100),s3=cl((pm-225.4)/75),sm=cl((pm-55.4)/10);
+  const low0=mix(mix(mix("#E9F5F6","#D8BE98",t),"#CDB592",s2*.6),"#C4AB8A",s3*.6);let top=mix("#62B4E4","#B99B78",Math.min(1,t*1.15)),low=low0;   // the sky stays light enough by day to carry dark words; the weight comes from the smoke below
   top=mix(top,thun?"#4E5B67":"#8794A0",g);low=mix(low,"#C3CCD2",g);top=mix(top,"#B9C3C9",fg*.55);low=mix(low,"#DCE3E6",fg*.5);
   top=mix(top,"#5B6FA3",tw*.5);low=mix(low,"#F5A76C",tw*.9);top=mix(top,"#0A1730",dk);low=mix(low,t>.5?"#3B3440":"#22395C",dk);
   const s=$("top2").style,fin=c=>mix(mix(c,"#6B7780",g*.3),"#0D1B2E",dk*.72),night=dk>.6;s.setProperty("--s1",top);s.setProperty("--s2",low);
@@ -77,8 +83,8 @@ function scene(pm,when){
   const B={0:["#7FAEC6",1.35],1:["#3F7C8C",1.05],"1b":["#2F6675",1.05],2:["#27605F",.72],3:["#17434A",.34]};
   // when the airport cannot see far (rain, mist, haze), the ranges fade into the sky too, farthest first, so the picture agrees with "Mountains hazy" and "hidden"
   const vz=ap&&ap.vis!=null&&ap.vis<10000?(ap.vis<5000?.7:.4):0,VZ={0:1,1:.7,"1b":.7,2:.4,3:.15};
-  qa("#scene [data-l]").forEach(e=>{const[b,k]=B[e.dataset.l];e.setAttribute("fill",mix(fin(mix(b,low0,Math.min(1,t*k))),low,vz*VZ[e.dataset.l]))});
-  $("sTown").innerHTML=town(c=>mix(mix(mix(c,low0,t*.62),"#6B7780",g*.25),"#0D1B2E",dk*(night?.28:.6)),night?1:0,0);at("sRiv","fill",fin(mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))));
+  qa("#scene [data-l]").forEach(e=>{const[b,k]=B[e.dataset.l];e.setAttribute("fill",mix(fin(mix(b,low0,Math.min(1,t*k*(1+s2*.5+s3*1.2)))),low,vz*VZ[e.dataset.l]))});   // purple leaves only the nearest ridge, hazardous none
+  $("sTown").innerHTML=town(c=>mix(mix(mix(mix(c,low0,Math.min(.92,t*.62+s1*.08+s2*.14)),mix(low0,"#5E5145",.3),s3*.8),"#6B7780",g*.25),"#0D1B2E",dk*(night?.28:.6)),night?1:0,0);   /* the temples dim through red and purple and are outlines in hazardous */at("sRiv","fill",fin(mix("#9FD2E6","#CDB791",Math.min(1,t*1.1))));
   // The windsock (28 Dec 2026), drawn only with a fresh airport report. It fills out with the wind (a gust counts) and is straight out from
   // about 28 km/h, as a real one is. It points downwind as if the picture looks north: wind from the west blows it to the right.
   // With no direction (calm, or changing) it hangs on the right. In any wind it flutters, faster as the wind rises, and its tail flicks; in a calm it is still.
@@ -86,13 +92,13 @@ function scene(pm,when){
   const sk=wl<0?"":`<path d="M556 566V449h2.500V566z" fill="${sf("#56666E")}"/><g class="w"><g transform="translate(557 452) scale(${wsd} 1) rotate(${[82,52,28,12,4][wl]})">${[0,1,2,3,4].map(i=>`${i===3?'<g class="t">':""}<path d="M${i*7} ${-6.5+i*.75}L${i*7+7.300} ${-6.5+(i+1)*.75}V${6.5-(i+1)*.75}L${i*7} ${6.5-i*.75}z" fill="${sf(i%2?"#FFFFFF":"#F26B2A")}"/>`).join("")}</g></g></g>`;if($("sSock").dataset.k!==sk){$("sSock").innerHTML=sk;$("sSock").dataset.k=sk}$("sSock").classList.toggle("on",wl>0);   // redrawn only when it changes, so the flutter does not start again every minute
   if(wl>0){$("sSock").style.setProperty("--wd",[0,3.2,2,1.1,.55][wl]+"s");$("sSock").style.setProperty("--wa",[0,3,4,4.5,3][wl]+"deg")}   // the stronger the wind, the faster it flutters; the tail flicks more than the mouth
   // the sun: left of its small arc before noon, right after, higher at midday; it dims behind cloud, fog and smoke and sets behind the hills
-  const sx=702+Math.max(-1,Math.min(1,sun.ha/90))*43,sy=Math.max(352,410-sun.el/50*70),so=cl((sun.el+3)/6)*(1-g*.9)*(1-fg*.85),sc=mix(mix("#FFF6D8","#F0A24E",t),"#F6A45C",tw*.6);
-  for(const id of ["sSun","sGlow"]){at(id,"cx",sx.toFixed(0));at(id,"cy",sy.toFixed(0));at(id,"fill",sc)}at("sSun","opacity",(so*(t>.8?.55:1)).toFixed(2));at("sGlow","opacity",(so*.25).toFixed(2));
+  const sx=702+Math.max(-1,Math.min(1,sun.ha/90))*43,sy=Math.max(352,410-sun.el/50*70),so=cl((sun.el+3)/6)*(1-g*.9)*(1-fg*.85),sc=mix(mix(mix(mix("#FFF6D8","#F0A24E",t),"#F6A45C",tw*.6),"#E0702E",s2*.8),"#C23B28",s3*.8);   // a dull orange disc in smoke, deep orange in purple, dim red in hazardous
+  for(const id of ["sSun","sGlow"]){at(id,"cx",sx.toFixed(0));at(id,"cy",sy.toFixed(0));at(id,"fill",sc)}at("sSun","opacity",(so*(t>.8?.55:1)*(1-s3*.25)).toFixed(2));at("sGlow","opacity",(so*.25*(1-s1*.5)*(1-s2*.7)).toFixed(2));
   // the moon: 0 new, .5 full; lit on the right while it grows. It trails the sun by its phase, which says roughly whether it is up.
   const ph=(((now/1000-947182440)/86400)%29.530588+29.530588)%29.530588/29.530588,k=Math.cos(2*Math.PI*ph),wax=ph<.5,mr=19,mx=738,my=368,up=sunAt(now-ph*24.84*36e5).el>-2;
   at("sMoon","d",`M${mx} ${my-mr}A${mr} ${mr} 0 0 ${wax?1:0} ${mx} ${my+mr}A${(Math.abs(k)*mr).toFixed(1)} ${mr} 0 0 ${(k>0)!==wax?1:0} ${mx} ${my-mr}z`);
-  at("sMoon","opacity",(up?cl((dk-.5)*2)*cl(1-g*1.4)*(1-fg*.9)*(1-t*.6):0).toFixed(2));
-  at("sStars","opacity",(cl((dk-.4)*1.7)*(1-g)*(1-fg)*(1-cov/5)*(1-t)).toFixed(2));
+  at("sMoon","opacity",(up?cl((dk-.5)*2)*cl(1-g*1.4)*(1-fg*.9)*(1-t*.6)*(1-s2*.6)*(1-s3):0).toFixed(2));
+  at("sStars","opacity",(cl((dk-.4)*1.7)*(1-g)*(1-fg)*(1-cov/5)*(1-t)*(1-s1)).toFixed(2));
   const n=[0,3,6,10,14][cov]+(wet?3:0),cld=j0=>[-1200,0,1200].map(dx=>SKYC.map(([x,y,z],j)=>j%2===j0&&j<n?`<g transform="translate(${x+dx} ${y}) scale(${z})"><ellipse rx="46" ry="15"/><ellipse cx="-20" cy="-9" rx="22" ry="14"/><ellipse cx="12" cy="-14" rx="26" ry="17"/><ellipse cx="38" cy="-4" rx="18" ry="11"/></g>`:"").join("")).join("");
   // The clouds drift the way the windsock points, faster as the wind rises, and are still in a calm. Each is drawn three times, 1200 apart,
   // so the sky wraps round without a gap. A sketch: real clouds ride the wind high up, which is not the airport's wind at the ground.
@@ -100,6 +106,11 @@ function scene(pm,when){
     e.classList.toggle("dr",wl>0);if(wl>0){e.style.setProperty("--cd",[0,780,520,330,200][wl]+"s");e.style.setProperty("--cx",wsd*1200+"px")}}
   // fog and mist as the airport names them; with no weather word at all, a short view in clean air is drawn as thin mist
   const fog=pic==="fog"?.92:pic==="mist"?.5:ap&&ap.vis!=null&&ap.vis<3000&&!ap.wx&&t<.3?.4:0;at("sFog1","opacity",fog);at("sFog2","opacity",(fog*.55).toFixed(2));qa("#sFogG stop").forEach(e=>e.setAttribute("stop-color",mix("#FFFFFF","#32445C",dk*.8)));
+  // the smoke itself: bands from red, a second layer from purple, a veil towards hazardous; thinner in rain, which is washing it out
+  {const wk=wet?.5:1,nt=(c,k)=>mix(c,"#0D1B2E",dk*k),smb=nt(mix(low0,"#7F6E5A",.44+.1*s2),.36),smv=nt(low0,.55);   // by day the bands are a shade darker than the haze behind them, by night a shade lighter than the dark, so their drift can be seen; the veil is the haze's own colour
+   qa("#sSmokeG stop").forEach(e=>e.setAttribute("stop-color",smb));qa("#sSmokeVG stop").forEach(e=>e.setAttribute("stop-color",smv));
+   at("sSmokeA","opacity",(sm*(.72+.14*s1+.1*s2)*wk).toFixed(2));at("sSmokeB","opacity",((s2*.75+s3*.15)*wk).toFixed(2));at("sSmokeV","opacity",((s2*.3+s3*.55)*wk).toFixed(2));
+   $("sSmokeA").classList.toggle("on",sm>0);$("sSmokeB").classList.toggle("on",s2>0)}
   at("sRain","opacity",pic==="storm"?.95:pic==="rain"?.7:0);$("sRain").classList.toggle("on",wet);$("sRain").classList.toggle("st",pic==="storm");
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
@@ -168,21 +179,23 @@ const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/
 // hourly numbers and its own rules, and a caption is left out rather than stretched:
 //  rain   - the first hour the picture draws rain after a dry one (chance 50% or more with a rain code). A thunderstorm anywhere later in the window is named.
 //           "Dry again" only when no later hour is wet and the next hour's chance is known and under 30%. Rain already falling at the start has no caption.
-//  air    - the first hour the air reaches the orange level of the scale in use after a cleaner one; or, when it is orange already, the first hour it is a level worse. With its peak.
+//  air    - on a day that reaches the red level of the scale in use, the first red hour after a cleaner one, on a card in that level's colour; otherwise the first
+//           orange hour after a cleaner one; or, when it is that bad already, the first hour it is a level worse. With its peak.
 //  clean  - the cleanest three hours that start after this hour and between 06:00 and 17:00 (the limits of the idle line "Cleanest air"), and only if that very window is dry,
 //           is not beside another highlight, and some hour of the 24 is a level worse. If the cleanest window fails a test there is no such caption.
 // Times past midnight carry their day, as the top line does. A calm day has none and plays as before. The last hour is never one: the playback ends there.
 function fcHL(t0,n){
-  const T=L[lang],A=[],W=[],dt=i=>fcDay(t0+i*36e5)+fcKey(t0+i*36e5).slice(11,16)+(lang==="th"?" น.":""),hr=i=>+fcKey(t0+i*36e5).slice(11,13),wet=w=>(w.p||0)>=50&&w.c>=51,bad=scale==="us"?2:3,num=v=>uL()+" ~"+pmV(v),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),o=[];
+  const T=L[lang],A=[],W=[],dt=i=>fcDay(t0+i*36e5)+fcKey(t0+i*36e5).slice(11,16)+(lang==="th"?" น.":""),hr=i=>+fcKey(t0+i*36e5).slice(11,13),wet=w=>(w.p||0)>=50&&w.c>=51,bad=scale==="us"?2:3,red=bad+1,num=v=>uL()+" ~"+pmV(v),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),o=[];
   for(let i=0;i<=n;i++){A.push(AQ[fcKey(t0+i*36e5)]);W.push(WX[fcKey(t0+i*36e5)])}
   const r=W.findIndex((w,i)=>i>0&&i<n&&wet(w)&&!wet(W[i-1]));let rain=null;
   if(r>0){let e=r;while(e<n&&wet(W[e+1]))e++;const st=W.findIndex((w,i)=>i>=r&&wet(w)&&w.c>=95),top=Math.round(Math.max(...W.slice(r,e+1).map(w=>w.p||0))),dry=e<n&&!W.slice(e+1).some(wet)&&W[e+1].p!=null&&W[e+1].p<30;
     rain={h:r,c:"#5AA9E6",b:dt(r)+" · "+T.hlRain,s:[st>r?T.sky.storm+" ~"+dt(st):st===r?T.sky.storm:cap(T.fcRain(top)),dry?T.hlDry(dt(e+1)):""].filter(Boolean).join(" · ")};o.push(rain)}
-  let s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=bad&&lvl(A[i-1])<bad);
+  let s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=red&&lvl(A[i-1])<red);   // a day that reaches red: the caption is the first red hour (the picture's smoke starts there too)
+  if(s<0)s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=bad&&lvl(A[i-1])<bad);
   if(s<0&&lvl(A[0])>=bad)s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>lvl(A[0]));
   if(s>0){let pk=s;for(let i=s;i<=n;i++)if(A[i]>A[pk])pk=i;
-    const air={h:s,c:`var(--q${lvl(A[s])})`,b:dt(s)+" · "+bandS(T,lvl(A[s])),s:pk>s?T.hlPeak(dt(pk))+": "+(lvl(A[pk])>lvl(A[s])?T.band[lvl(A[pk])]+", ":"")+num(A[pk]):num(A[s])};
-    if(rain&&rain.h===s){rain.c=air.c;rain.s=[rain.s.split(" · ")[0],bandS(T,lvl(A[s]))+", "+num(A[pk])].join(" · ")}else o.push(air)}   // both in one hour: one caption says both
+    const air={h:s,c:`var(--q${lvl(A[s])})`,bad:lvl(A[s])>=red,ct:DK(lvl(A[s]))?"#fff":"#10202F",b:dt(s)+" · "+bandS(T,lvl(A[s])),s:pk>s?T.hlPeak(dt(pk))+": "+(lvl(A[pk])>lvl(A[s])?T.band[lvl(A[pk])]+", ":"")+num(A[pk]):num(A[s])};
+    if(rain&&rain.h===s){rain.c=air.c;rain.bad=air.bad;rain.ct=air.ct;rain.s=[rain.s.split(" · ")[0],bandS(T,lvl(A[s]))+", "+num(A[pk])].join(" · ")}else o.push(air)}   // both in one hour: one caption says both
   let best=-1,bm=1e9;for(let i=1;i+3<=n;i++){if(hr(i)<6||hr(i)>17)continue;const m=(A[i]+A[i+1]+A[i+2])/3;if(m<bm){bm=m;best=i}}
   if(best>0&&best+1<n&&![W[best],W[best+1],W[best+2]].some(wet)&&!o.some(x=>Math.abs(best+1-x.h)<2)&&lvl(bm)<Math.max(...A.map(lvl)))
     o.push({h:best+1,c:`var(--q${lvl(bm)})`,b:fcDay(t0+best*36e5)+fcKey(t0+best*36e5).slice(11,16)+"–"+fcKey(t0+(best+3)*36e5).slice(11,16)+(lang==="th"?" น.":"")+" · "+T.hlClean,s:T.band[lvl(bm)]+", "+num(bm)});
@@ -198,7 +211,7 @@ function fcDraw(t,words){
   if(b)b.lastChild.textContent=hh;
   q(".k",S).textContent=T.fcP+" · "+fcDay(th)+hh+(lang==="th"?" น.":"");
   const hx=F?F.hs[Math.round((th-F.t0)/36e5)]:null,hc=$("fcH");
-  if(hc){if(hx){hc.style.setProperty("--c",hx.c);hc.firstChild.textContent=hx.b;hc.lastChild.textContent=hx.s;hc.lastChild.hidden=!hx.s}hc.classList.toggle("on",!!hx)}   // the caption of a highlight hour; it fades when the hour has passed
+  if(hc){if(hx){hc.style.setProperty("--c",hx.c);hc.firstChild.textContent=hx.b;hc.lastChild.textContent=hx.s;hc.lastChild.hidden=!hx.s;hc.classList.toggle("bad",!!hx.bad);hc.style.setProperty("--ct",hx.ct||"#fff")}hc.classList.toggle("on",!!hx)}   // the caption of a highlight hour; it fades when the hour has passed
   if(dc&&F){dc.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));dc.setAttribute("aria-valuetext",fcDay(th)+hh+", "+pmV(v)+" "+uL()+", "+T.band[l]+(hx?". "+hx.b+(hx.s?", "+hx.s:""):""))}
   if(n&&/\d/.test(q("b",n).textContent)){const nb=q("b",n);nb.textContent="~"+pmV(v);nb.style.setProperty("--k",dialK(nb.textContent));const i=q("i",n);if(i)i.textContent=bandS(T,l);n.style.setProperty("--qc",`var(--q${l})`);n.style.setProperty("--qt",DK(l)?"#fff":"#10202F")}
   const s=q(":scope>.s",S);if(s)s.innerHTML=`<span class="w1">${h([w.t==null?"":dual(w.t),wet?T.sky[kd]+" "+pc+"%":T.sky[kd],!wet&&pc>=20?T.fcRain(pc):""].filter(Boolean).join(" · "))}</span>`;

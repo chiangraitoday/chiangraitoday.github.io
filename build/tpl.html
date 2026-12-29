@@ -162,7 +162,9 @@ a{color:var(--accent)}
 <main id="home" hidden>
  <section id="top2">
   <svg id="scene" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-   <defs><linearGradient id="sFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>
+   <defs><linearGradient id="sFogG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <radialGradient id="sSmokeG"><stop offset="0" stop-color="#EFE0C6" stop-opacity=".95"/><stop offset=".55" stop-color="#EFE0C6" stop-opacity=".5"/><stop offset="1" stop-color="#EFE0C6" stop-opacity="0"/></radialGradient>
+    <linearGradient id="sSmokeVG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EFE0C6" stop-opacity="0"/><stop offset=".45" stop-color="#EFE0C6" stop-opacity=".7"/><stop offset="1" stop-color="#EFE0C6" stop-opacity=".92"/></linearGradient></defs>
    <g id="sStars" opacity="0"></g>
    <circle id="sGlow" cx="745" cy="392" r="70" fill="#FFF3CF" opacity=".25"/>
    <circle id="sSun" cx="745" cy="392" r="33" fill="#FFF3CF"/>
@@ -178,6 +180,9 @@ a{color:var(--accent)}
    <path id="sRiv" d="M642 547C656 552 654 558 643 564C626 573 622 580 636 588C654 599 640 618 590 640H748C756 620 738 603 706 594C680 587 662 581 666 573C670 565 670 553 652 547Z"/>
    <g id="sTown"></g>
    <g id="sSock"></g>
+   <rect id="sSmokeV" x="0" y="385" width="1200" height="255" fill="url(#sSmokeVG)" opacity="0"/>
+   <g id="sSmokeB" opacity="0"></g>
+   <g id="sSmokeA" opacity="0"></g>
    <rect id="sFog2" x="0" y="470" width="1200" height="170" fill="url(#sFogG)" opacity="0"/>
    <clipPath id="sRainC"><rect x="0" y="345" width="1200" height="295"/></clipPath>
    <g clip-path="url(#sRainC)"><g id="sRain" opacity="0"></g></g>
