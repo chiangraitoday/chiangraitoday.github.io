@@ -165,21 +165,28 @@ const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/
     while(n<24&&AQ[fcKey(t0+(n+1)*36e5)]!=null&&WX[fcKey(t0+(n+1)*36e5)])n++;
     return n>=2&&AQ[fcKey(t0)]!=null&&WX[fcKey(t0)]?[t0,t0+n*36e5]:null};
 // The highlights of the next 24 hours (29 Dec 2026): at most three hours where the playback slows down and a caption says why. All from the page's own
-// hourly numbers and its own rules: rain is "arriving" at the first hour the picture draws it (chance 50% or more with a rain code); the air "turns" at the
-// first hour it reaches the orange level of the scale in use; the cleanest dry three hours are named only on a day when some hour is a level worse.
-// A calm day has none and plays as before. The last hour is never one: the playback ends there.
+// hourly numbers and its own rules, and a caption is left out rather than stretched:
+//  rain   - the first hour the picture draws rain after a dry one (chance 50% or more with a rain code). A thunderstorm anywhere later in the window is named.
+//           "Dry again" only when no later hour is wet and the next hour's chance is known and under 30%. Rain already falling at the start has no caption.
+//  air    - the first hour the air reaches the orange level of the scale in use after a cleaner one; or, when it is orange already, the first hour it is a level worse. With its peak.
+//  clean  - the cleanest three hours that start after this hour and between 06:00 and 17:00 (the limits of the idle line "Cleanest air"), and only if that very window is dry,
+//           is not beside another highlight, and some hour of the 24 is a level worse. If the cleanest window fails a test there is no such caption.
+// Times past midnight carry their day, as the top line does. A calm day has none and plays as before. The last hour is never one: the playback ends there.
 function fcHL(t0,n){
-  const T=L[lang],A=[],W=[],hh=i=>fcKey(t0+i*36e5).slice(11,16),tm=s=>s+(lang==="th"?" น.":""),wet=w=>(w.p||0)>=50&&w.c>=51,bad=scale==="us"?2:3,num=v=>uL()+" ~"+pmV(v),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),o=[];
+  const T=L[lang],A=[],W=[],dt=i=>fcDay(t0+i*36e5)+fcKey(t0+i*36e5).slice(11,16)+(lang==="th"?" น.":""),hr=i=>+fcKey(t0+i*36e5).slice(11,13),wet=w=>(w.p||0)>=50&&w.c>=51,bad=scale==="us"?2:3,num=v=>uL()+" ~"+pmV(v),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),o=[];
   for(let i=0;i<=n;i++){A.push(AQ[fcKey(t0+i*36e5)]);W.push(WX[fcKey(t0+i*36e5)])}
-  const r=W.findIndex((w,i)=>i>0&&i<n&&wet(w)&&!wet(W[i-1]));
-  if(r>0){let e=r;while(e<n&&wet(W[e+1]))e++;const st=W.findIndex((w,i)=>i>=r&&i<=e&&w.c>=95),top=Math.round(Math.max(...W.slice(r,e+1).map(w=>w.p||0)));
-    o.push({h:r,c:"#5AA9E6",b:tm(hh(r))+" · "+T.hlRain,s:[st>r?T.sky.storm+" ~"+tm(hh(st)):st===r?T.sky.storm:cap(T.fcRain(top)),e<n?T.hlDry+" ~"+tm(hh(e+1)):""].filter(Boolean).join(" · ")})}
-  const s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=bad&&lvl(A[i-1])<bad);
+  const r=W.findIndex((w,i)=>i>0&&i<n&&wet(w)&&!wet(W[i-1]));let rain=null;
+  if(r>0){let e=r;while(e<n&&wet(W[e+1]))e++;const st=W.findIndex((w,i)=>i>=r&&wet(w)&&w.c>=95),top=Math.round(Math.max(...W.slice(r,e+1).map(w=>w.p||0))),dry=e<n&&!W.slice(e+1).some(wet)&&W[e+1].p!=null&&W[e+1].p<30;
+    rain={h:r,c:"#5AA9E6",b:dt(r)+" · "+T.hlRain,s:[st>r?T.sky.storm+" ~"+dt(st):st===r?T.sky.storm:cap(T.fcRain(top)),dry?T.hlDry(dt(e+1)):""].filter(Boolean).join(" · ")};o.push(rain)}
+  let s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=bad&&lvl(A[i-1])<bad);
+  if(s<0&&lvl(A[0])>=bad)s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>lvl(A[0]));
   if(s>0){let pk=s;for(let i=s;i<=n;i++)if(A[i]>A[pk])pk=i;
-    o.push({h:s,c:`var(--q${lvl(A[s])})`,b:tm(hh(s))+" · "+bandS(T,lvl(A[s])),s:T.hlPeak+" "+tm(hh(pk))+": "+(lvl(A[pk])>lvl(A[s])?T.band[lvl(A[pk])]+", ":"")+num(A[pk])})}
-  let best=-1,bm=1e9;for(let i=1;i+3<=n;i++){if(wet(W[i])||wet(W[i+1])||wet(W[i+2])||o.some(x=>Math.abs(i+1-x.h)<3))continue;const m=(A[i]+A[i+1]+A[i+2])/3;if(m<bm){bm=m;best=i}}
-  if(best>0&&lvl(bm)<Math.max(...A.map(lvl)))o.push({h:best+1,c:`var(--q${lvl(bm)})`,b:hh(best)+"–"+tm(hh(best+3))+" · "+T.hlClean,s:T.band[lvl(bm)]+", "+num(bm)});
-  const hs={};o.sort((a,b)=>a.h-b.h).slice(0,3).forEach(x=>hs[x.h]=x);return hs}
+    const air={h:s,c:`var(--q${lvl(A[s])})`,b:dt(s)+" · "+bandS(T,lvl(A[s])),s:pk>s?T.hlPeak(dt(pk))+": "+(lvl(A[pk])>lvl(A[s])?T.band[lvl(A[pk])]+", ":"")+num(A[pk]):num(A[s])};
+    if(rain&&rain.h===s){rain.c=air.c;rain.s=[rain.s.split(" · ")[0],bandS(T,lvl(A[s]))+", "+num(A[pk])].join(" · ")}else o.push(air)}   // both in one hour: one caption says both
+  let best=-1,bm=1e9;for(let i=1;i+3<=n;i++){if(hr(i)<6||hr(i)>17)continue;const m=(A[i]+A[i+1]+A[i+2])/3;if(m<bm){bm=m;best=i}}
+  if(best>0&&best+1<n&&![W[best],W[best+1],W[best+2]].some(wet)&&!o.some(x=>Math.abs(best+1-x.h)<2)&&lvl(bm)<Math.max(...A.map(lvl)))
+    o.push({h:best+1,c:`var(--q${lvl(bm)})`,b:fcDay(t0+best*36e5)+fcKey(t0+best*36e5).slice(11,16)+"–"+fcKey(t0+(best+3)*36e5).slice(11,16)+(lang==="th"?" น.":"")+" · "+T.hlClean,s:T.band[lvl(bm)]+", "+num(bm)});
+  const hs={};o.sort((a,b)=>a.h-b.h).slice(0,3).forEach(x=>{if(!hs[x.h])hs[x.h]=x});return hs}
 function fcDraw(t,words){
   const k=fcKey(t),k2=fcKey(t+36e5),f=((t+252e5)%36e5)/36e5,a=AQ[k]??20,pm=a+((AQ[k2]??a)-a)*f,w=WX[k]||{t:null,p:0,c:0},
     j=D.wx.time.indexOf(k),cc=D.wx.cc&&j>=0&&D.wx.cc[j]!=null?D.wx.cc[j]:[0,20,50,90][Math.min(3,w.c)]??90,wet=(w.p||0)>=50&&w.c>=51,k0=kind(w.c),kd=(k0==="rain"||k0==="storm")&&!wet?"cloud":k0,pc=Math.round(w.p||0);   // the word never says rain while the picture is dry
@@ -204,12 +211,12 @@ const fcT=p=>FCP.t0+(FCP.t1-FCP.t0)*p;
 function fcStep(ts){const F=FCP;if(!F||F.paused)return;if(ts-F.l<30){F.r=requestAnimationFrame(fcStep);return}const dt=F.l?Math.min(100,ts-F.l):0;F.l=ts;
   try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false);dialA(F.from,Date.now(),g)}   // the sky runs back through the hours; the hand goes home the short way, not twice round backwards
     else if(F.pos>=1){F.hold+=dt;if(F.hold>=700){F.from=F.t1;F.back=0}}
-    else{F.pos=Math.min(1,F.pos+dt/F.dur*(F.hs[Math.floor(F.pos*F.n+1e-6)]?.25:1));fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}   // a highlight hour takes four times as long (1.8 s)
+    else{F.pos=Math.min(1,F.pos+dt/F.dur*(F.hs[Math.floor(F.pos*F.n+1e-6)]?.2:1));fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}   // a highlight hour takes five times as long (2.25 s): two lines need reading
   F.r=requestAnimationFrame(fcStep)}
 function fcRun(){const F=FCP;if(!F)return;clearTimeout(F.w);F.paused=false;F.l=0;cancelAnimationFrame(F.r);F.r=requestAnimationFrame(fcStep)}
 function fcSeek(p){const F=FCP;if(!F||F.back!=null)return;clearTimeout(F.w);cancelAnimationFrame(F.r);F.paused=true;F.hold=0;F.pos=Math.round(Math.max(0,Math.min(1,p))*F.n)/F.n;try{fcDraw(fcT(F.pos),true)}catch(x){fcStop()}}
 function fcLater(ms){const F=FCP;if(!F||F.back!=null)return;clearTimeout(F.w);F.w=setTimeout(()=>{if(FCP===F)fcRun()},ms)}   // plays on a moment after the finger lifts, so the hour can still be read
-function fcBack(){const F=FCP;if(!F||F.back!=null)return;F.from=fcT(F.pos);F.back=0;fcRun()}
+function fcBack(){const F=FCP;if(!F||F.back!=null)return;{const c=$("fcH");if(c)c.classList.remove("on")}F.from=fcT(F.pos);F.back=0;fcRun()}
 function fcPlay(){
   if(FCP){fcBack();return}
   const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB");
