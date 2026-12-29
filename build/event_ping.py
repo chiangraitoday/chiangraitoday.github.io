@@ -1,7 +1,7 @@
 """Event cards (20 Dec 2026, approved by the owner): when something worth posting happens, send the owner a private Telegram note with the
 English and Thai cards and draft captions. Nothing is posted anywhere: the owner says yes in the Chiang Rai Today chat and Claude posts as the Page.
 Events: an earthquake felt or possibly felt in the city (last 24 h, the page's own rule), and a new Kok River test round with a point over the limit.
-Added 20 Dec 13:20 (the owner's yes): smoke (city station's newest hour orange or red on Thailand's scale; until smoke_post.py is switched on; at most once in 24 hours, again if it reaches a worse alert level),
+Added 20 Dec 13:20 (the owner's yes): smoke (city station's newest two hours both orange or red on Thailand's scale, 06:00 to 20:59 only, since 29 Dec; until smoke_post.py is switched on; at most once in 24 hours, again if it reaches a worse alert level),
 fires (the fire map's record rows 2 to 4: 500+ fires within 150 km, or 150+ with 5+ upwind; at most every 3 days, again if worse),
 rivers (a gauge over 70% full or over its bank; per gauge, at most every 2 days, again if worse).
 Cards are drawn by og_make.py (/<kind>_en.png, /<kind>_th.png). Each event is sent once (data/event_cards.json).
@@ -106,6 +106,12 @@ def smoke_event(D, now):
     if age > 3 or age < -1: return None
     l = lvl_th(v)
     if l < 3: return None
+    # 29 Dec 2026 (the owner's yes): the same two rules as the automatic post, after two late-evening notes for one hour just over the line.
+    # The hour before must be orange or worse too, and notes go out 06:00 to 20:59 only (smoke that starts at night is noted in the morning if it is still there).
+    if not 6 <= now.hour < 21: return None
+    T = aq.get('time') or []
+    p = (aq.get('pm') or [None])[T.index(t) - 1] if t in T and T.index(t) > 0 else None
+    if p is None or lvl_th(p) < 3: return None
     from alert import us_aqi, advice, abl
     a, hm, d = us_aqi(v), t[11:16], t[:10]
     nd, m = int(d[8:]), int(d[5:7]) - 1
@@ -116,7 +122,7 @@ def smoke_event(D, now):
     th = (f"คุณภาพอากาศเชียงราย: {BAND_TH[l]}\n"
           f"วันที่ {nd} {MON_TH[m]} เวลา {hm} น. สถานีในตัวเมืองวัดค่าฝุ่น PM2.5 ได้ {round(v)} มคก./ลบ.ม.\n\n{adv_th}\n\n"
           f"พื้นที่อื่นในจังหวัดอาจมีค่าต่างจากนี้ ดูค่าล่าสุดและพยากรณ์วันถัดไปได้ที่\n{BASE}?from=smoke-post#th")
-    return {'group': 's', 'lv': abl(v), 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} (US AQI {a}) at {hm}",
+    return {'group': 's', 'lv': abl(min(v, p)), 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} (US AQI {a}) at {hm}",
             'cards': ['smoke_en', 'smoke_th'], 'en': en, 'th': th}
 
 
