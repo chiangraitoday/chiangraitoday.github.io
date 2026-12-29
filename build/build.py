@@ -227,7 +227,7 @@ uy = (now.date() - datetime.timedelta(days=1)).isoformat(); cells = set()
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
         if r['acq_date'] == uy and r.get('confidence') != 'l': cells.add((round(float(r['latitude']) / 0.01), round(float(r['longitude']) / 0.01)))
-if not fstale and (cells or uy not in yr or yr[uy][1] is None): yr[uy] = [yr.get(uy, [None, None])[0], max(len(cells), yr.get(uy, [None, 0])[1] or 0)]   # an old list may hold only part of yesterday: no number is better than a low one
+if not fstale and (not fat or min(fat)[:10] > uy) and (cells or uy not in yr or yr[uy][1] is None): yr[uy] = [yr.get(uy, [None, None])[0], max(len(cells), yr.get(uy, [None, 0])[1] or 0)]   # only from a list fetched after that UTC day ended, and never from an old one: no number is better than a low one
 year = None
 if yr:
     last = datetime.date.fromisoformat(max(yr)); ks = [(last - datetime.timedelta(days=364 - i)).isoformat() for i in range(365)]
@@ -313,7 +313,8 @@ health = {"gen": D['gen'], "src": {
     "hill spots": {"at": _utc(hills and hills.get('at')), "limit": 480},
     "airport report": {"at": _utc(ap and ap.get('at')), "limit": 180},
     "satellite photo": {"at": _utc(sat and sat.get('at')), "limit": 2160},
-    "earthquake list": {"at": _utc(eq and eq.get('at')), "limit": 4320}}}   # the newest quake in the feed: the region has several a day, so three silent days means the feed has stalled
+    "earthquake list": {"at": _utc(eq and eq.get('at')), "limit": 4320},
+    "fires": {"at": _utc(min(fat).replace('Z', '+00:00')) if fat else None, "limit": 720}}}   # when NASA last gave us a list (29 Dec 2026): past 12 hours the page says "no fire data" and the outside timer tells the owner; a dead key looks the same   # the newest quake in the feed: the region has several a day, so three silent days means the feed has stalled
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
 D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'), ('eq', 'earthquake list'))}   # the page's own "how fresh" list
 D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault

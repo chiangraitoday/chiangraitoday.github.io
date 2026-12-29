@@ -51,6 +51,17 @@ def station_grace(notify):
             f"Nothing today. It ends by itself the day Air4Thai renews. If they have not by {m['until'][:10]}, measured air stops again: then say \"Check Air4Thai.\" in the Chiang Rai Today chat."), "GitHub Actions log, step 'Fetch'; build/a4ssl.py")
 
 
+def fires_gone(notify):
+    """No fire list from NASA for over 12 hours (29 Dec 2026): the build no longer stops for it, so the owner hears here, once a day."""
+    at = []
+    for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
+        try: at.append(datetime.fromisoformat(open(os.path.join(HERE, f'fat_{S}.txt')).read().strip().replace('Z', '+00:00')))
+        except Exception: pass
+    if not at or (datetime.now(timezone.utc) - min(at)).total_seconds() <= 12 * 3600: return
+    notify(f'fires-{datetime.now(BKK):%Y-%m-%d}', 'Fire map', f"No fire list from NASA since {min(at).astimezone(BKK):%d %b %H:%M}. The page says there is no fire data; air and weather are not affected. It can also mean our NASA key has stopped working.",
+           'Nothing if it comes back by itself. If it lasts a day, say "Check NASA fires." in the Chiang Rai Today chat.', "GitHub Actions log, step 'Fetch'; " + DESK)
+
+
 def station_gone(notify):
     """Air4Thai not readable by this build (25 Dec 2026): the owner hears within the hour, before the followers do."""
     if os.path.exists(os.path.join(HERE, 'st.json')) or os.path.exists(os.path.join(HERE, 'obs.json')): return
@@ -60,7 +71,7 @@ def station_gone(notify):
 
 def run():
     from notify import notify
-    for f in (line_quota, failed_alerts, logs_saved, station_gone, station_grace):
+    for f in (line_quota, failed_alerts, logs_saved, station_gone, station_grace, fires_gone):
         try: f(notify)
         except Exception as e: print('ops check:', f.__name__, 'skipped,', type(e).__name__)
 

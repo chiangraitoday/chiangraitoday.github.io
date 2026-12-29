@@ -618,7 +618,8 @@ def phuchifa(D, L):
                    f"<td style=\"white-space:nowrap\"><b>{rnd(m['t'])}°C</b>{'' if L == 'th' else '<br><small>' + str(rnd(m['t'] * 9 / 5 + 32)) + '°F</small>'}</td><td>{sky(m['cc'], L)}<br><small>{'rain' if en else 'ฝน'} {m['pp']}%</small></td><td>{air(m['pm'], L)}</td></tr>" for m in mor)
     at = dt.datetime.fromisoformat(H['at']).astimezone(dt.timezone(dt.timedelta(hours=7))) if H.get('at') else None
     n = s.get('fires', 0) if s else 0
-    if n is None: n = 'not known just now' if en else 'ยังไม่ทราบในขณะนี้'   # NASA has not answered for over 12 hours (build.py, fstale)
+    nq = n is None                                                           # NASA has not answered for over 12 hours (build.py, fstale)
+    if nq: n = 'not known just now' if en else 'ยังไม่ทราบในขณะนี้'
     mm = today.month - 1; x = M[mm]
     clear3 = [M[i]['clear'] for i in (11, 0, 1)]; wet = [M[i] for i in (5, 6, 7)]
     if en:
@@ -647,7 +648,7 @@ def phuchifa(D, L):
         btn = "All five hill spots on the live page"
     else:
         head = "<tr><th>วัน</th><th>ต่ำสุดยามเช้า</th><th>ท้องฟ้า</th><th>ฝุ่น</th></tr>"
-        live = (f"<table>{head}{rows}</table><p>จุดความร้อนจากดาวเทียมในรัศมี 20 กม. ใน 24 ชั่วโมงที่ผ่านมา: <b>{n}</b> จุด</p><p class=\"cap\">พยากรณ์อากาศเมื่อ {at:%H:%M} น. ตารางนี้เป็นค่าพยากรณ์ ไม่ใช่ค่าที่วัดบนดอย</p>") if rows else ""
+        live = (f"<table>{head}{rows}</table><p>จุดความร้อนจากดาวเทียมในรัศมี 20 กม. ใน 24 ชั่วโมงที่ผ่านมา: <b>{n}</b>{'' if nq else ' จุด'}</p><p class=\"cap\">พยากรณ์อากาศเมื่อ {at:%H:%M} น. ตารางนี้เป็นค่าพยากรณ์ ไม่ใช่ค่าที่วัดบนดอย</p>") if rows else ""
         title = "อุณหภูมิภูชี้ฟ้าตอนนี้ และพยากรณ์อากาศช่วงพระอาทิตย์ขึ้น"
         desc = "ตอนนี้ภูชี้ฟ้ากี่องศา เช้าวันถัดไปหนาวแค่ไหน ฟ้าโปร่งไหม ฝนตกหรือเปล่า ค่าฝุ่นเท่าไร และพระอาทิตย์ขึ้นกี่โมง พร้อมข้อมูลว่าแต่ละเดือนยามเช้ามักเป็นอย่างไร"
         h1 = "อุณหภูมิภูชี้ฟ้าตอนนี้ และช่วงพระอาทิตย์ขึ้น"
