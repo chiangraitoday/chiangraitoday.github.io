@@ -22,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 BKK = timezone(timedelta(hours=7)); LOG = os.path.join(HERE, '..', '..', 'data', 'reel_log.jsonl')
 URL = os.environ.get('REEL_URL', 'https://chiangraitoday.org/')
-W, H, SC, FPS, PRE, POST = 432, 768, 2.5, 30, 2.1, 1.3       # PRE: the headline's time before 24h is pressed
+W, H, SC, FPS, PRE, POST = 432, 768, 2.5, 30, 2.1, 2.2       # PRE: the headline's time before 24h is pressed; POST: the closing card with the site's address
 BAND = ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous']
 KINDS = ['smoke', 'storm', 'clearing', 'rain']                      # the order they are tried in
 
@@ -64,8 +64,8 @@ def moment(kind, hrs):
 
 
 # Draft wording, English and Thai. Not approved yet: the owner approves it once before anything goes live.
-HEAD = {'en': {'smoke': 'Smoke ahead · peaks {w}', 'storm': 'Thunderstorm {w}', 'clearing': 'The smoke is lifting', 'rain': 'Rain is back · {w}', 'forced': 'The next 24 hours', 'sub': 'Chiang Rai'},
-        'th': {'smoke': 'ฝุ่นควันกำลังมา · สูงสุด{w}', 'storm': 'พายุฝนฟ้าคะนอง {w}', 'clearing': 'ฝุ่นควันกำลังจางลง', 'rain': 'ฝนกลับมาแล้ว · {w}', 'forced': '24 ชั่วโมงข้างหน้า', 'sub': 'เชียงราย'}}
+HEAD = {'en': {'smoke': 'Smoke ahead · peaks {w}', 'storm': 'Thunderstorm {w}', 'clearing': 'The smoke is lifting', 'rain': 'Rain is back · {w}', 'forced': 'The next 24 hours', 'sub': 'Chiang Rai', 'end': 'Free · updated every hour'},
+        'th': {'smoke': 'ฝุ่นควันกำลังมา · สูงสุด{w}', 'storm': 'พายุฝนฟ้าคะนอง {w}', 'clearing': 'ฝุ่นควันกำลังจางลง', 'rain': 'ฝนกลับมาแล้ว · {w}', 'forced': '24 ชั่วโมงข้างหน้า', 'sub': 'เชียงราย', 'end': 'ใช้ฟรี · อัปเดตทุกชั่วโมง'}}
 POST_WORDS = {'en': {'smoke': 'Smoke ahead in Chiang Rai: the air is forecast to peak {w}. The next 24 hours, hour by hour: chiangraitoday.org',
                      'storm': 'Thunderstorm on the way {w} in Chiang Rai. The next 24 hours, hour by hour: chiangraitoday.org',
                      'clearing': 'The smoke is forecast to lift over Chiang Rai. The next 24 hours, hour by hour: chiangraitoday.org',
@@ -114,7 +114,8 @@ READ = '''()=>{const t0=Math.floor(Date.now()/36e5)*36e5,o=[];for(let h=0;h<=24;
 STEP = '''([t,tap,x,y])=>{document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.target&&a.effect.target.closest('#scene')){a.pause();a.currentTime=t}}catch(e){}});
   let d=document.querySelector('.tapdot');if(tap>0){if(!d){d=document.createElement('i');d.className='tapdot';document.body.appendChild(d)}d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=tap}else if(d)d.remove();
   const S=document.querySelector('#say'),c=document.querySelector('#fcH');return [S.classList.contains('fc'),document.querySelector('#say .k').textContent,c&&c.classList.contains('on')?c.innerText.replace(/\\n+/g,' | '):'']}'''
-CSS = ('.crhead{position:fixed;left:18px;right:18px;top:392px;z-index:98;box-sizing:border-box;padding:18px 20px 19px;border-radius:22px;background:rgba(12,24,38,.92);color:#fff;box-shadow:0 14px 40px rgba(8,16,28,.4);pointer-events:none}'
+CSS = ('.crend{opacity:0}.crend div{font-size:33px!important}.crend p{text-transform:none!important;letter-spacing:0!important;margin:8px 0 0!important;font-size:15px!important}'
+       '.crhead{position:fixed;left:18px;right:18px;top:392px;z-index:98;box-sizing:border-box;padding:18px 20px 19px;border-radius:22px;background:rgba(12,24,38,.92);color:#fff;box-shadow:0 14px 40px rgba(8,16,28,.4);pointer-events:none}'
        '.crhead div{font:700 31px/1.18 var(--f-d);letter-spacing:-.01em}.crhead p{margin:0 0 7px;font:600 14px/1 var(--f-b);letter-spacing:.06em;text-transform:uppercase;opacity:.8}'
        '.tapdot{position:fixed;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px rgba(16,32,47,.3);z-index:99;pointer-events:none;transform:translate(-50%,-50%)}')
 
@@ -127,7 +128,7 @@ async def open_page(p, lang='en'):
     return b, pg
 
 
-async def film(pg, info, out, head, sub_):
+async def film(pg, info, out, head, sub_, end_):
     """Show the headline, press 24h and record until the page is back to now. Returns the sound states and the captions the page showed."""
     import mix
     hrs = info['hours']
@@ -135,7 +136,7 @@ async def film(pg, info, out, head, sub_):
         x = hrs[h]; s, r = mix.sun(x['t']); return dict(sun=s, rising=r, wind=x['ws'] or 0, rain=(2 if x['code'] >= 63 else 1) if wet(x) else 0, storm=bool(wet(x) and x['code'] >= 95), pm=x['pm'] or 0)
     now = st(0); s, r = mix.sun(info['now']); now.update(sun=s, rising=r); states = [(0, now), (PRE, now)]
     await pg.add_style_tag(content=CSS)
-    await pg.evaluate("([h,s])=>{const d=document.createElement('div');d.className='crhead';d.innerHTML='<p></p><div></div>';d.firstChild.textContent=s;d.lastChild.textContent=h;document.body.appendChild(d)}", [head, sub_])
+    await pg.evaluate("([h,s,x])=>{const d=document.createElement('div');d.className='crhead';d.innerHTML='<p></p><div></div>';d.firstChild.textContent=s;d.lastChild.textContent=h;document.body.appendChild(d);const e=document.createElement('div');e.className='crhead crend';e.innerHTML='<div></div><p></p>';e.firstChild.textContent='chiangraitoday.org';e.lastChild.textContent=x;document.body.appendChild(e)}", [head, sub_, end_])
     ff = subprocess.Popen([mix.ffmpeg(), '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-crf', '20',
                            '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), out], stdin=subprocess.PIPE)
     j = 0; clicked = False; hour = 0; lastk = None; end = None; caps = []; lastc = ''
@@ -143,7 +144,8 @@ async def film(pg, info, out, head, sub_):
         vt = j / FPS
         if not clicked and vt >= PRE: await pg.evaluate("document.querySelector('#fcB').click()"); clicked = True
         await pg.evaluate("ts=>__tick(ts)", 1000 + vt * 1000)
-        await pg.evaluate("o=>{const d=document.querySelector('.crhead');d.style.opacity=o;d.style.transform='translateY('+((1-o)*-10).toFixed(1)+'px)'}", max(0.0, min(1.0, (PRE - 0.25 - vt) / 0.3)))   # the headline holds, then lifts away just before the press
+        await pg.evaluate("([o,z])=>{const d=document.querySelector('.crhead'),e=document.querySelector('.crend');d.style.opacity=o;d.style.transform='translateY('+((1-o)*-10).toFixed(1)+'px)';e.style.opacity=z;e.style.transform='translateY('+((1-z)*10).toFixed(1)+'px)'}",
+                          [max(0.0, min(1.0, (PRE - 0.25 - vt) / 0.3)), 0.0 if end is None else max(0.0, min(1.0, (vt - end - 0.15) / 0.3))])   # the headline holds, then lifts away just before the press; the site's address closes the reel
         on, k, c = await pg.evaluate(STEP, [vt * 1000, max(0, 1 - abs(vt - PRE + 0.12) / 0.3), info['btn'][0], info['btn'][1]])
         if clicked and on and k != lastk:
             if lastk is not None: hour += 1; states.append((vt, st(min(hour, 24))))
@@ -200,7 +202,7 @@ async def main():
                 for lang in ('en', 'th'):                                   # one reel in each language; the Thai one opens the Thai page afresh
                     if lang != 'en': await b.close(); b, pg = await open_page(p, lang); info = await pg.evaluate(READ)
                     tmp = tempfile.mkdtemp(); v, a, out = (os.path.join(tmp, n) for n in ('video.mp4', 'sound.wav', 'reel.mp4'))
-                    states, total, caps = await film(pg, info, v, words(HEAD, kind, hrs, lang), HEAD[lang]['sub'])
+                    states, total, caps = await film(pg, info, v, words(HEAD, kind, hrs, lang), HEAD[lang]['sub'], HEAD[lang]['end'])
                     used = mix.mix(states, total, a)
                     subprocess.run([mix.ffmpeg(), '-y', '-loglevel', 'error', '-i', v, '-i', a, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
                     post = words(POST_WORDS, kind, hrs, lang)
