@@ -1588,7 +1588,7 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
 // whether a newer page has been built. If so, fetch it past the phone's store and show it. One try per build, so a failed fetch cannot loop.
 {let last=0;const fresh=()=>{if(document.hidden||Date.now()-last<9e4||location.protocol==="file:")return;last=Date.now();
   fetch("/health.json?t="+last,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(h=>{if(!h||!h.gen||!(Date.parse(h.gen)>Date.parse(D.gen)+6e4))return;
-   let seen="";try{seen=sessionStorage.getItem("cr-newer")||""}catch(e){}if(seen===h.gen)return;try{sessionStorage.setItem("cr-newer",h.gen)}catch(e){}
+   let seen="";try{seen=sessionStorage.getItem("cr-newer")||""}catch(e){}if(seen===h.gen)return;try{sessionStorage.setItem("cr-newer",h.gen)}catch(e){return}   /* cannot remember the try: do not reload, or a stale copy would loop */
    fetch(location.pathname,{cache:"reload"}).then(()=>location.reload(),()=>location.reload())}).catch(()=>{})};
  document.addEventListener("visibilitychange",fresh);addEventListener("pageshow",fresh);fresh();
  window.CRfresh=fresh}   // the front screen's minute tick asks too (29 Dec 2026)
@@ -1993,14 +1993,17 @@ q(".wrap").prepend($("bar"));q(".wrap").append($("nextWrap"));q(".wrap").after($
 $("barsHere").append($("alerts"),$("stale"));$("hint").after($("homeTip"));
 {const v=document.createElement("div");v.id="hillViz";$("hlList").before(v)}
 if(nbTab()!==nbView){nbView=nbTab();base()}
-home();foot();$("hillViz").innerHTML=D.hills?hills(1):"";$("home").hidden=false;H.classList.remove("boot");$("nTown").innerHTML=town(c=>c,1);
+home();foot();$("hillViz").innerHTML=D.hills?hills(1):"";$("home").hidden=false;H.classList.remove("boot");$("tiles2")._h=null;   // the tiles were first drawn while hidden, where a picture cannot be measured: the next draw must redo them (the pinned-area map zooms then)
+$("nTown").innerHTML=town(c=>c,1);
 if(cur())swap();home();
 setInterval(()=>{if(!document.hidden&&!cur())home()},6e4);   // the clock tower keeps the time
 // 29 Dec 2026 (review): a tab that stays in view never came back to ask for a newer build, so a desktop window left open showed last night's number as now.
 // Each minute it asks (the asker keeps itself to once in 90 seconds), but never under a playing forecast or an open card. And if no newer build ever comes,
-// the page reloads once when its own data passes 6 hours, so the bar that says the data is old appears.
-setInterval(()=>{if(document.hidden||FCP||cur()||location.protocol==="file:")return;if(window.CRfresh)CRfresh();
-  if(Date.now()-Date.parse(D.gen)>6.1*36e5){let k;try{k=sessionStorage.getItem("cr-old")||"";if(k===D.gen)return;sessionStorage.setItem("cr-old",D.gen)}catch(e){return}location.reload()}},6e4);
+// the page reloads once when its own data is over 6 and a half hours old, so the bar that says the data is old appears.
+// (6.6 hours, because the bar shows from a rounded 7; only once the site answers, so a laptop waking before its wifi does not swap the page for an error; never under the alerts sheet.)
+setInterval(()=>{if(document.hidden||FCP||cur()||$("alSheet")||location.protocol==="file:")return;if(window.CRfresh)CRfresh();
+  if(Date.now()-Date.parse(D.gen)>6.6*36e5){try{if((sessionStorage.getItem("cr-old")||"")===D.gen)return}catch(e){return}
+    fetch("/health.json?o="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok||FCP||cur()||$("alSheet"))return;try{sessionStorage.setItem("cr-old",D.gen)}catch(e){return}location.reload()}).catch(()=>{})}},6e4);
 $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
 // A finger held anywhere on the front screen while the forecast plays does what holding the bar does: it waits. Slide sideways and the hour follows the finger;
 // let go and it plays on. Buttons keep their own taps, and an up-and-down scroll takes the finger away from us (pointercancel), which lets it play on.

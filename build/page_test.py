@@ -21,7 +21,7 @@ if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"
 var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
 MARK = 'const AQ={},WX={};'        # the page's own line just after its data: a variant changes the data in front of it
 # no airport report: the front weather line must fall back to the forecast's temperature and sky
-NOAP = ('D.ap=null;', 'var w=q("#say .w1");if(D.wx&&(!w||w.textContent.trim().length<3))__e.push("no airport report: front weather line is blank");')
+NOAP = ('D.ap=null;', 'var w=q("#say .w1");if(q("#hero .nowline .apm")&&(!w||w.textContent.trim().length<3))__e.push("no airport report: front weather line is blank");')
 # a very smoky evening on the PM2.5 scale: the warning bar carries the advice, so the advice box must not be drawn empty
 # (the clock is moved to 20:30 Chiang Rai time and the data's own times with it, because the fault only showed once the front screen had turned to tomorrow)
 LATE = ('<script>try{localStorage.setItem("cr-scale","th")}catch(e){}(function(){var R=Date,n=R.now(),off=Math.floor((n+252e5)/864e5)*864e5-252e5+20.5*36e5-n;'
