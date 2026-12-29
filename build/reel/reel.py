@@ -2,7 +2,8 @@
 
 Once a morning (.github/workflows/reel.yml) it opens the live page, reads the next 24 hours the page itself would play, and decides
 whether the day has a story. If it has, it presses the page's own 24h button, films the playback frame by frame (1080x1920, 30 a second),
-mixes the sound from kit/ by recipe.json (mix.py), and sends the video to the owner's private Telegram chat (secret TG_ME, the same chat
+mixes the sound from kit/ by recipe.json (mix.py), and sends the video, once in English (US AQI) and once in Thai (PM2.5, Thailand's
+colours), each opening with a headline for the first two seconds, to the owner's private Telegram chat (secret TG_ME, the same chat
 as the evening notes) with what it would have posted. On a day without a story it films nothing and says nothing.
 Every run adds one line to data/reel_log.jsonl, also on quiet days, so the two weeks of practice can be read back.
 
@@ -21,7 +22,7 @@ from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 BKK = timezone(timedelta(hours=7)); LOG = os.path.join(HERE, '..', '..', 'data', 'reel_log.jsonl')
 URL = os.environ.get('REEL_URL', 'https://chiangraitoday.org/')
-W, H, SC, FPS, PRE, POST = 432, 768, 2.5, 30, 1.2, 1.3
+W, H, SC, FPS, PRE, POST = 432, 768, 2.5, 30, 2.1, 1.3       # PRE: the headline's time before 24h is pressed
 BAND = ['Good', 'Moderate', 'Unhealthy for sensitive groups', 'Unhealthy', 'Very unhealthy', 'Hazardous']
 KINDS = ['smoke', 'storm', 'clearing', 'rain']                      # the order they are tried in
 
@@ -49,13 +50,34 @@ def choose(kinds, past, today):
     return next((k for k in kinds if k != ykind), None)
 
 
-def caption(kind, hrs):
-    """Draft words for the post (English). Not approved yet: the owner approves the wording once before anything goes live."""
-    L = [lvl(x['pm']) for x in hrs]; pk = max(range(len(hrs)), key=lambda i: hrs[i]['pm']); t = lambda i: f"{hrs[i]['hr']:02d}:00"
-    if kind == 'smoke': return f"Smoke ahead in Chiang Rai: the air reaches {BAND[L[pk]].lower()} around {t(pk)}. The next 24 hours, hour by hour. chiangraitoday.org"
-    if kind == 'storm': i = next(i for i, x in enumerate(hrs) if i and wet(x) and x['code'] >= 95); return f"Thunderstorm on the way: around {t(i)} in Chiang Rai. The next 24 hours, hour by hour. chiangraitoday.org"
-    if kind == 'clearing': return "The smoke is forecast to lift over Chiang Rai. Watch the next 24 hours, hour by hour. chiangraitoday.org"
-    i = next(i for i, x in enumerate(hrs) if i and wet(x)); return f"Rain is back: around {t(i)} in Chiang Rai, after dry days. The next 24 hours, hour by hour. chiangraitoday.org"
+def when(hrs, i, lang):
+    """'around 18:00', and 'tomorrow' with it when that hour is past midnight."""
+    nxt = datetime.fromtimestamp(hrs[i]['t'] / 1000, BKK).date() != datetime.fromtimestamp(hrs[0]['t'] / 1000, BKK).date(); t = f"{hrs[i]['hr']:02d}:00"
+    return ('พรุ่งนี้ราว ' if nxt else 'ราว ') + t + ' น.' if lang == 'th' else 'around ' + t + (' tomorrow' if nxt else '')
+
+
+def moment(kind, hrs):
+    """The hour a story turns on: the peak for smoke, the first storm hour, the first wet hour. None for the others."""
+    if kind == 'smoke': return max(range(len(hrs)), key=lambda i: hrs[i]['pm'])
+    if kind == 'storm': return next(i for i, x in enumerate(hrs) if i and wet(x) and x['code'] >= 95)
+    if kind == 'rain': return next(i for i, x in enumerate(hrs) if i and wet(x))
+
+
+# Draft wording, English and Thai. Not approved yet: the owner approves it once before anything goes live.
+HEAD = {'en': {'smoke': 'Smoke ahead · peaks {w}', 'storm': 'Thunderstorm {w}', 'clearing': 'The smoke is lifting', 'rain': 'Rain is back · {w}', 'forced': 'The next 24 hours', 'sub': 'Chiang Rai'},
+        'th': {'smoke': 'ฝุ่นควันกำลังมา · สูงสุด{w}', 'storm': 'พายุฝนฟ้าคะนอง {w}', 'clearing': 'ฝุ่นควันกำลังจางลง', 'rain': 'ฝนกลับมาแล้ว · {w}', 'forced': '24 ชั่วโมงข้างหน้า', 'sub': 'เชียงราย'}}
+POST_WORDS = {'en': {'smoke': 'Smoke ahead in Chiang Rai: the air is forecast to peak {w}. The next 24 hours, hour by hour: chiangraitoday.org',
+                     'storm': 'Thunderstorm on the way {w} in Chiang Rai. The next 24 hours, hour by hour: chiangraitoday.org',
+                     'clearing': 'The smoke is forecast to lift over Chiang Rai. The next 24 hours, hour by hour: chiangraitoday.org',
+                     'rain': 'Rain is back {w} in Chiang Rai, after dry days. The next 24 hours, hour by hour: chiangraitoday.org', 'forced': '(a test run: no story today)'},
+              'th': {'smoke': 'ฝุ่นควันกำลังมาที่เชียงราย คาดว่าสูงสุด{w} ดูพยากรณ์ 24 ชั่วโมงข้างหน้าแบบรายชั่วโมงได้ที่ chiangraitoday.org',
+                     'storm': 'พายุฝนฟ้าคะนองกำลังมา {w} ที่เชียงราย ดูพยากรณ์ 24 ชั่วโมงข้างหน้าแบบรายชั่วโมงได้ที่ chiangraitoday.org',
+                     'clearing': 'คาดว่าฝุ่นควันที่เชียงรายจะจางลง ดูพยากรณ์ 24 ชั่วโมงข้างหน้าแบบรายชั่วโมงได้ที่ chiangraitoday.org',
+                     'rain': 'ฝนกลับมาแล้ว {w} ที่เชียงราย หลังจากแห้งมาหลายวัน ดูพยากรณ์ 24 ชั่วโมงข้างหน้าแบบรายชั่วโมงได้ที่ chiangraitoday.org', 'forced': '(ทดสอบ: วันนี้ไม่มีเรื่องเด่น)'}}
+
+
+def words(table, kind, hrs, lang):
+    i = moment(kind, hrs); return table[lang][kind].format(w=when(hrs, i, lang) if i is not None else '')
 
 
 def selftest():
@@ -77,7 +99,11 @@ def selftest():
     assert choose(['smoke'], [dict(date='2026-01-03', chosen='smoke')], '2026-01-05') == 'smoke'
     assert choose(['smoke'], [dict(date='2026-01-05', chosen='smoke')], '2026-01-05') is None    # one a day
     assert choose([], [], '2026-01-05') is None
-    print('reel selftest: all 16 checks right')
+    t0 = int(datetime(2026, 1, 5, 6, tzinfo=BKK).timestamp() * 1000); day = [dict(pm=20 + (150 if i == 13 else 0), pp=90 if i == 20 else 0, code=95 if i == 20 else 1, hr=(6 + i) % 24, t=t0 + i * 3600000) for i in range(25)]
+    assert words(HEAD, 'smoke', day, 'en') == 'Smoke ahead · peaks around 19:00' and words(HEAD, 'smoke', day, 'th') == 'ฝุ่นควันกำลังมา · สูงสุดราว 19:00 น.'
+    assert words(HEAD, 'storm', day, 'en') == 'Thunderstorm around 02:00 tomorrow' and words(HEAD, 'storm', day, 'th') == 'พายุฝนฟ้าคะนอง พรุ่งนี้ราว 02:00 น.'
+    assert words(HEAD, 'clearing', day, 'en') == 'The smoke is lifting' and '{' not in words(POST_WORDS, 'rain', day, 'th') + words(POST_WORDS, 'forced', day, 'en')
+    print('reel selftest: all 19 checks right')
 
 
 STUB = '''(()=>{let q=new Map(),id=0;window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i);
@@ -88,24 +114,28 @@ READ = '''()=>{const t0=Math.floor(Date.now()/36e5)*36e5,o=[];for(let h=0;h<=24;
 STEP = '''([t,tap,x,y])=>{document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.target&&a.effect.target.closest('#scene')){a.pause();a.currentTime=t}}catch(e){}});
   let d=document.querySelector('.tapdot');if(tap>0){if(!d){d=document.createElement('i');d.className='tapdot';document.body.appendChild(d)}d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=tap}else if(d)d.remove();
   const S=document.querySelector('#say'),c=document.querySelector('#fcH');return [S.classList.contains('fc'),document.querySelector('#say .k').textContent,c&&c.classList.contains('on')?c.innerText.replace(/\\n+/g,' | '):'']}'''
-CSS = '.tapdot{position:fixed;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px rgba(16,32,47,.3);z-index:99;pointer-events:none;transform:translate(-50%,-50%)}'
+CSS = ('.crhead{position:fixed;left:18px;right:18px;top:392px;z-index:98;box-sizing:border-box;padding:18px 20px 19px;border-radius:22px;background:rgba(12,24,38,.92);color:#fff;box-shadow:0 14px 40px rgba(8,16,28,.4);pointer-events:none}'
+       '.crhead div{font:700 31px/1.18 var(--f-d);letter-spacing:-.01em}.crhead p{margin:0 0 7px;font:600 14px/1 var(--f-b);letter-spacing:.06em;text-transform:uppercase;opacity:.8}'
+       '.tapdot{position:fixed;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px rgba(16,32,47,.3);z-index:99;pointer-events:none;transform:translate(-50%,-50%)}')
 
 
-async def open_page(p):
+async def open_page(p, lang='en'):
     b = await p.chromium.launch(channel='chrome', args=['--no-sandbox'])           # the Chrome already on the machine; nothing is downloaded
     pg = await b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=SC)
-    await pg.add_init_script(STUB); await pg.goto(URL + '#en', wait_until='load'); await pg.wait_for_timeout(3000)
+    await pg.add_init_script(STUB); await pg.add_init_script("try{localStorage.setItem('cr-scale','%s')}catch(e){}" % ('th' if lang == 'th' else 'us'))   # English in US AQI, Thai in PM2.5 and Thailand's colours
+    await pg.goto(URL + '#' + lang, wait_until='load'); await pg.wait_for_timeout(3000)
     return b, pg
 
 
-async def film(pg, info, out):
-    """Press 24h and record until the page is back to now. Returns the sound states and the captions the page showed."""
+async def film(pg, info, out, head, sub_):
+    """Show the headline, press 24h and record until the page is back to now. Returns the sound states and the captions the page showed."""
     import mix
     hrs = info['hours']
     def st(h):
         x = hrs[h]; s, r = mix.sun(x['t']); return dict(sun=s, rising=r, wind=x['ws'] or 0, rain=(2 if x['code'] >= 63 else 1) if wet(x) else 0, storm=bool(wet(x) and x['code'] >= 95), pm=x['pm'] or 0)
     now = st(0); s, r = mix.sun(info['now']); now.update(sun=s, rising=r); states = [(0, now), (PRE, now)]
     await pg.add_style_tag(content=CSS)
+    await pg.evaluate("([h,s])=>{const d=document.createElement('div');d.className='crhead';d.innerHTML='<p></p><div></div>';d.firstChild.textContent=s;d.lastChild.textContent=h;document.body.appendChild(d)}", [head, sub_])
     ff = subprocess.Popen([mix.ffmpeg(), '-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', str(FPS), '-c:v', 'mjpeg', '-i', '-', '-vf', 'scale=1080:1920', '-c:v', 'libx264', '-crf', '20',
                            '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS), out], stdin=subprocess.PIPE)
     j = 0; clicked = False; hour = 0; lastk = None; end = None; caps = []; lastc = ''
@@ -113,6 +143,7 @@ async def film(pg, info, out):
         vt = j / FPS
         if not clicked and vt >= PRE: await pg.evaluate("document.querySelector('#fcB').click()"); clicked = True
         await pg.evaluate("ts=>__tick(ts)", 1000 + vt * 1000)
+        await pg.evaluate("o=>{const d=document.querySelector('.crhead');d.style.opacity=o;d.style.transform='translateY('+((1-o)*-10).toFixed(1)+'px)'}", max(0.0, min(1.0, (PRE - 0.25 - vt) / 0.3)))   # the headline holds, then lifts away just before the press
         on, k, c = await pg.evaluate(STEP, [vt * 1000, max(0, 1 - abs(vt - PRE + 0.12) / 0.3), info['btn'][0], info['btn'][1]])
         if clicked and on and k != lastk:
             if lastk is not None: hour += 1; states.append((vt, st(min(hour, 24))))
@@ -137,8 +168,8 @@ def send(path, text):
     tok, me = tg_token(os.environ.get('TELEGRAM_TOKEN', '')), os.environ.get('TG_ME', '').strip()
     if not tok or not me: print('reel: no token or chat, nothing sent'); return False
     bd = uuid.uuid4().hex; parts = []
-    for k, v in (('chat_id', me), ('caption', text[:1000]), ('supports_streaming', 'true'), ('width', '1080'), ('height', '1920')):
-        parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode())
+    for k, v in (('chat_id', me), ('caption', text[:1000].encode('utf-8').decode('utf-8', 'ignore')), ('supports_streaming', 'true'), ('width', '1080'), ('height', '1920')):
+        parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode('utf-8'))
     parts.append(f'--{bd}\r\nContent-Disposition: form-data; name="video"; filename="reel.mp4"\r\nContent-Type: video/mp4\r\n\r\n'.encode() + open(path, 'rb').read() + b'\r\n')
     parts.append(f'--{bd}--\r\n'.encode())
     req = urllib.request.Request(f'https://api.telegram.org/bot{tok}/sendVideo', data=b''.join(parts), method='POST', headers={'Content-Type': 'multipart/form-data; boundary=' + bd})
@@ -165,16 +196,19 @@ async def main():
             else: kinds = stories(hrs, [q for q in past if q.get('date') != today]); kind = choose(kinds, past, today); rec.update(kinds=kinds)
             if ok and force and not kind: kind = kinds[0] if kinds else 'forced'
             if kind:
-                tmp = tempfile.mkdtemp(); v, a, out = (os.path.join(tmp, n) for n in ('video.mp4', 'sound.wav', 'reel.mp4'))
-                states, total, caps = await film(pg, info, v)
-                used = mix.mix(states, total, a)
-                subprocess.run([mix.ffmpeg(), '-y', '-loglevel', 'error', '-i', v, '-i', a, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
-                words = caption(kind, hrs) if kind != 'forced' else '(a test run: no story today)'
-                text = (f"Reel practice, {today}. NOT posted anywhere.\nStory: {kind}" + (f" (also: {', '.join(k for k in kinds if k != kind)})" if len(kinds) > 1 else '') +
-                        f"\nOn screen: {'; '.join(caps) or 'no captions'}\nDraft words for the post: {words}")
-                rec.update(chosen=None if kind == 'forced' else kind, forced=force or None, seconds=round(total, 1), captions=caps, sounds=sorted(used), words=words, sent=send(out, text))
-                print('reel:', kind, round(total, 1), 's,', os.path.getsize(out) // 1024, 'KB, captions', caps)
-                if os.environ.get('REEL_KEEP'): os.replace(out, os.environ['REEL_KEEP'])
+                rec.update(chosen=None if kind == 'forced' else kind, forced=force or None, sent={})
+                for lang in ('en', 'th'):                                   # one reel in each language; the Thai one opens the Thai page afresh
+                    if lang != 'en': await b.close(); b, pg = await open_page(p, lang); info = await pg.evaluate(READ)
+                    tmp = tempfile.mkdtemp(); v, a, out = (os.path.join(tmp, n) for n in ('video.mp4', 'sound.wav', 'reel.mp4'))
+                    states, total, caps = await film(pg, info, v, words(HEAD, kind, hrs, lang), HEAD[lang]['sub'])
+                    used = mix.mix(states, total, a)
+                    subprocess.run([mix.ffmpeg(), '-y', '-loglevel', 'error', '-i', v, '-i', a, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
+                    post = words(POST_WORDS, kind, hrs, lang)
+                    text = (f"Reel practice, {today}, {'English' if lang == 'en' else 'Thai'}. NOT posted anywhere.\nStory: {kind}" + (f" (also: {', '.join(k for k in kinds if k != kind)})" if len(kinds) > 1 else '') +
+                            f"\nHeadline: {words(HEAD, kind, hrs, lang)}\nOn screen: {'; '.join(caps) or 'no captions'}\nDraft words for the post: {post}")
+                    rec['sent'][lang] = send(out, text); rec[lang] = dict(headline=words(HEAD, kind, hrs, lang), seconds=round(total, 1), captions=caps, sounds=sorted(used), words=post)
+                    print('reel:', lang, kind, round(total, 1), 's,', os.path.getsize(out) // 1024, 'KB, captions', caps)
+                    if os.environ.get('REEL_KEEP'): os.replace(out, os.environ['REEL_KEEP'].replace('.mp4', f'-{lang}.mp4'))
             else: print('reel: no story today', kinds, rec.get('skipped', ''))
         finally:
             await b.close()

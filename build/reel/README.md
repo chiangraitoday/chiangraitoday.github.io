@@ -2,7 +2,7 @@
 
 Made 28-29 Dec 2026. A short upright video of the site's own 24h forecast play, with sound.
 
-- `reel.py` is the morning run. It is a **practice run**: on a day with a story it films the live page and sends the video only to the owner's private Telegram chat. It posts nothing. The story rules are at the top of the file; `python3 reel.py selftest` checks them.
+- `reel.py` is the morning run. It is a **practice run**: on a day with a story it films the live page and sends the video only to the owner's private Telegram chat. It posts nothing. Each story day gives two reels, English (US AQI) and Thai (PM2.5, Thailand's colours), and each opens with a headline for its first two seconds (`HEAD` in the file; the words for the post are in `POST_WORDS`; all of it draft until the owner approves it). The story rules are at the top of the file; `python3 reel.py selftest` checks them and the wording.
 - `reel.yml.txt` is the workflow that runs it at 06:40. Workflow files can only be changed on GitHub's website, so the working copy is `.github/workflows/reel.yml`, pasted there by hand. Keep the two the same.
 - `data/reel_log.jsonl` gets one line a run, also on quiet days.
 - `mix.py` builds the soundtrack from `kit/` by the rules in `recipe.json`: which sound plays under which weather and how loud. Change a rule there and every later reel follows.
