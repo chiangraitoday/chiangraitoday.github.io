@@ -50,12 +50,17 @@ var sw=d.documentElement.scrollWidth;if(sw>W+1)out.push("page scrolls sideways b
 var own=function(e){for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.nodeValue.trim())return 1;return 0};
 var boxed=function(e){for(e=e.parentElement;e&&e!==d.documentElement;e=e.parentElement)if(getComputedStyle(e).overflowX!=="visible")return 1;return 0};
 var nm=function(e){return e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(typeof e.className==="string"&&e.className.trim()?"."+e.className.trim().split(/\s+/)[0]:"")+" '"+e.textContent.trim().slice(0,24)+"'"};
-var L=d.body.querySelectorAll("*");for(var i=0;i<L.length;i++){var e=L[i];if(e.namespaceURI!=="http://www.w3.org/1999/xhtml"||e.id==="pagefit"||!own(e))continue;
+var L=d.body.querySelectorAll("*");for(var i=0;i<L.length;i++){var e=L[i];if(e.namespaceURI!=="http://www.w3.org/1999/xhtml"||!own(e))continue;
 var cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility!=="visible"||+cs.opacity===0)continue;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
 var why="";if(r.left<W&&r.right>W+1&&!boxed(e))why="runs off the right edge";else if(r.left<-1&&r.right>0&&!boxed(e))why="runs off the left edge";
 else if(cs.overflowX==="hidden"&&cs.textOverflow!=="ellipsis"&&e.scrollWidth>e.clientWidth+1)why="text is cut off";
 if(why&&n++<4)out.push(why+": "+nm(e))}if(n>4)out.push("and "+(n-4)+" more")}catch(x){out=["fit test stopped: "+x.message]}
-var p=d.createElement("pre");p.id="pagefit";p.textContent=JSON.stringify({w:W,bad:out});d.body.appendChild(p)},1500)})</script>"""
+parent.postMessage("pagefit"+JSON.stringify({w:W,bad:out}),"*")},1500)})</script>"""
+# headless Chrome will not open a window as narrow as a phone (first push, 29 Dec 2026: nothing under 500 px was measured), so the page
+# is shown inside a frame of the width wanted, as a phone would lay it out, and sends its answer out to the page that holds the frame
+FRAME = ('<!doctype html><meta charset="utf-8"><body style="margin:0"><iframe src="pagefit_tmp.html#@L" style="width:@Wpx;height:800px;border:0"></iframe>'
+         '<script>addEventListener("message",function(e){if(typeof e.data==="string"&&e.data.indexOf("pagefit")===0&&!document.getElementById("pagefit")){'
+         'var p=document.createElement("pre");p.id="pagefit";p.textContent=e.data.slice(7);document.body.appendChild(p)}})</script>')
 
 
 def fit(exe, src, lang, width):
@@ -65,10 +70,12 @@ def fit(exe, src, lang, width):
     s = open(path, encoding='utf-8').read()
     if '</body>' not in s: return None
     tmp = os.path.join(os.path.dirname(path), 'pagefit_tmp.html')      # beside the page, so its own links to pictures and styles still work
+    frame = os.path.join(os.path.dirname(path), 'pagefit_frame.html')
     open(tmp, 'w', encoding='utf-8').write(s.replace('</body>', FIT + '</body>', 1))
+    open(frame, 'w', encoding='utf-8').write(FRAME.replace('@L', lang).replace('@W', str(width)))
     try:
-        r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--mute-audio', '--hide-scrollbars', f'--window-size={width},800', '--virtual-time-budget=6000',
-                            '--dump-dom', 'file://' + os.path.abspath(tmp) + '#' + lang], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60)
+        r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--mute-audio', '--hide-scrollbars', '--window-size=1400,900', '--virtual-time-budget=6000',
+                            '--dump-dom', 'file://' + os.path.abspath(frame)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60)
         m = re.search(r'<pre id="pagefit">(.*?)</pre>', r.stdout.decode('utf-8', 'replace'), re.S)
         if not m: return None
         import json
@@ -76,7 +83,8 @@ def fit(exe, src, lang, width):
         return x['bad'] if abs(x['w'] - width) <= 2 else None
     except (subprocess.TimeoutExpired, OSError, ValueError, KeyError): return None
     finally:
-        if os.path.exists(tmp): os.remove(tmp)
+        for f in (tmp, frame):
+            if os.path.exists(f): os.remove(f)
 
 
 def fit_all(exe):
