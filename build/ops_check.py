@@ -42,6 +42,14 @@ def logs_saved(notify):
                'Tell Claude in the Chiang Rai Today chat; the logs feed the forecast scores and cannot be rebuilt later.', "GitHub Actions, step 'Keep the forecast log'")
 
 
+def station_grace(notify):
+    """Air4Thai's certificate has run out and this build read it under the guarded grace (a4ssl.py, 29 Dec 2026): the owner hears once a day."""
+    try: m = json.load(open(os.path.join(HERE, 'a4_grace.json')))
+    except Exception: return
+    notify(f'a4grace-{datetime.now(BKK):%Y-%m-%d}', 'City air station', f"Air4Thai's certificate ran out on {m['expired'][:10]}. The build is reading it anyway: day {m['day']} of {m['of']}. Its name and its signer are still checked; only the date is forgiven.",
+           f"Nothing today. It ends by itself the day Air4Thai renews. If they have not by {m['until'][:10]}, measured air stops again: then say \"Check Air4Thai.\" in the Chiang Rai Today chat.", "GitHub Actions log, step 'Fetch'; build/a4ssl.py")
+
+
 def station_gone(notify):
     """Air4Thai not readable by this build (25 Dec 2026): the owner hears within the hour, before the followers do."""
     if os.path.exists(os.path.join(HERE, 'st.json')) or os.path.exists(os.path.join(HERE, 'obs.json')): return
@@ -51,7 +59,7 @@ def station_gone(notify):
 
 def run():
     from notify import notify
-    for f in (line_quota, failed_alerts, logs_saved, station_gone):
+    for f in (line_quota, failed_alerts, logs_saved, station_gone, station_grace):
         try: f(notify)
         except Exception as e: print('ops check:', f.__name__, 'skipped,', type(e).__name__)
 

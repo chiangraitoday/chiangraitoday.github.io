@@ -11,6 +11,7 @@ Rule 2 puts a new reading on the page soon after Air4Thai posts it, instead of w
 If the live page cannot be read, it builds. If Air4Thai cannot be reached, only rule 1 applies. Never fails the job.
 Added 16 Dec 2026; the 24-hour feed added 17 Dec, after the first night showed the hourly feed alone posts too late."""
 import json, os, ssl, sys, urllib.request
+import a4ssl   # the one door to Air4Thai (see a4ssl.py)
 from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
 BKK = timezone(timedelta(hours=7))
@@ -39,7 +40,7 @@ def ctx():
 def day_newest():
     """Time of the newest 24-hour reading for 57t in Air4Thai's app feed."""
     u = "https://air4thai.pcd.go.th/forappV2/getAQI_JSON.php"
-    st = {s["stationID"]: s for s in json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40, context=ctx()))["stations"]}
+    st = {s["stationID"]: s for s in json.load(a4ssl.urlopen(urllib.request.Request(u, headers=UA), timeout=40))["stations"]}
     last = st["57t"]["AQILast"]
     return datetime.fromisoformat(f'{last["date"]}T{last["time"][:5]}').replace(tzinfo=BKK)
 
@@ -48,7 +49,7 @@ def station_newest():
     today = datetime.now(BKK).date()
     u = ("https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID=57t&param=PM25&type=hr"
          f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
-    rows = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=30, context=ctx()))["stations"][0]["data"]
+    rows = json.load(a4ssl.urlopen(urllib.request.Request(u, headers=UA), timeout=30))["stations"][0]["data"]
     from readings import clean                                      # the same readings the page will show
     good = clean({r["DATETIMEDATA"][:16].replace(" ", "T"): r.get("PM25") for r in rows if r.get("DATETIMEDATA")}, datetime.now(BKK).replace(tzinfo=None))
     return datetime.fromisoformat(max(good)).replace(tzinfo=BKK) if good else None

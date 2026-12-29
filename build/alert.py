@@ -140,7 +140,7 @@ def reading_live():
         u = ("https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID=57t&param=PM25&type=hr"
              f"&stime=00&etime=23&sdate={today - timedelta(days=1)}&edate={today}")
         req = urllib.request.Request(u, headers={"User-Agent": "ChiangRaiToday community page"})
-        rows = json.load(urllib.request.urlopen(req, timeout=30, context=ctx))["stations"][0]["data"]
+        rows = json.load(__import__("a4ssl").urlopen(req, timeout=30))["stations"][0]["data"]
         return last_two({r["DATETIMEDATA"][:16].replace(" ", "T"): r.get("PM25") for r in rows if r.get("DATETIMEDATA")})
     except Exception as e:
         print("alert: station fetch failed,", type(e).__name__)

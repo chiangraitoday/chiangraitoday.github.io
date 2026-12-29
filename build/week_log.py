@@ -25,7 +25,7 @@ def recipe(k, d, base, g, w):
 def maesai(d, now, g):
     ctx = ssl.create_default_context(); ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN; ctx.load_verify_locations(os.path.join(HERE, 'le-chain.pem'))   # as obs_fetch.py
     q = urllib.request.Request(S73 % (d - dt.timedelta(8), d), headers={'User-Agent': 'ChiangRaiToday community page'})
-    P = {dt.datetime.fromisoformat(x['DATETIMEDATA']): x['PM25'] for x in json.load(urllib.request.urlopen(q, timeout=60, context=ctx))['stations'][0]['data'] if x.get('PM25') is not None and 0 <= x['PM25'] < 1000}
+    P = {dt.datetime.fromisoformat(x['DATETIMEDATA']): x['PM25'] for x in json.load(__import__('a4ssl').urlopen(q, timeout=60))['stations'][0]['data'] if x.get('PM25') is not None and 0 <= x['PM25'] < 1000}
     h1 = max(P)
     if now.replace(tzinfo=None) - h1 > dt.timedelta(hours=6): raise ValueError('station too old')
     ob = [P[t] for i in range(24) if (t := h1 - dt.timedelta(hours=i)) in P]; days = []

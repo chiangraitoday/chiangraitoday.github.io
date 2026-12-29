@@ -27,7 +27,7 @@ def stations():
     """24-hour averages, as in the 09:00 reports: {id: PM2.5}."""
     ctx = ssl.create_default_context(); ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN; ctx.load_verify_locations(os.path.join(HERE, 'le-chain.pem'))   # as obs_fetch.py
     q = urllib.request.Request('https://air4thai.pcd.go.th/forappV2/getAQI_JSON.php', headers=UA); o = {}; ids = {v: k for k, v in NB.items()}
-    for s in json.load(urllib.request.urlopen(q, timeout=40, context=ctx))['stations']:
+    for s in json.load(__import__('a4ssl').urlopen(q, timeout=40))['stations']:
         k = ids.get(s.get('stationID'))
         try: v = float(s['AQILast']['PM25']['value'])
         except Exception: continue

@@ -118,7 +118,7 @@ def _ctx():
 
 def st_get(sid, a, b):
     u = f"https://air4thai.pcd.go.th/webV2/history/api/data.php?stationID={sid}&param=PM25&type=hr&stime=00&etime=23&sdate={a}&edate={b}"
-    j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=40, context=_ctx()))
+    j = json.load(__import__("a4ssl").urlopen(urllib.request.Request(u, headers=UA), timeout=40))
     return {x['DATETIMEDATA'][:13].replace(' ', 'T') + ':00': num(x.get('PM25')) for x in j['stations'][0]['data']}
 
 
