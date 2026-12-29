@@ -618,6 +618,7 @@ def phuchifa(D, L):
                    f"<td style=\"white-space:nowrap\"><b>{rnd(m['t'])}°C</b>{'' if L == 'th' else '<br><small>' + str(rnd(m['t'] * 9 / 5 + 32)) + '°F</small>'}</td><td>{sky(m['cc'], L)}<br><small>{'rain' if en else 'ฝน'} {m['pp']}%</small></td><td>{air(m['pm'], L)}</td></tr>" for m in mor)
     at = dt.datetime.fromisoformat(H['at']).astimezone(dt.timezone(dt.timedelta(hours=7))) if H.get('at') else None
     n = s.get('fires', 0) if s else 0
+    if n is None: n = 'not known just now' if en else 'ยังไม่ทราบในขณะนี้'   # NASA has not answered for over 12 hours (build.py, fstale)
     mm = today.month - 1; x = M[mm]
     clear3 = [M[i]['clear'] for i in (11, 0, 1)]; wet = [M[i] for i in (5, 6, 7)]
     if en:

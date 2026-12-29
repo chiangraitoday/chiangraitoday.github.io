@@ -154,7 +154,7 @@ function tileAges(){const T=L[lang],F=D.fresh||{},now=Date.now(),up=s=>s.charAt(
   qa("#tiles2 .ta").forEach(e=>e.remove());
   const put=(k,x)=>{const b=q(`#tiles2 [data-go="${k}"]`);if(!b)return;const e=document.createElement("small");e.className="ta";e.textContent=x;(q("small",b)||q("strong",b)||q("h3",b)).after(e)};
   Object.entries({airSec:["obs","fc"],weekSec:["fc"],nbSec:["nb"],wlSec:["wl"],hillSec:["hills"]}).forEach(([k,a])=>{const o=a.filter(x=>F[x]&&F[x][0]&&F[x][1]&&(now-Date.parse(F[x][0]))/6e4>F[x][1]).map(x=>Date.parse(F[x][0])+(x==="obs"?36e5:0));if(o.length)put(k,up(T.frLate)+": "+tm(Math.min(...o)))});
-  if(F.fire&&F.fire[0])put("fireSec",up(T.frFireAt(tm(Date.parse(F.fire[0])))))}
+  if(D.fire.stale)put("fireSec",up(T.ageFireQ)+" "+tm(Date.parse(D.fire.stale)));else if(F.fire&&F.fire[0])put("fireSec",up(T.frFireAt(tm(Date.parse(F.fire[0])))))   /* no fire list for over 12 hours: the tile says when NASA last answered, not when the last fire in an old list was seen */}
 setInterval(()=>{try{tileAges()}catch(e){}},6e4);
 // Play the forecast (28 Dec 2026): a button at the top of the front screen's lines runs the front picture through the hours ahead, like the time-lapse of a weather app,
 // then glides back to now. It is only a picture of the forecast the page already gives: the hourly air forecast for the number and the haze,

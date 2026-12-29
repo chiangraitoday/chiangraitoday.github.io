@@ -123,7 +123,7 @@ def smoke_event(D, now):
 def fire_event(D, now):
     import math
     F, M = D.get('fire') or {}, D.get('map') or {}
-    if not M.get('cities'): return None
+    if not M.get('cities') or F.get('stale'): return None      # no fire list for over 12 hours: nothing to report, and nothing to call quiet
     cx, cy = M['cities'][0][0], M['cities'][0][1]
     pts = F.get('pts') or []
     W = D.get('wx') or {}

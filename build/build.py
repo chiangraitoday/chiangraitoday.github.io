@@ -159,6 +159,14 @@ W, H = 705, 500
 px = lambda lon, lat: (round((lon - 97.5) / 4.5 * W), round((21.5 - lat) / 3 * H))
 geo = {k: shape(v) for k, v in json.load(open('geo.json')).items()}
 seen = {}; newest_fire = None        # newest detection of any confidence in the two-day download, for the page's how-fresh list
+# NASA not heard from for over 12 hours (fetch.sh kept the old list): nothing is counted from it, because the page counts the last 24 hours and an old list
+# would read as "few fires". fstale is when NASA last answered; the page then says "no fire data since ..." (29 Dec 2026).
+fat = [open(f'fat_{S}.txt').read().strip() for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT') if os.path.exists(f'fat_{S}.txt')]
+fstale = None
+try:
+    if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 12 * 3600: fstale = min(fat)
+except Exception as e:
+    print('fire list age not read:', type(e).__name__)
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
         t = datetime.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc)
@@ -168,6 +176,7 @@ for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
         key = (round(lat / 0.01), round(lon / 0.01))            # about 1 km cells: one fire seen twice counts once
         frp = float(r['frp'] or 0)
         if key not in seen or frp > seen[key][2]: seen[key] = (lat, lon, frp, t)
+if fstale: seen = {}; print('fires: NASA last answered', fstale, '- nothing counted, the page says so')
 # Nearest town for each fire, so a reader can tap a dot and see roughly where it is. towns.json: GeoNames (CC BY 4.0).
 import math
 towns = json.load(open('towns.json', encoding='utf-8')) if os.path.exists('towns.json') else []
@@ -218,7 +227,7 @@ uy = (now.date() - datetime.timedelta(days=1)).isoformat(); cells = set()
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
         if r['acq_date'] == uy and r.get('confidence') != 'l': cells.add((round(float(r['latitude']) / 0.01), round(float(r['longitude']) / 0.01)))
-if cells or uy not in yr or yr[uy][1] is None: yr[uy] = [yr.get(uy, [None, None])[0], max(len(cells), yr.get(uy, [None, 0])[1] or 0)]
+if not fstale and (cells or uy not in yr or yr[uy][1] is None): yr[uy] = [yr.get(uy, [None, None])[0], max(len(cells), yr.get(uy, [None, 0])[1] or 0)]   # an old list may hold only part of yesterday: no number is better than a low one
 year = None
 if yr:
     last = datetime.date.fromisoformat(max(yr)); ks = [(last - datetime.timedelta(days=364 - i)).isoformat() for i in range(365)]
@@ -247,7 +256,7 @@ hills = json.load(open('hills.json', encoding='utf-8')) if os.path.exists('hills
 if hills:
     for sp in hills['spots']:
         sp['x'], sp['y'] = px(sp['lon'], sp['lat'])
-        sp['fires'] = sum(1 for la, lo, _, _ in seen.values() if math.hypot((la - sp['lat']) * 111.2, (lo - sp['lon']) * 111.2 * math.cos(math.radians(sp['lat']))) <= 20)
+        sp['fires'] = None if fstale else sum(1 for la, lo, _, _ in seen.values() if math.hypot((la - sp['lat']) * 111.2, (lo - sp['lon']) * 111.2 * math.cos(math.radians(sp['lat']))) <= 20)   # None: not known
 # Air by neighbourhood (nb.json from GISTDA): area estimates, plus the district outlines for the province map.
 nb = json.load(open('nb.json', encoding='utf-8')) if os.path.exists('nb.json') else None
 if nb and os.path.exists('nbmap.json'): nb['map'] = json.load(open('nbmap.json'))
@@ -260,7 +269,7 @@ D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
             "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa')},   # spike log only
      "aq": {"time": times, "pm": pm, "obsUntil": T, "obsPrev": bool(T and (datetime.datetime.fromisoformat(T) - datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M') in Oh), "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
-     "fire": {"pts": pts, "by": by, "n": nfire, "towns": ftowns}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
+     "fire": {"pts": pts, "by": by, "n": nfire, "towns": ftowns, **({"stale": fstale} if fstale else {})}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),
      "river": (json.load(open('river.json')) if os.path.exists('river.json') else None), "riverPts": (json.load(open('river_pts.json', encoding='utf-8')) if os.path.exists('river_pts.json') else None), "kokmap": (json.load(open('kokmap.json', encoding='utf-8')) if os.path.exists('kokmap.json') else None), "wl": wl,
      "city": (json.load(open('city.json', encoding='utf-8')) if wl and os.path.exists('city.json') else None),
      "year": year, "race": race, "fy": fy, "hills": hills, "nb": nb, "log": log, "score": score, "map": {"paths": json.load(open('map.json')), "cities": cities}}
@@ -308,7 +317,6 @@ health = {"gen": D['gen'], "src": {
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
 D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'), ('eq', 'earthquake list'))}   # the page's own "how fresh" list
 D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault
-fat = [open(f'fat_{S}.txt').read().strip() for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT') if os.path.exists(f'fat_{S}.txt')]
 if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 1800: D['fresh']['fire'].append(min(fat))   # a reused list: when NASA was last really asked
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
 import tplsrc
