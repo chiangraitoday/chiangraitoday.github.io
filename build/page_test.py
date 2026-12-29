@@ -3,6 +3,9 @@ Looks at the English and the Thai front page the way a reader does: the headline
 and the fire map are there, and the alerts sheet opens and closes. If something essential is missing it exits 1, the publish stops and
 the last good page stays up; GitHub then emails, and the outside timer raises its alarm when the page is 3 hours old.
 A script error that leaves all of that working only stops a push (a change of code), never an hourly build.
+On a push (and on a run by hand) it also looks at three more things, each of which only ever stops a push (29 Dec 2026, after a review
+found the test would have caught none of that day's faults): the forecast Play button starts and stops and leaves the screen as it was;
+a page with no airport report still has a weather line; a very smoky evening page draws no empty advice box.
 If Chrome itself is missing or does not answer, it says so and lets the build through: a broken test must not freeze the page."""
 import html, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,15 +16,43 @@ LOOK = '''<script>addEventListener("load",function(){setTimeout(function(){var q
 try{var t=function(s){var e=q(s);return e?e.textContent.trim():""};
 if(t(".verdict").length<3)r.push("headline empty");if(!/^[0-9–]+$/.test(t(".disc .v")))r.push("circle has no number");
 if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
-var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
+/*EXTRA*/var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
 }catch(x){r.push("test stopped: "+x.message)}
-var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)},1500)})</script>'''
+var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
+MARK = 'const AQ={},WX={};'        # the page's own line just after its data: a variant changes the data in front of it
+# no airport report: the front weather line must fall back to the forecast's temperature and sky
+NOAP = ('D.ap=null;', 'var w=q("#say .w1");if(D.wx&&(!w||w.textContent.trim().length<3))__e.push("no airport report: front weather line is blank");')
+# a very smoky evening on the PM2.5 scale: the warning bar carries the advice, so the advice box must not be drawn empty
+# (the clock is moved to 20:30 Chiang Rai time and the data's own times with it, because the fault only showed once the front screen had turned to tomorrow)
+LATE = ('<script>try{localStorage.setItem("cr-scale","th")}catch(e){}(function(){var R=Date,n=R.now(),off=Math.floor((n+252e5)/864e5)*864e5-252e5+20.5*36e5-n;'
+        'Date=class extends R{constructor(...a){a.length?super(...a):super(R.now()+off)}static now(){return R.now()+off}}})()</script>')
+SMOKY = ('{D.gen=new Date(Date.now()-12e5).toISOString();D.fcAt=D.gen;const k=new Date(Date.now()+252e5-36e5).toISOString().slice(0,13)+":00";D.aq.obsUntil=k;if(D.st)D.st.time=k;'
+         'const i=D.aq.time.indexOf(k);for(let j=Math.max(0,i-8);j<i+30&&j<D.aq.pm.length;j++)D.aq.pm[j]=160}',
+         'var a=q("#say .ad");if(a&&getComputedStyle(a).display!=="none"&&a.getBoundingClientRect().height>4&&!a.textContent.trim())__e.push("smoky page: empty advice box is drawn");'
+         'if(!/^[0-9]+$/.test(t("#say .n b")))__e.push("smoky page: no number on the front screen");')
+# (headless Chrome in this mode draws only one animation frame, so for this look alone the page's frame clock is driven by a timer)
+TICK = '<script>requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},16)};cancelAnimationFrame=clearTimeout</script>'
+# the Play button: starts (timeline appears, words say forecast), stops on a second tap, and the lines come back exactly
+PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(!q("#fcT")||!q("#say").classList.contains("fc"))__e.push("Play did not start");'
+        'else{PLAYING=1;setTimeout(function(){try{if(q("#say").textContent===k0)__e.push("Play started but the words did not change");q("#fcB").click();'
+        'setTimeout(function(){try{if(q("#fcT")||q("#say").classList.contains("fc"))__e.push("Play did not stop");else if(q("#say").textContent!==k0)__e.push("after Play the front screen is not as it was")}catch(x){__e.push("Play test: "+x.message)}done()},1800)'
+        '}catch(x){__e.push("Play test: "+x.message);done()}},900)}}')
 
 
-def look(exe, src, lang):
+def look(exe, src, lang, variant=None):
     s = open(os.path.join(SITE, src), encoding='utf-8').read()
     tmp = os.path.join(SITE, 'pagetest_tmp.html')
-    s = s.replace('<head>', '<head>' + CATCH, 1).replace('</body>', LOOK + '</body>', 1)
+    lk, head = LOOK, CATCH
+    if variant:
+        if variant is SMOKY: head += LATE
+        if variant is PLAY: head += TICK
+        pre, extra = variant
+        if pre:
+            if s.count(MARK) != 1: return None           # the page changed shape: this extra look is skipped, never failed
+            s = s.replace(MARK, pre + '\n' + MARK, 1)
+        lk = lk.replace('/*EXTRA*/', extra, 1)
+        if 'PLAYING=1' in extra: lk = lk.replace('var q=function', 'var PLAYING=0,q=function', 1).replace('/*AFTER*/done()', 'if(!PLAYING)done()', 1)
+    s = s.replace('<head>', '<head>' + head, 1).replace('</body>', lk + '</body>', 1)
     open(tmp, 'w', encoding='utf-8').write(s)
     try:
         for _ in range(2):
@@ -51,6 +82,13 @@ def main():
         push = os.environ.get('GITHUB_EVENT_NAME') == 'push'
         print(f"page test: {lang}: {'; '.join(r['bad']) or 'ok'}" + (f" | script errors: {'; '.join(r['err'])}" if r['err'] else ''))
         if r['bad'] or (r['err'] and push): stop = 1
+        if push or not os.environ.get('GITHUB_ACTIONS'):      # the three extra looks: on a push, or by hand; never on the hourly build
+            for name, v in (('play', PLAY), ('no airport report', NOAP), ('smoky evening', SMOKY)):
+                x = look(exe, src, lang, v)
+                if x is None: print(f'page test: {lang}: {name}: not tested'); continue
+                bad = x['bad'] + x['err']
+                print(f"page test: {lang}: {name}: {'; '.join(bad) or 'ok'}")
+                if bad: stop = 1
     if stop: print('page test: not published, the last good page stays up')
     return stop
 
