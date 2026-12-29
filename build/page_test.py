@@ -51,9 +51,9 @@ PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(
 # how the pages fit: run inside the page at one screen width; returns the width Chrome really gave and what does not fit
 FIT_STOPS = False                                    # True: a page that does not fit stops a push. False: it is only reported
 STATES = 0                                           # how many states were measured in all: a page as it opens, each card, the alerts sheet, folded parts open
-# A planted fault, to prove on GitHub's own machine that the check can see one: while ../data/pagefit_plant.flag exists, every copy that is
+# A planted fault, to prove on GitHub's own machine that the check can see one: while build/pagefit_plant.flag exists, every copy that is
 # measured gets one line far too wide for a phone. The published page is never touched. Each look should then report it; remove the flag afterwards.
-PLANT = os.path.exists(os.path.join(HERE, '..', 'data', 'pagefit_plant.flag'))
+PLANT = os.path.exists(os.path.join(HERE, 'pagefit_plant.flag'))      # in build/, not data/: a push that only touches data/ starts no build
 PLANTED = '<p id="pagefitPlant" style="white-space:nowrap;margin:0">' + 'ทดสอบบรรทัดที่ยาวเกินหน้าจอ ' * 12 + '</p>'
 FIT_FRONT, FIT_GUIDE = (320, 360, 390, 768, 1280), (360, 1280)
 FIT = r"""<script>@FONTSaddEventListener("load",function(){setTimeout(function(){var d=document,W=innerWidth,out=[],seen={},states=0,q=function(s){return d.querySelector(s)};
