@@ -263,6 +263,17 @@ a{color:var(--accent)}
   <a class="totop" id="toTop" href="#top" hidden></a>
 </div>
 <script>
+// Dates and numbers in words (29 Dec 2026). Each call to toLocaleDateString, toLocaleTimeString or a number's toLocaleString used to build a new
+// formatter, which costs far more than using one: about a fifth of the start-up work on a slow phone. The formatters are now kept and reused.
+// The words that come out are exactly the same; anything unusual (a style option, a bad date, an error) goes to the browser's own method.
+try{const DF=new Map(),NF=new Map(),has=(o,ks)=>ks.some(k=>o[k]!==undefined),
+ mk=(orig,need,dflt)=>function(l,o){try{if(isNaN(this)||(o!=null&&(typeof o!=="object"||has(o,["dateStyle","timeStyle"]))))return orig.call(this,l,o);
+   const k=need[0]+"|"+(typeof l==="string"?l:JSON.stringify(l))+"|"+(o?JSON.stringify(o):"");let f=DF.get(k);
+   if(!f){const z=Object.assign({},o);if(!has(z,need))for(const d of dflt)z[d]="numeric";f=new Intl.DateTimeFormat(l,z);DF.set(k,f)}return f.format(this)}catch(e){return orig.call(this,l,o)}};
+ Date.prototype.toLocaleDateString=mk(Date.prototype.toLocaleDateString,["weekday","year","month","day"],["year","month","day"]);
+ Date.prototype.toLocaleTimeString=mk(Date.prototype.toLocaleTimeString,["dayPeriod","hour","minute","second","fractionalSecondDigits"],["hour","minute","second"]);
+ const n0=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,o){try{const k=(typeof l==="string"?l:JSON.stringify(l))+"|"+(o?JSON.stringify(o):"");let f=NF.get(k);if(!f){f=new Intl.NumberFormat(l,o);NF.set(k,f)}return f.format(this)}catch(e){return n0.call(this,l,o)}};
+}catch(e){}
 const D=__DATA__;
 const UNC=!!(D.aq&&D.aq.adj&&D.aq.adj.unc);   // stopgap 22 Dec 2026: model and station far apart, forecast marked uncertain (build.py UNC)
 const L={
@@ -533,7 +544,7 @@ const scaleByLang=()=>{if(!FRONT()||/[?&](og|card)=/.test(location.search))retur
 const tipAt=(tip,box,fx,fy,html)=>{tip.innerHTML=html.replace(/<\/b>\s*·\s*/,"</b>");tip.hidden=false;const bw=box.clientWidth,bh=box.clientHeight,tw=tip.offsetWidth,th=tip.offsetHeight,x=fx*bw,y=fy*bh;tip.style.left=Math.max(4,Math.min(bw-tw-4,x-tw/2))+"px";tip.style.top=(y-th-12<0?y+12:y-th-12)+"px"};
 const ALI={q:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2-6 3 12 3-9 2 5 2-2h4"/></svg>',w:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 9c2.5-2.5 4.5-2.5 7 0s4.500 2.500 7 0 4-2 6 0M2 16c2.5-2.5 4.500-2.500 7 0s4.500 2.500 7 0 4-2 6 0"/></svg>',a:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.200v.1"/></svg>'};
 const SHUT={};
-let fView="map",eqView="now",eqSig=null,EQS=null,eqAsk=0;
+let fView="map",eqView="now",eqSig=null,EQS=D.eqs||null,eqAsk=0;   /* the quake map outlines and history now come inside the page (29 Dec 2026): fetching them afterwards redrew every card a second time on each visit */
 const M_CITIES=[[99.83,19.91,"Chiang Rai","เชียงราย",1],[98.99,18.79,"Chiang Mai","เชียงใหม่"],[96.08,21.97,"Mandalay","มัณฑะเลย์"],[99.60,21.29,"Kengtung","เชียงตุง"],[96.13,19.75,"Naypyidaw","เนปยีดอ"]];
 let unit=(()=>{if(/[?&]og=/.test(location.search))return "c";try{const u=localStorage.getItem("cr-unit");if(u==="c"||u==="f")return u}catch(e){}if(/^https?:$/.test(location.protocol)&&/^\/th\/?$/.test(location.pathname))return "c";return "c"})();   // °C first for everyone (the owner, 28 Dec 2026); °F stays one tap away and is remembered
 const abt=a=>a&&a.length?`<details class="in ab"><summary>${L[lang].abtS}</summary><ul>${a.map(x=>`<li>${x}</li>`).join("")}</ul></details>`:"";

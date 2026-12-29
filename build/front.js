@@ -382,9 +382,10 @@ q(".wrap").prepend($("bar"));q(".wrap").append($("nextWrap"));q(".wrap").after($
 $("barsHere").append($("alerts"),$("stale"));$("hint").after($("homeTip"));
 {const v=document.createElement("div");v.id="hillViz";$("hlList").before(v)}
 if(nbTab()!==nbView){nbView=nbTab();base()}
-home();foot();$("hillViz").innerHTML=D.hills?hills(1):"";$("home").hidden=false;H.classList.remove("boot");$("tiles2")._h=null;   // the tiles were first drawn while hidden, where a picture cannot be measured: the next draw must redo them (the pinned-area map zooms then)
+$("home").hidden=false;H.classList.remove("boot");   // shown first, drawn once (29 Dec 2026): it used to be drawn while hidden, where a picture cannot be measured, and then drawn again
+home();foot();$("hillViz").innerHTML=D.hills?hills(1):"";
 $("nTown").innerHTML=town(c=>c,1);
-if(cur())swap();home();
+if(cur()){swap();home()}
 setInterval(()=>{if(!document.hidden&&!cur())home()},6e4);   // the clock tower keeps the time
 // 29 Dec 2026 (review): a tab that stays in view never came back to ask for a newer build, so a desktop window left open showed last night's number as now.
 // Each minute it asks (the asker keeps itself to once in 90 seconds), but never under a playing forecast or an open card. And if no newer build ever comes,

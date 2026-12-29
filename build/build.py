@@ -284,7 +284,10 @@ D['subs'] = {"line": "@469kypvq", "lineOpen": True, "lineFree": _free, "tg": "ch
 # Earthquakes: the last 30 days (eq_fetch.py), the wider map's outlines and the strong quakes since 1976 (both made once by eq_make.py).
 eq = json.load(open('eq.json', encoding='utf-8')) if os.path.exists('eq.json') else None
 if eq and os.path.exists('eqmap.json'):
-    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev', 'got') if k in eq}      # the map outlines and the history are not put in the page: site.py publishes them as eq_static.json and the page fetches that
+    D['eq'] = {k: eq[k] for k in ('src', 'at', 'ev', 'got') if k in eq}
+    # The map outlines and the strong quakes since 1976 ride in the page since 29 Dec 2026 (about 8 KB more when packed). As a separate file they arrived just after
+    # the first drawing and made the page draw every card again, about a third of a second on a slow phone. site.py still publishes eq_static.json for old copies of the page.
+    D['eqs'] = {'map': json.load(open('eqmap.json')), 'hist': json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None}
 # Health file, read by the outside timer. One entry per source: "at" is the time of its newest data (UTC), "limit" is how old
 # that may get, in minutes, before the timer emails the owner. A source with no data at all has "at": null.
 def _utc(t):          # times on the page are Chiang Rai clock time unless they carry a zone

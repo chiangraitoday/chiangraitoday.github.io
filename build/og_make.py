@@ -57,8 +57,8 @@ def main():
     eqp = 'og_eq.html'
     try:
         eqs = json.dumps(json.load(open(os.path.join(SITE, 'eq_static.json'), encoding='utf-8')), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
-        assert s.count('EQS=null') == 1
-        open(os.path.join(SITE, eqp), 'w', encoding='utf-8').write(s.replace('EQS=null', 'EQS=' + eqs))
+        assert s.count('EQS=null') == 1 or 'EQS=D.eqs||null' in s      # since 29 Dec 2026 the page carries the map itself (D.eqs); the copy is then the page as it is
+        open(os.path.join(SITE, eqp), 'w', encoding='utf-8').write(s.replace('EQS=null', 'EQS=' + eqs) if s.count('EQS=null') == 1 else s)
     except Exception as e:
         eqp = None; print('og: quake picture without its map,', type(e).__name__)
     for slug, sec, _ in CARDS:
