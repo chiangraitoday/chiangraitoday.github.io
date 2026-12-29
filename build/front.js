@@ -164,6 +164,22 @@ const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/
     const t0=Math.floor(Date.now()/36e5)*36e5;let n=0;
     while(n<24&&AQ[fcKey(t0+(n+1)*36e5)]!=null&&WX[fcKey(t0+(n+1)*36e5)])n++;
     return n>=2&&AQ[fcKey(t0)]!=null&&WX[fcKey(t0)]?[t0,t0+n*36e5]:null};
+// The highlights of the next 24 hours (29 Dec 2026): at most three hours where the playback slows down and a caption says why. All from the page's own
+// hourly numbers and its own rules: rain is "arriving" at the first hour the picture draws it (chance 50% or more with a rain code); the air "turns" at the
+// first hour it reaches the orange level of the scale in use; the cleanest dry three hours are named only on a day when some hour is a level worse.
+// A calm day has none and plays as before. The last hour is never one: the playback ends there.
+function fcHL(t0,n){
+  const T=L[lang],A=[],W=[],hh=i=>fcKey(t0+i*36e5).slice(11,16),tm=s=>s+(lang==="th"?" น.":""),wet=w=>(w.p||0)>=50&&w.c>=51,bad=scale==="us"?2:3,num=v=>uL()+" ~"+pmV(v),cap=s=>s.charAt(0).toUpperCase()+s.slice(1),o=[];
+  for(let i=0;i<=n;i++){A.push(AQ[fcKey(t0+i*36e5)]);W.push(WX[fcKey(t0+i*36e5)])}
+  const r=W.findIndex((w,i)=>i>0&&i<n&&wet(w)&&!wet(W[i-1]));
+  if(r>0){let e=r;while(e<n&&wet(W[e+1]))e++;const st=W.findIndex((w,i)=>i>=r&&i<=e&&w.c>=95),top=Math.round(Math.max(...W.slice(r,e+1).map(w=>w.p||0)));
+    o.push({h:r,c:"#5AA9E6",b:tm(hh(r))+" · "+T.hlRain,s:[st>r?T.sky.storm+" ~"+tm(hh(st)):st===r?T.sky.storm:cap(T.fcRain(top)),e<n?T.hlDry+" ~"+tm(hh(e+1)):""].filter(Boolean).join(" · ")})}
+  const s=A.findIndex((v,i)=>i>0&&i<n&&lvl(v)>=bad&&lvl(A[i-1])<bad);
+  if(s>0){let pk=s;for(let i=s;i<=n;i++)if(A[i]>A[pk])pk=i;
+    o.push({h:s,c:`var(--q${lvl(A[s])})`,b:tm(hh(s))+" · "+bandS(T,lvl(A[s])),s:T.hlPeak+" "+tm(hh(pk))+": "+(lvl(A[pk])>lvl(A[s])?T.band[lvl(A[pk])]+", ":"")+num(A[pk])})}
+  let best=-1,bm=1e9;for(let i=1;i+3<=n;i++){if(wet(W[i])||wet(W[i+1])||wet(W[i+2])||o.some(x=>Math.abs(i+1-x.h)<3))continue;const m=(A[i]+A[i+1]+A[i+2])/3;if(m<bm){bm=m;best=i}}
+  if(best>0&&lvl(bm)<Math.max(...A.map(lvl)))o.push({h:best+1,c:`var(--q${lvl(bm)})`,b:hh(best)+"–"+tm(hh(best+3))+" · "+T.hlClean,s:T.band[lvl(bm)]+", "+num(bm)});
+  const hs={};o.sort((a,b)=>a.h-b.h).slice(0,3).forEach(x=>hs[x.h]=x);return hs}
 function fcDraw(t,words){
   const k=fcKey(t),k2=fcKey(t+36e5),f=((t+252e5)%36e5)/36e5,a=AQ[k]??20,pm=a+((AQ[k2]??a)-a)*f,w=WX[k]||{t:null,p:0,c:0},
     j=D.wx.time.indexOf(k),cc=D.wx.cc&&j>=0&&D.wx.cc[j]!=null?D.wx.cc[j]:[0,20,50,90][Math.min(3,w.c)]??90,wet=(w.p||0)>=50&&w.c>=51,k0=kind(w.c),kd=(k0==="rain"||k0==="storm")&&!wet?"cloud":k0,pc=Math.round(w.p||0);   // the word never says rain while the picture is dry
@@ -174,10 +190,12 @@ function fcDraw(t,words){
   const T=L[lang],S=$("say"),th=Math.floor(t/36e5)*36e5,hh=k.slice(11,16),v=AQ[k]??20,l=lvl(v),n=q(".n",S),b=$("fcB");
   if(b)b.lastChild.textContent=hh;
   q(".k",S).textContent=T.fcP+" · "+fcDay(th)+hh+(lang==="th"?" น.":"");
-  if(dc&&F){dc.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));dc.setAttribute("aria-valuetext",fcDay(th)+hh+", "+pmV(v)+" "+uL()+", "+T.band[l])}
+  const hx=F?F.hs[Math.round((th-F.t0)/36e5)]:null,hc=$("fcH");
+  if(hc){if(hx){hc.style.setProperty("--c",hx.c);hc.firstChild.textContent=hx.b;hc.lastChild.textContent=hx.s;hc.lastChild.hidden=!hx.s}hc.classList.toggle("on",!!hx)}   // the caption of a highlight hour; it fades when the hour has passed
+  if(dc&&F){dc.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));dc.setAttribute("aria-valuetext",fcDay(th)+hh+", "+pmV(v)+" "+uL()+", "+T.band[l]+(hx?". "+hx.b+(hx.s?", "+hx.s:""):""))}
   if(n&&/\d/.test(q("b",n).textContent)){const nb=q("b",n);nb.textContent="~"+pmV(v);nb.style.setProperty("--k",dialK(nb.textContent));const i=q("i",n);if(i)i.textContent=bandS(T,l);n.style.setProperty("--qc",`var(--q${l})`);n.style.setProperty("--qt",DK(l)?"#fff":"#10202F")}
   const s=q(":scope>.s",S);if(s)s.innerHTML=`<span class="w1">${h([w.t==null?"":dual(w.t),wet?T.sky[kd]+" "+pc+"%":T.sky[kd],!wet&&pc>=20?T.fcRain(pc):""].filter(Boolean).join(" · "))}</span>`;
-  if(F&&F.h0){const d=F.h0-S.getBoundingClientRect().height;F.h0=0;if(s&&d>0)s.style.paddingBottom=d+"px"}}   // once, at the first hour: the room the advice and the second line took stays, below the weather line
+  if(F&&F.h0){const d=F.h0-S.getBoundingClientRect().height;F.h0=0;if(s&&d>0)s.style.paddingBottom=d+"px";if(hc&&s){const w1=q(".w1",s);hc.style.top=(s.offsetTop+(w1?w1.offsetHeight:20)+10)+"px"}}}   // once, at the first hour: the room the advice and the second line took stays, below the weather line
 function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r);D.ap=FCP.ap;FCP=null;$("say").classList.remove("fc");const ff=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#dial");home();if(ff&&$("fcB"))$("fcB").focus();$("say").setAttribute("aria-live","polite")}
 // The playback's clock (29 Dec 2026; a slider bar stood here for a day): the air clock's hand goes round with the forecast hours and its circle takes
 // each hour's colour and number. Hold a finger anywhere on the front screen and it waits at that hour; slide to choose another; let go and it plays on
@@ -186,7 +204,7 @@ const fcT=p=>FCP.t0+(FCP.t1-FCP.t0)*p;
 function fcStep(ts){const F=FCP;if(!F||F.paused)return;if(ts-F.l<30){F.r=requestAnimationFrame(fcStep);return}const dt=F.l?Math.min(100,ts-F.l):0;F.l=ts;
   try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false);dialA(F.from,Date.now(),g)}   // the sky runs back through the hours; the hand goes home the short way, not twice round backwards
     else if(F.pos>=1){F.hold+=dt;if(F.hold>=700){F.from=F.t1;F.back=0}}
-    else{F.pos=Math.min(1,F.pos+dt/F.dur);fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}
+    else{F.pos=Math.min(1,F.pos+dt/F.dur*(F.hs[Math.floor(F.pos*F.n+1e-6)]?.25:1));fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}   // a highlight hour takes four times as long (1.8 s)
   F.r=requestAnimationFrame(fcStep)}
 function fcRun(){const F=FCP;if(!F)return;clearTimeout(F.w);F.paused=false;F.l=0;cancelAnimationFrame(F.r);F.r=requestAnimationFrame(fcStep)}
 function fcSeek(p){const F=FCP;if(!F||F.back!=null)return;clearTimeout(F.w);cancelAnimationFrame(F.r);F.paused=true;F.hold=0;F.pos=Math.round(Math.max(0,Math.min(1,p))*F.n)/F.n;try{fcDraw(fcT(F.pos),true)}catch(x){fcStop()}}
@@ -195,7 +213,9 @@ function fcBack(){const F=FCP;if(!F||F.back!=null)return;F.from=fcT(F.pos);F.bac
 function fcPlay(){
   if(FCP){fcBack();return}
   const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB");
-  FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:"",h0:S.getBoundingClientRect().height};
+  FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:"",h0:S.getBoundingClientRect().height,hs:{}};
+  try{FCP.hs=fcHL(t0,FCP.n)}catch(x){}   // no highlights is always safe: it then plays as it did
+  if(Object.keys(FCP.hs).length){const c=document.createElement("div");c.id="fcH";c.className="fch";c.setAttribute("aria-hidden","true");c.innerHTML='<div class="fb"></div><div class="fs"></div>';S.appendChild(c)}
   {const k=q(".k",S);if(k)k.style.minHeight=k.offsetHeight+"px"}   // the top line gets shorter while it plays: the number below must not jump
   S._h=null;S.classList.add("fc");S.setAttribute("aria-live","off");   // the words change many times a second: a screen reader is told once, by the button
   if(b){b.classList.add("on");b.innerHTML=FCI[1]+"<em></em>";b.setAttribute("aria-label",T.fcBS)}
