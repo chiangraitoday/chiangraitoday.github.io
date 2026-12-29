@@ -8,12 +8,13 @@ Appends to ../data/nasa_cf.csv: run (first hour of the run, Bangkok), t (hour, B
 Keeps the latest 150 days of runs."""
 import csv, json, os, urllib.request
 from datetime import datetime, timedelta
-import numpy as np, numcodecs
+# numpy and numcodecs are loaded inside main() (29 Dec 2026, review): this file also starts the other quiet logs below, and an install
+# of numcodecs that failed must cost only the NASA log, not the rain gauges and station hours, which cannot be fetched again later.
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 B = 'https://smce-geos-cf-public.s3.amazonaws.com/geos-cf-v2-fcst-latest.zarr'
 OUT = os.environ.get('NASA_OUT', '../data/nasa_cf.csv')
 LAT, LON, KEEP = 19.91, 99.83, 150
-BL = numcodecs.Blosc()
+np = BL = None
 
 
 def get(p):
@@ -25,6 +26,9 @@ def arr(p, dt):
 
 
 def main():
+    global np, BL
+    import numpy, numcodecs
+    np, BL = numpy, numcodecs.Blosc()
     a = json.loads(get('time/.zattrs'))
     u = a['units']  # "hours since 2026-12-14 09:30:00"
     start = datetime.fromisoformat(u.split('since ')[1]) + timedelta(hours=7)
