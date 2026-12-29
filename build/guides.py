@@ -141,7 +141,7 @@ def smoke(D, seasons, L):
         faq = [("ฤดูหมอกควันของเชียงรายอยู่ในช่วงไหน", f"โดยทั่วไปราว {day(a,L,0)} ถึง {day(b,L,0)} หนักสุดต้นเดือนเมษายน"),
                ("ไปเชียงรายเดือนมีนาคมดีไหม", f"ช่วงนั้นมักมีหมอกควันแล้ว วันที่ 1 ถึง 10 มีนาคม ปี {int(ys[0])+543} ถึง {int(ys[-1])+543} ฝุ่นเกินมาตรฐาน {mo} จาก {mn} วัน และปลายเดือนมีนาคมถึงกลางเดือนเมษายนมักหนักกว่านั้น ส่วนพฤศจิกายนถึงมกราคมฝุ่นมักน้อยกว่ามาก"),
                ("ควันเกิดจากอะไร", "ควันเกิดจากการเผาในพื้นที่เกษตรและพื้นที่ป่าในภาคเหนือของไทย เมียนมา และลาว เมื่ออากาศแห้งและลมนิ่ง ควันจึงมักสะสมอยู่จนกว่าฝนจะตก")]
-        btn = "ดูฤดูนี้บนหน้าหลัก"
+        btn = "ดูข้อมูลฤดูหมอกควันปีนี้ที่หน้าหลัก"
     return title, desc, h1, lead, live, body, faq, ('raceSec', btn)
 
 
@@ -293,7 +293,7 @@ def quakes(D, hist, L):
         h1 = "แผ่นดินไหวกับเชียงราย"
         lead = f"30 วันล่าสุดมีแผ่นดินไหวบนแผนที่ <b>{len(rec)}</b> ครั้ง" + (f" <b>{len(rf)}</b> ครั้งแรงหรือใกล้พอที่จะรู้สึกได้ในตัวเมือง" if rf else " ไม่มีครั้งที่น่าจะรู้สึกได้ในตัวเมือง")
         live = "".join(f"<p>{e(rl(x))} · {'น่าจะรู้สึกได้' if felt(x[1],x[5])==2 else 'อาจรู้สึกได้เล็กน้อย'}</p>" for x in rf[-5:]) or \
-               (f"<p>ครั้งใหญ่สุดใน 30 วัน: {e(rl(big))}</p>" if big else "")
+               (f"<p>แผ่นดินไหวครั้งใหญ่ที่สุดในรอบ 30 วัน เกิดเมื่อ {e(day(big[0],L))} เวลา {big[0][11:16]} น. ขนาด {big[1]} ห่างออกไป {big[5]} กม. ทางทิศ{DIRS[L][big[6]]}</p>" if big else "")
         body = [(f"แผ่นดินไหวที่น่าจะรู้สึกได้ในตัวเมืองตั้งแต่ปี {frm+543} (ขนาด 5.5 ขึ้นไป)", [e(hl(x)) for x in hf] + ["ภาคเหนือของไทยอยู่ใกล้รอยเลื่อนมีพลังในเมียนมาและลาว ในตัวเมืองไม่ค่อยเกิดแรงสั่นสะเทือนรุนแรง แต่ที่พบบ่อยกว่าคือแรงสั่นสะเทือนเบา ๆ จากแผ่นดินไหวขนาดใหญ่ที่เกิดขึ้นไกลออกไป"]),
                 ("ตัดสินอย่างไรว่า \"รู้สึกได้\"", [
                     "นับว่าน่าจะรู้สึกได้เมื่อขนาดใหญ่พอสำหรับระยะห่างจากตัวเมือง ครั้งที่เล็กหรือไกลกว่าอาจรู้สึกได้เล็กน้อยบนชั้นสูง",
@@ -340,7 +340,7 @@ def stripes(seasons, L, cur=None):
             out.append(f'<rect x="{x0 + i * dw:.2f}" y="{y}" width="{dw + .3:.2f}" height="{rh}" style="fill:{fill}"><title>{e(tip)}</title></rect>')
         y += rh + gap + (6 if typ else 0)
     h = y + 2
-    return svg(h, "".join(out), "Daily PM2.5, 1 January to 15 May, each season" if L == 'en' else "ค่าฝุ่นรายวัน 1 ม.ค. ถึง 15 พ.ค. แต่ละฤดู")
+    return svg(h, "".join(out), "Daily PM2.5, 1 January to 15 May, each season" if L == 'en' else "ค่าฝุ่น PM2.5 รายวัน 1 ม.ค. ถึง 15 พ.ค. ของแต่ละฤดู")
 
 
 def key(L):
@@ -418,7 +418,7 @@ def fc_chart(D, L):
     for k in range(1, len(lab)): lab[k][0] = max(lab[k][0], lab[k - 1][0] + 13)
     for yy, t, c in lab: out.append(f'<text class="{c}" x="{x1 + 8}" y="{yy + 4:.1f}">{e(t)}</text>')
     out.append(f'<text class="ax" x="{X(a):.1f}" y="{y1 + 14}">{e(day(a,L,0))}</text><text class="ax" x="{X(today):.1f}" y="{y1 + 14}" text-anchor="middle">{"today" if L == "en" else "วันนี้"}</text><text class="ax" x="{X(b):.1f}" y="{y1 + 14}" text-anchor="end">{e(day(b,L,0))}</text>')
-    return svg(y1 + 20, "".join(out), "Air quality in US AQI, last three weeks measured and the next three days forecast" if L == 'en' else "ค่าฝุ่น 3 สัปดาห์ที่วัดได้ และพยากรณ์ 3 วันข้างหน้า")
+    return svg(y1 + 20, "".join(out), "Air quality in US AQI, last three weeks measured and the next three days forecast" if L == 'en' else "ค่าฝุ่น PM2.5 ที่วัดได้ในช่วง 3 สัปดาห์ที่ผ่านมา และค่าพยากรณ์ 3 วันข้างหน้า")
 
 
 def acc_bars(se, L):
@@ -466,9 +466,9 @@ def kok_grid(rp, L):
             fill = f"var(--b{k})" if k is not None else "var(--soft)"
             out.append(f'<rect x="{x0 + j * cw + 1:.1f}" y="{y}" width="{cw - 2:.1f}" height="{rh}" rx="2" style="fill:{fill}"><title>{e(tip)}</title></rect>')
     h = top + 4 + len(rounds) * (rh + 2) + 2
-    flow = "→ flows downstream" if L == 'en' else "→ ไหลไปท้ายน้ำ"
+    flow = "→ flows downstream" if L == 'en' else "→ ไหลไปทางท้ายน้ำ"
     out.append(f'<text class="ax" x="{VW - 6}" y="{h + 10}" text-anchor="end">{flow}</text>')
-    pic = svg(h + 14, "".join(out), "Arsenic test results at each Kok River point, every round" if L == 'en' else "ผลตรวจสารหนูแต่ละจุดในแม่น้ำกก ทุกรอบ")
+    pic = svg(h + 14, "".join(out), "Arsenic test results at each Kok River point, every round" if L == 'en' else "ผลตรวจสารหนูในแม่น้ำกกทุกรอบ แยกตามจุดเก็บตัวอย่าง")
     kk = '<p class="key">' + "".join(f'<span><i style="background:var(--b{k})"></i>{e(t)}</span>' for k, t in ((4, "over the limit" if L == 'en' else "เกินมาตรฐาน"), (2, "at the limit" if L == 'en' else "เท่ากับค่ามาตรฐาน"), (1, "under the limit" if L == 'en' else "ต่ำกว่ามาตรฐาน"))) + \
          f'<span><i style="background:var(--soft)"></i>{"not sampled" if L == "en" else "ไม่ได้เก็บตัวอย่าง"}</span></p>'
     names = '<ol class="pts">' + "".join(f'<li>{e(p["en" if L == "en" else "th"])}</li>' for p in pts) + '</ol>'

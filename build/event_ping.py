@@ -121,7 +121,7 @@ def smoke_event(D, now):
           f"Other parts of the province can differ. Latest reading and the days ahead:\n{BASE}?from=smoke-post")
     th = (f"คุณภาพอากาศเชียงราย: {BAND_TH[l]}\n"
           f"วันที่ {nd} {MON_TH[m]} เวลา {hm} น. สถานีในตัวเมืองวัดค่าฝุ่น PM2.5 ได้ {round(v)} มคก./ลบ.ม.\n\n{adv_th}\n\n"
-          f"พื้นที่อื่นในจังหวัดอาจมีค่าต่างจากนี้ ดูค่าล่าสุดและพยากรณ์วันถัดไปได้ที่\n{BASE}?from=smoke-post#th")
+          f"ค่าฝุ่นในพื้นที่อื่นของจังหวัดอาจต่างจากค่านี้ ดูค่าล่าสุดและพยากรณ์หลายวันข้างหน้าได้ที่\n{BASE}?from=smoke-post#th")
     return {'group': 's', 'lv': abl(min(v, p)), 'cool': 24, 'what': f"Smoke: city station PM2.5 {round(v)} (US AQI {a}) at {hm}",
             'cards': ['smoke_en', 'smoke_th'], 'en': en, 'th': th}
 

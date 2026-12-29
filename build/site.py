@@ -5,7 +5,7 @@ cfg = json.load(open('../site.json'))
 s = open('index.html').read()
 i = s.index('<div class="wrap">'); head, body = s[:i], s[i:]
 head = re.sub(r'<meta name="claude:[^>]*>\n?', '', head)
-desc = "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย ในหน้าเดียว ใช้ฟรี · Air quality (AQI, PM2.5), smoke, fires, weather, rivers and earthquakes for Chiang Rai. Free, no ads."
+desc = "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย รวมในหน้าเดียว ใช้ฟรี · Air quality (AQI, PM2.5), smoke, fires, weather, rivers and earthquakes for Chiang Rai. Free, no ads."
 icon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3CclipPath id='c'%3E%3Crect width='512' height='512' rx='112'/%3E%3C/clipPath%3E%3Cg clip-path='url(%23c)'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%233E9BD6'/%3E%3Cstop offset='.75' stop-color='%23E3F3F6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' fill='url(%23s)'/%3E%3Ccircle cx='416' cy='206' r='54' fill='%23FFC23D'/%3E%3Cpath d='M0 330L58 286L104 312L176 246L300 330L396 290L436 256L470 280L512 250V512H0Z' fill='%238DBBD0'/%3E%3Cpath d='M0 420L40 372L92 344L134 306L172 288L222 226L262 200L352 104L346 150L366 196L356 236L388 288L430 318L452 346L512 372V512H0Z' fill='%234E9A63'/%3E%3Cpath d='M352 104L346 150L366 196L356 236L388 288L430 318L452 346L512 372V430H236L286 340L270 288L306 236L300 180Z' fill='%232B6170'/%3E%3Cpath d='M352 104L346 150L366 196L356 236L388 288L430 318L452 346L512 372V430H400L352 330L322 282L334 214L322 168Z' fill='%231C4957'/%3E%3Cpath d='M0 396C110 356 214 366 300 386C380 404 450 398 512 384V512H0Z' fill='%2317434A'/%3E%3Cpath d='M300 396C214 402 196 420 252 434C330 452 326 474 196 512H372C424 482 420 458 340 440C288 428 300 410 352 401Z' fill='%239BD6EC'/%3E%3C/g%3E%3C/svg%3E"   # 26 Dec 2026: Phu Chi Fa's slope and cliff, the sunrise and the Kok River (drawn by launch/logo.py in the lab repo). No temples in the logo, ever.
 code = re.sub(r'[^a-z0-9-]', '', str(cfg.get('goatcounter') or '').lower())   # visit counter, off when empty
 gc = f'<script data-goatcounter="https://{code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>' if code else ''
@@ -20,7 +20,7 @@ og = f'<meta property="og:image" content="{img}"><meta property="og:image:width"
 # so search engines can show each language. / keeps following the phone's language, as before.
 FRONT = {
  'en': ("Chiang Rai air quality today: PM2.5, AQI, weather and fires · Chiang Rai Today", "Air quality (AQI, PM2.5), smoke, fires, weather, rivers and earthquakes for Chiang Rai on one page, updated through the day. Free, no ads."),
- 'th': ("ฝุ่น PM2.5 เชียงรายวันนี้ สภาพอากาศ และจุดความร้อน · เชียงรายวันนี้", "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย ในหน้าเดียว อัปเดตตลอดวัน ใช้ฟรี ไม่มีโฆษณา")}
+ 'th': ("ฝุ่น PM2.5 เชียงรายวันนี้ สภาพอากาศ และจุดความร้อน · เชียงรายวันนี้", "ฝุ่น PM2.5 จุดความร้อน สภาพอากาศ ระดับน้ำ และแผ่นดินไหวในเชียงราย รวมในหน้าเดียว อัปเดตตลอดวัน ใช้ฟรี ไม่มีโฆษณา")}
 def front(g):
   title, desc = FRONT[g]; url = cfg['url'] + ('th/' if g == 'th' else '')
   head_ = re.sub(r'<title>.*?</title>', lambda m: f'<title>{title}</title>', head, count=1, flags=re.S)
