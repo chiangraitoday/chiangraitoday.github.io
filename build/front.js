@@ -224,7 +224,7 @@ function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r)
 const fcT=p=>FCP.t0+(FCP.t1-FCP.t0)*p;
 function fcStep(ts){const F=FCP;if(!F||F.paused)return;if(ts-F.l<30){F.r=requestAnimationFrame(fcStep);return}const dt=F.l?Math.min(100,ts-F.l):0;F.l=ts;
   try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false);dialA(F.from,Date.now(),g)}   // the sky runs back through the hours; the hand goes home the short way, not twice round backwards
-    else if(F.pos>=1){F.hold+=dt;if(F.hold>=700){F.from=F.t1;F.back=0}}
+    else if(F.pos>=1){F.hold+=dt;if(F.hold>=700){gc("play-24h-end");F.from=F.t1;F.back=0}}   /* counted: it ran to its last hour */
     else{F.pos=Math.min(1,F.pos+dt/F.dur*(F.hs[Math.floor(F.pos*F.n+1e-6)]?.2:1));fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}   // a highlight hour takes five times as long (2.25 s): two lines need reading
   F.r=requestAnimationFrame(fcStep)}
 function fcRun(){const F=FCP;if(!F)return;clearTimeout(F.w);F.paused=false;F.l=0;cancelAnimationFrame(F.r);F.r=requestAnimationFrame(fcStep)}
@@ -233,6 +233,7 @@ function fcLater(ms){const F=FCP;if(!F||F.back!=null)return;clearTimeout(F.w);F.
 function fcBack(){const F=FCP;if(!F||F.back!=null)return;{const c=$("fcH");if(c)c.classList.remove("on")}F.from=fcT(F.pos);F.back=0;fcRun()}
 function fcPlay(){
   if(FCP){fcBack();return}
+  gc("play-24h");   // counted once a visit, like every tap count: how many readers try the forecast play
   const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB");
   FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:"",h0:S.getBoundingClientRect().height,hs:{}};
   try{FCP.hs=fcHL(t0,FCP.n)}catch(x){}   // no highlights is always safe: it then plays as it did
@@ -397,7 +398,7 @@ $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
 // let go and it plays on. Buttons keep their own taps, and an up-and-down scroll takes the finger away from us (pointercancel), which lets it play on.
 {let H=null;const T2=$("top2"),end=e=>{if(!H||(e&&e.pointerId!==H.id))return;const m=H.m;H=null;fcLater(m?600:200)};
  T2.addEventListener("pointerdown",e=>{const F=FCP;if(!F||F.back!=null||e.button||e.isPrimary===false||e.target.closest("button,a"))return;
-   H={id:e.pointerId,x:e.clientX,p:F.pos,m:0};clearTimeout(F.w);cancelAnimationFrame(F.r);F.paused=true;try{T2.setPointerCapture(e.pointerId)}catch(x){}});
+   H={id:e.pointerId,x:e.clientX,p:F.pos,m:0};gc("play-24h-hold");clearTimeout(F.w);cancelAnimationFrame(F.r);F.paused=true;try{T2.setPointerCapture(e.pointerId)}catch(x){}});
  T2.addEventListener("pointermove",e=>{const F=FCP;if(!H||e.pointerId!==H.id)return;if(!F||(e.pointerType==="mouse"&&!e.buttons)){H=null;if(F)fcLater(200);return}const dx=e.clientX-H.x;
    if(H.m||Math.abs(dx)>10){H.m=1;fcSeek(H.p+dx/Math.min(300,T2.clientWidth-60))}});   // a slide of most of a phone's width is the whole 24 hours
  addEventListener("pointerup",end);addEventListener("pointercancel",end)}   // on the window: a hold that ends off the picture still ends
