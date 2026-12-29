@@ -299,6 +299,7 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 /* while the forecast plays the whole front screen is the control: a finger held anywhere waits, a sideways slide chooses the hour, up and down still scrolls */
 #top2:has(.say.fc){touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .say .tl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.say .ad.e{display:none}.say.fc .ad.e{display:block}
 .say.fc{position:relative}.say.fc .ad{visibility:hidden;min-height:62px;box-sizing:border-box}.say.fc .acts{opacity:.3;pointer-events:none}
 .say .tl{position:absolute;left:0;right:0;max-width:22em;--p:0%}
 .say .tl .tr{position:relative;height:40px;margin:0 12px;touch-action:none;cursor:pointer;outline-offset:2px}
@@ -943,7 +944,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
   const ASK=(oFresh&&dv>35.4)||!!(day&&day.pm>35.4);
   const NW=!BAR&&oFresh&&dv>25&&(ND||advI(dv)>=advI(HV));   // by advice level, not color, so both languages say the same thing at the same moment (simulator, 24 Dec 2026)
   $("hero").innerHTML=`<div><div class="eyebrow">${focus===addDays(today,1)?T.fcM+" · ":fl?T.fcT+" · ":""}${wd(focus,{weekday:"short",day:"numeric",month:"short"})} · ${focus===addDays(today,1)?T.updToday:T.upd} ${genD===today?"":wd(genD,{weekday:"short"})+" "}<span class="num">${new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",hour:"2-digit",minute:"2-digit"}).format(new Date(gen))}</span>${lang==="th"?" น.":""}</div>${vSplit(ND?T.nodataD:T.verdict[L0],focus===addDays(today,1)&&!ND?T.tomorrow:"",NW||ND||(BAR&&advI(HV)<=advI(dv))?"":T.adv[advI(UNC&&oFresh?Math.max(dv,HV):HV)],ND?null:L0)}${UNC?`<p class="unc">${T.unc}</p>`:""}<ul class="facts">${facts.map(f=>`<li>${f}</li>`).join("")}</ul><button type="button" class="share" id="shareBtn" data-card="hero"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>${T.share}</span></button></div>
-   <div class="side">${has?`<div class="rn eyebrow">${oFresh?T.rightNow:T.fcNow}</div>`:""}<div class="disc${!NV&&DK(nl)?" dk":""}" style="background:${NV?"var(--rule)":`var(--q${nl})`}"><span class="u">${has&&(!oFresh||OBS.slice(0,10)===today)?T.pmNow:uL()}</span><span class="v">${NV?"–":pmV(dv)}</span><span class="l${T.band[nl].length>16?" long":""}">${NV?"":T.band[nl]}</span>${scale==="us"&&!NV?`<span class="u2">${Math.round(dv)} µg/m³</span>`:""}</div><div class="nowline"><span class="nl1">${oFresh?T.stHere:has?T.noObs(obsEnd):nk.slice(11,16)}</span>${!oFresh&&has?`<span class="nl0">${T.noObsF}</span>`:""}${oFresh?`<span class="nl0">${(OBS.slice(0,10)===today?"":T.yest+" ")+OBS.slice(11,16)+"–"+String((+OBS.slice(11,13)+1)%24).padStart(2,"0")+":00"+(lang==="th"?" น.":"")} · ${T.oneHour}</span>`:""}${AP?`<span class="ap"><b>${T.apM[AP.m]}</b></span><span class="ap">${T.apVis(AP.km)}${AP.wx?" · "+T.apWx[AP.wx]:""}</span><span class="ap"><span class="num">${dual(AP.temp)}</span>${AP.wind==null?"":" · "+apW(T,AP)}</span><span class="ap aps">${T.apSrc(AP.ck)}</span>`:nw?`<span class="sep1"> · </span><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}`:""}</div>${NW?nowAdv(T,nl,dv):""}${D.subs&&ASK?`<p class="alask">${T.alAsk}</p>`:""}<div class="sseg-w${D.subs?" two":""}"><span class="sseg" role="group" aria-label="${T.scA}">${["th","us"].map((k,i)=>`<button type="button" data-s="${k}" aria-pressed="${scale===k}">${T.scB[i]}</button>`).join("")}</span>${D.subs?`<button type="button" class="share alb" id="alBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>${T.alB}</span></button>`:""}</div></div>`;
+   <div class="side">${has?`<div class="rn eyebrow">${oFresh?T.rightNow:T.fcNow}</div>`:""}<div class="disc${!NV&&DK(nl)?" dk":""}" style="background:${NV?"var(--rule)":`var(--q${nl})`}"><span class="u">${has&&(!oFresh||OBS.slice(0,10)===today)?T.pmNow:uL()}</span><span class="v">${NV?"–":pmV(dv)}</span><span class="l${T.band[nl].length>16?" long":""}">${NV?"":T.band[nl]}</span>${scale==="us"&&!NV?`<span class="u2">${Math.round(dv)} µg/m³</span>`:""}</div><div class="nowline"><span class="nl1">${oFresh?T.stHere:has?T.noObs(obsEnd):nk.slice(11,16)}</span>${!oFresh&&has?`<span class="nl0">${T.noObsF}</span>`:""}${oFresh?`<span class="nl0">${(OBS.slice(0,10)===today?"":T.yest+" ")+OBS.slice(11,16)+"–"+String((+OBS.slice(11,13)+1)%24).padStart(2,"0")+":00"+(lang==="th"?" น.":"")} · ${T.oneHour}</span>`:""}${AP?`<span class="ap"><b>${T.apM[AP.m]}</b></span><span class="ap">${T.apVis(AP.km)}${AP.wx?" · "+T.apWx[AP.wx]:""}</span><span class="ap"><span class="num">${dual(AP.temp)}</span>${AP.wind==null?"":" · "+apW(T,AP)}</span><span class="ap aps">${T.apSrc(AP.ck)}</span>`:nw?`<span class="sep1"> · </span><span class="apm"><span class="num">${dual(nw.t)}</span> · ${T.sky[kind(nw.c)]}</span>`:""}</div>${NW?nowAdv(T,nl,dv):""}${D.subs&&ASK?`<p class="alask">${T.alAsk}</p>`:""}<div class="sseg-w${D.subs?" two":""}"><span class="sseg" role="group" aria-label="${T.scA}">${["th","us"].map((k,i)=>`<button type="button" data-s="${k}" aria-pressed="${scale===k}">${T.scB[i]}</button>`).join("")}</span>${D.subs?`<button type="button" class="share alb" id="alBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span>${T.alB}</span></button>`:""}</div></div>`;
   shSpot();
   {const rg=document.querySelector("svg.ridge");if(rg)rg.style.opacity=AP?[1,.6,.3][AP.m]:1}
   const ph=[[6,9],[11,14],[17,23]];
@@ -1589,7 +1590,8 @@ document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest
   fetch("/health.json?t="+last,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(h=>{if(!h||!h.gen||!(Date.parse(h.gen)>Date.parse(D.gen)+6e4))return;
    let seen="";try{seen=sessionStorage.getItem("cr-newer")||""}catch(e){}if(seen===h.gen)return;try{sessionStorage.setItem("cr-newer",h.gen)}catch(e){}
    fetch(location.pathname,{cache:"reload"}).then(()=>location.reload(),()=>location.reload())}).catch(()=>{})};
- document.addEventListener("visibilitychange",fresh);addEventListener("pageshow",fresh);fresh()}
+ document.addEventListener("visibilitychange",fresh);addEventListener("pageshow",fresh);fresh();
+ window.CRfresh=fresh}   // the front screen's minute tick asks too (29 Dec 2026)
 {const tt=()=>{$("toTop").hidden=scrollY<700};addEventListener("scroll",tt,{passive:true});tt()}
 window.addEventListener("resize",()=>{if(fpos)fpos();if(cpos)cpos();if(kpos)kpos()});
 if(GC){GC.addEventListener("load",gcFlush);gc("read-in-"+(lang==="th"?"thai":"english"));
@@ -1798,7 +1800,7 @@ setInterval(()=>{try{tileAges()}catch(e){}},6e4);
 // Play the forecast (28 Dec 2026): a button at the top of the front screen's lines runs the front picture through the hours ahead, like the time-lapse of a weather app,
 // then glides back to now. It is only a picture of the forecast the page already gives: the hourly air forecast for the number and the haze,
 // Open-Meteo's hourly temperature, cloud, weather code and chance of rain for the sky. Rain is drawn from 50%, where the page says "Rain likely".
-// Until 17:00 it runs to 23:00 today, later to 23:00 tomorrow. The windsock is a measurement, so it is not drawn. A second tap stops it.
+// It always runs the next 24 hours, one step an hour. The windsock is a measurement, so it is not drawn. A second tap stops it.
 let FCP=null;
 const bandS=(T,l)=>(T.bandS&&T.bandS[T.band[l]])||T.band[l];   // the short name of a level, for the badge beside the big number
 const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg>','<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1h8v8H1z"/></svg>'],
@@ -1843,7 +1845,7 @@ function fcPlay(){
   const sp=fcSpan();if(!sp)return;const [t0,t1]=sp,T=L[lang],S=$("say"),b=$("fcB"),hm=t=>fcDay(t)+new Date(t+252e5).toISOString().slice(11,16);
   FCP={ap:D.ap,r:0,l:0,w:0,t0,t1,n:Math.round((t1-t0)/36e5),dur:Math.max(3000,(t1-t0)/36e5*450),pos:0,hold:0,back:null,paused:false,from:t1,hk:""};
   {const k=q(".k",S);if(k)k.style.minHeight=k.offsetHeight+"px"}   // the top line gets shorter while it plays: the number below must not jump
-  S.classList.add("fc");S.setAttribute("aria-live","off");   // the words change many times a second: a screen reader is told once, by the button
+  S._h=null;S.classList.add("fc");S.setAttribute("aria-live","off");   // the words change many times a second: a screen reader is told once, by the button
   if(b){b.classList.add("on");b.innerHTML=FCI[1]+"<em></em>";b.setAttribute("aria-label",T.fcBS)}
   const tl=document.createElement("div"),ad=q(".ad",S);tl.className="tl";tl.id="fcT";
   tl.innerHTML=`<div class="tr" role="slider" tabindex="0" aria-label="${h(T.fcSL)}" aria-valuemin="0" aria-valuemax="${FCP.n}" aria-valuenow="0"><i></i><b></b></div><div class="tx"><span>${h(T.fcN)}</span><span>${h(hm(t1))}</span></div>`;
@@ -1855,29 +1857,34 @@ function fcPlay(){
   tr.addEventListener("keydown",e=>{const k=e.key,F=FCP;if(!F)return;const d=k==="ArrowRight"||k==="ArrowUp"?1:k==="ArrowLeft"||k==="ArrowDown"?-1:0;
     if(d){e.preventDefault();fcSeek(F.pos+d/F.n);fcLater(1500)}else if(k==="Home"){e.preventDefault();fcSeek(0);fcLater(1500)}else if(k==="End"){e.preventDefault();fcSeek(1);fcLater(1500)}else if(k==="Escape")fcBack()});
   fcRun()}
+// put(): write a block only if it differs from what we last wrote there (29 Dec 2026, review: the front screen was rebuilt every minute, which dropped
+// keyboard focus and made the live region speak again). Anything that changes the block by hand must clear ._h (the forecast playback does).
+const put=(e,s)=>{if(e._h===s)return false;e.innerHTML=s;e._h=s;return true};
 function home(){
   if(FCP)return;   // the forecast is playing: the minute tick must not redraw under it
   const T=L[lang],w=W[lang],shown=tx("#hero .disc .v"),measured=tx("#hero .rn")===T.rightNow,known=/^\d/.test(shown),pm=(measured?AQ[OBS]:AQ[nowKey])??AQ[OBS]??20,l=lvl(pm),dot=k=>SIGS[k]?`<i style="--c:var(${SIGS[k][0]})"></i>`:"",sg=k=>SIGS[k]?SIGS[k][1]:"";
   const up=s=>s.charAt(0).toUpperCase()+s.slice(1);
   qa(".brand [data-lg]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lg===lang));
   scene(pm);
-  const ap=qa("#hero .nowline .ap").map(e=>e.textContent.trim()),facts=qa("#hero .facts li").slice(0,2).map(e=>e.textContent.trim());
+  let ap=qa("#hero .nowline .ap").map(e=>e.textContent.trim());if(!ap.length&&q("#hero .nowline .apm"))ap=[tx("#hero .nowline .apm")];   // no airport report in the last 3 hours: the model's temperature and sky (29 Dec 2026, review: the line was blank)
+  const facts=qa("#hero .facts li").slice(0,2).map(e=>e.textContent.trim());
   // from "unhealthy" up the advice sits in its own card: outlined first, solid color from 125.5, so a worse day looks worse on both scales
   const alarm=pm>125.4?2:lvl(pm)>=(scale==="us"?3:4)?1:0,forS=advI(pm)===1?tx("#hero .advfor")||T.advFor||"":"";
   // in the evening the page turns to tomorrow: the strip names its day, and tomorrow's cleanest hours don't sit beside tonight's number
   const eye=tx("#hero .eyebrow").split(" · ").slice(0,2),isToday=!eye[1]||new RegExp("(^|\\D)"+(+today.slice(8))+"(\\D|$)").test(/\d:\d/.test(eye[1])?eye[0]:eye[1]),best=isToday?facts[0]||"":"";
   $("say").className="say smk"+(known?alarm:0);
   {const lw=q(".brand .lang");if(lw)$("say").style.setProperty("--lw",lw.offsetWidth+"px")}   // the play button is as wide as the language switch above it
+  const adIn=`${forS?`<small>${h(forS)}</small>`:""}${known&&!qa("#alerts .adv").some(e=>!$("alerts").hidden&&e.textContent.trim()===T.adv[advI(pm)].trim())?`<p class="a">${h(T.adv[advI(pm)])}</p>`:""}${alarm&&best?`<p class="s">${h(best)}</p>`:""}`;   // nothing at all when there is nothing to say: an empty coloured box looked broken on the worst days (29 Dec 2026, review)
   const fcF=document.activeElement&&document.activeElement.id==="fcB";   // the lines are rebuilt: the keyboard stays on the Play button
-  $("say").innerHTML=`${fcSpan()?`<button type="button" class="pl" id="fcB" aria-label="${h(T.fcBA)}">${FCI[0]}<em>${h(T.fcB)}</em></button>`:""}<p class="k">${h([measured?tx("#hero .nl1"):tx("#hero .rn"),tx("#hero .nl0").split(" · ")[0]].filter(Boolean).join(measured?", ":". "))}</p>
+  put($("say"),`${fcSpan()?`<button type="button" class="pl" id="fcB" aria-label="${h(T.fcBA)}">${FCI[0]}<em>${h(T.fcB)}</em></button>`:""}<p class="k">${h([measured?tx("#hero .nl1"):tx("#hero .rn"),tx("#hero .nl0").split(" · ")[0]].filter(Boolean).join(measured?", ":". "))}</p>
 <div class="n" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}"><b>${h(shown||"–")}</b><span>${known?`<i>${h(bandS(T,l))}</i>`:""}${h(uL())}</span></div>
-<div class="ad" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${forS?`<small>${h(forS)}</small>`:""}${known&&!qa("#alerts .adv").some(e=>!$("alerts").hidden&&e.textContent.trim()===T.adv[advI(pm)].trim())?`<p class="a">${h(T.adv[advI(pm)])}</p>`:""}${alarm?`<p class="s">${h(best)}</p>`:""}</div>
+<div class="ad${adIn?"":" e"}" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${adIn}</div>
 <p class="s"><span class="w1">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}</span>${alarm&&known?"":"<br>"+h(best)}</p>
-<div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>`;
+<div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>`);
   // one row for the weather line on any phone: if it cannot fit, the mountains item goes (the picture shows them), and only then may it wrap
   {const w=$("say").querySelector(".w1");if(w&&w.offsetWidth>w.parentElement.clientWidth){const t=w.textContent.split(" · ");if(t.length>2){t.pop();w.textContent=t.join(" · ")}if(w.offsetWidth>w.parentElement.clientWidth)w.style.whiteSpace="normal"}}
-  if(!home.f&&document.fonts&&document.fonts.ready){home.f=1;document.fonts.ready.then(()=>home())}   // measured again once the web fonts are in, so a wide stand-in font does not cost the mountains item
-  $("day3").innerHTML=`<span class="dy">${eye.map(h).map(x=>`<span>${x}</span>`).join("<i> · </i>")}</span><div>`+qa("#parts .pn").map((e,i)=>{const c=e.parentElement,m=c.outerHTML.match(/var\((--q\d)\)/);return `<p>${h(own(e)||e.textContent)} ${h(tx(".num",e))}<b style="--c:var(${m?m[1]:"--q1"})">${h((c.querySelector(".pd").textContent.match(/~|ราว/)?"~":"")+tx(".pd .num",c))}</b></p>`}).join("")+"</div>";if(fcF&&$("fcB"))$("fcB").focus();
+  if(!home.f&&document.fonts&&document.fonts.ready){home.f=1;document.fonts.ready.then(()=>{$("say")._h=null;home()})}   // measured again once the web fonts are in, so a wide stand-in font does not cost the mountains item
+  put($("day3"),`<span class="dy">${eye.map(h).map(x=>`<span>${x}</span>`).join("<i> · </i>")}</span><div>`+qa("#parts .pn").map((e,i)=>{const c=e.parentElement,m=c.outerHTML.match(/var\((--q\d)\)/);return `<p>${h(own(e)||e.textContent)} ${h(tx(".num",e))}<b style="--c:var(${m?m[1]:"--q1"})">${h((c.querySelector(".pd").textContent.match(/~|ราว/)?"~":"")+tx(".pd .num",c))}</b></p>`}).join("")+"</div>");if(fcF&&$("fcB")&&document.activeElement!==$("fcB"))$("fcB").focus();
   // tiles
   const ks=Object.keys(AQ).sort().filter(k=>k>=today+"T00:00"&&k<addDays(today,3)),mx=Math.max(60,...ks.map(k=>AQ[k]));
   const pkL=k=>{const H=+k.slice(11,13),nm=qa("#parts .pn").map(own)[H<11?0:H<17?1:2]||"",d=new Date(k.slice(0,10)+"T00:00:00Z").toLocaleDateString(lang==="th"?"th-TH":"en-US",{weekday:"short",timeZone:"UTC"});return `${d} ${lang==="en"?nm.toLowerCase():nm} ${pmV(AQ[k])}`};const pkK=ks.filter(k=>k>OBS).sort((a,b)=>AQ[b]-AQ[a])[0];const hrs=ks.map(k=>`<i ${k===pkK?`data-v="${h(pkL(k))}" `:""}class="${k<=OBS?"p":""}${ks.indexOf(k)>ks.length*.75?" rt":ks.indexOf(k)<ks.length*.2?" lf":""}" style="height:${Math.max(6,AQ[k]/mx*100)}%;--c:var(--q${lvl(AQ[k])})"></i>`).join("");
@@ -1885,7 +1892,7 @@ function home(){
   const deg=c=>Math.round(unit==="f"?c*9/5+32:c)+"°";
   const t=(id,ttl,main,sub,g,wide)=>$(id.replace("!","")).hidden?"":`<button type="button" aria-haspopup="dialog" class="ti${wide?" w":""}" data-go="${id.replace("!","")}"><h3>${dot(id)}${h(ttl)}</h3>${main?`<strong>${h(main)}</strong>`:""}${sub?`<small>${h(sub)}</small>`:""}${g||""}</button>`;
   const mine=(()=>{if(!q("#nbMap path.on"))return null;const a=own($("nbLead")).split(" · ");return [a[0],[a[1],T.nbMineA,tx("#nbLead small")].filter(Boolean).join(" · ")]})();const uvN=qa("#uvb .ub .n").map(e=>+e.textContent),uvP=uvN.indexOf(Math.max(...uvN));const kokN=[qa("#kin .p.o1,#kin .p.o2").length,qa("#kin .p:not(.nl)").length],city=/^(Chiang Rai|เชียงราย)$/;const nbL=own($("nbLead"))||$("nbLead").textContent,overB=wl&&wl.below<0;
-  $("tiles2").innerHTML=
+  const newT=put($("tiles2"),
    t("airSec",tx("#hStrip"),tx("#trLead .trv"),tx("#trLead .trd"),`<span class="g"><span class="hrs">${hrs}</span><span class="dl3">${wd.slice(0,3).map(e=>`<span>${h(tx(".dn",e))}</span>`).join("")}</span></span>`,1)+
    t("weekSec!",tx("#hWeek"),"","",`<span class="g"><span class="wk">${wd.map(e=>`<span>${h(tx(".dn",e))}${q("svg",e).outerHTML}<b>${h(tx(".hi",e))}</b><span>${h(tx(".lo",e))}</span></span>`).join("")}</span></span>`,1)+
    t("rvSec",tx("#hRiver"),sg("rvSec")===T.jKok[1]?w.kok:tx("#rLead"),kokN[1]?w.pts(kokN[0],kokN[1],D.river.round[lang==="th"?"when_th":"when_en"].replace(/^.*\d\s+(?=\D)/,"")):"",pic("kin","0 20 705 375"))+
@@ -1896,8 +1903,8 @@ function home(){
    t("eqSec",tx("#eqSec h2"),up(sg("eqSec")),"",pic("eqMap","150 150 400 330",city))+
    (yr?t("raceSec",tx("#raceSec h2"),tx("#raceSec .rlead").split(/[.] | (?=ฤดูก่อน)/)[0],"",`<span class="g"><span class="str">${(a=>Array.from({length:135},(_,i)=>a[i]))(yr.slice(Math.max(0,Math.round((Date.parse(today.slice(0,4)+"-01-01")-Date.parse(D.year.d0))/864e5)))).map(v=>`<i style="--c:${v==null?"var(--soft)":`var(--q${lvl(v)})`}"></i>`).join("")}</span><span class="mon">${[31,28,31,30,15].map((n,m)=>`<span style="flex:${n}">${new Date(2026,m,1).toLocaleDateString(lang==="th"?"th-TH":"en-US",{month:"short"})}</span>`).join("")}</span></span>`,1):"")+
    t("scoreSec",tx("#scoreSec h2"),qa("#scoreSec *").map(e=>own(e)).find(s=>/^\d+ (of|ใน|จาก) \d+/.test(s))||"",tx("#sScore").split(/[?] | (?=ผลจริง)/)[0]+(lang==="en"?"?":""),`<span class="g"><span class="dots">${live14().map(y=>`<i class="${y?"":"n"}"></i>`).join("")}</span></span>`).replace("ti\"","ti hf\"")+
-   t("uvSec",tx("#hUv").split(" · ")[0],tx("#uvline b")||tx("#hUv").split(" · ").pop(),(tx("#uvline b")?w.sun:""),`<span class="g"><span class="uvt">${qa("#uvb .ub .b").map((b,i,A)=>`<i ${i===uvP?`data-v="${h(tx(".n",b.parentElement))}" `:""}style="${h(b.getAttribute("style").replace("background:","--c:"))}"></i>`).join("")}</span><span class="dl3"><span>${h(tx("#uvb .ub:first-child .h"))}:00</span><span style="text-align:right">${h(tx("#uvb .ub:last-child .h"))}:00</span></span></span>`).replace("ti\"","ti hf\"");
-  if(mine)zoomMine();
+   t("uvSec",tx("#hUv").split(" · ")[0],tx("#uvline b")||tx("#hUv").split(" · ").pop(),(tx("#uvline b")?w.sun:""),`<span class="g"><span class="uvt">${qa("#uvb .ub .b").map((b,i,A)=>`<i ${i===uvP?`data-v="${h(tx(".n",b.parentElement))}" `:""}style="${h(b.getAttribute("style").replace("background:","--c:"))}"></i>`).join("")}</span><span class="dl3"><span>${h(tx("#uvb .ub:first-child .h"))}:00</span><span style="text-align:right">${h(tx("#uvb .ub:last-child .h"))}:00</span></span></span>`).replace("ti\"","ti hf\""));
+  if(mine&&newT)zoomMine();
   tileAges();
   labels();
   view();
@@ -1989,6 +1996,11 @@ if(nbTab()!==nbView){nbView=nbTab();base()}
 home();foot();$("hillViz").innerHTML=D.hills?hills(1):"";$("home").hidden=false;H.classList.remove("boot");$("nTown").innerHTML=town(c=>c,1);
 if(cur())swap();home();
 setInterval(()=>{if(!document.hidden&&!cur())home()},6e4);   // the clock tower keeps the time
+// 29 Dec 2026 (review): a tab that stays in view never came back to ask for a newer build, so a desktop window left open showed last night's number as now.
+// Each minute it asks (the asker keeps itself to once in 90 seconds), but never under a playing forecast or an open card. And if no newer build ever comes,
+// the page reloads once when its own data passes 6 hours, so the bar that says the data is old appears.
+setInterval(()=>{if(document.hidden||FCP||cur()||location.protocol==="file:")return;if(window.CRfresh)CRfresh();
+  if(Date.now()-Date.parse(D.gen)>6.1*36e5){let k;try{k=sessionStorage.getItem("cr-old")||"";if(k===D.gen)return;sessionStorage.setItem("cr-old",D.gen)}catch(e){return}location.reload()}},6e4);
 $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
 // A finger held anywhere on the front screen while the forecast plays does what holding the bar does: it waits. Slide sideways and the hour follows the finger;
 // let go and it plays on. Buttons keep their own taps, and an up-and-down scroll takes the finger away from us (pointercancel), which lets it play on.
