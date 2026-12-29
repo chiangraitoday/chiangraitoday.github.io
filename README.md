@@ -10,6 +10,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 
 - A scheduled job is offered a slot every 10 minutes (`.github/workflows/refresh.yml`); a gate (`build/fresh_gate.py`) decides whether that slot rebuilds the page, which works out at about once an hour unless a newer reading is out.
 - It fetches the data, builds one static page and publishes it with GitHub Pages.
+- `build/reel/` makes the forecast reel (29 Dec 2026): a practice run each morning that films the site's 24h forecast on a day with a story and sends it to the owner only; it posts nothing. See `build/reel/README.md`.
 - `build/` holds the scripts and the page template. Since 29 Dec 2026 the template is three files: `build/tpl.html` (the cards and all their words), and the front screen beside it in `build/front.css` and `build/front.js`; a line `/*#include front.js*/` in `tpl.html` stands for the file. `build/tplsrc.py` puts them together, and the build and every script that reads the template (`build.py`, `alert.py`, `eq_alert.py`, `og_make.py`, `guides.py`) go through it. The published page is still one file, and the split itself changed nothing in it (checked byte for byte). `data/log.json` is the daily forecast record used for the accuracy score.
 
 ## Data sources

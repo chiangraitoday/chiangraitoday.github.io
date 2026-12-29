@@ -1,0 +1,43 @@
+name: reel
+# The morning forecast reel, practice run: on a day with a story it films the site's own 24h forecast and sends the video to the
+# owner's private Telegram chat. It posts nothing anywhere. The rules are in build/reel/reel.py. A failure here never touches the site.
+# (This file is kept in the repo as build/reel/reel.yml.txt; the working copy is .github/workflows/reel.yml, made on GitHub's website.)
+on:
+  schedule:
+    - cron: "40 23 * * *"        # 06:40 in Chiang Rai
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Type 1 to film today even without a story (still practice: nothing is posted)"
+        required: false
+        default: ""
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: reel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - name: Python packages
+        run: python3 -m venv .venv && .venv/bin/pip install -q numpy scipy playwright imageio-ffmpeg
+      - name: Story rules still right
+        run: .venv/bin/python build/reel/reel.py selftest
+      - name: Film and send to the owner (practice, nothing is posted)
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TG_ME: ${{ secrets.TG_ME }}
+          REEL_FORCE: ${{ github.event.inputs.force == '1' && '1' || '' }}
+        run: .venv/bin/python build/reel/reel.py
+      - name: Keep the reel log
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/reel_log.jsonl)" ]; then
+            git config user.name "Chiang Rai Today"
+            git config user.email "chiangraitoday@users.noreply.github.com"
+            git add data/reel_log.jsonl && git commit -q -m "reel log $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Log not saved this time."
+          fi

@@ -1,0 +1,114 @@
+{
+ "about": "The sound recipe for every Chiang Rai Today reel. The mixer reads the same hourly values the picture is drawn from and turns each layer up or down by these rules. Change a rule or swap a file in kit/ and every later reel follows.",
+ "time_of_day": {
+  "by": "height of the sun above the horizon, in degrees",
+  "night": {
+   "file": "night",
+   "full_below": -8,
+   "gone_above": -2,
+   "gain": 0.95
+  },
+  "dawn": {
+   "file": "dawn",
+   "when": "sun between -9 and 26 and rising",
+   "from": -9,
+   "peak_at": 3,
+   "to": 26,
+   "gain": 1.0,
+   "lingers_s": 1.6
+  },
+  "day": {
+   "file": "day",
+   "full_above": 12,
+   "gone_below": 2,
+   "gain": 0.75
+  },
+  "dusk": {
+   "file": "dusk",
+   "when": "sun between 10 and -8 and setting",
+   "peak_at": -1,
+   "gain": 0.95
+  }
+ },
+ "wind": {
+  "by": "wind speed, km/h",
+  "light": {
+   "file": "wind_light",
+   "from": 4,
+   "full": 14,
+   "gain": 0.3
+  },
+  "strong": {
+   "file": "wind_strong",
+   "from": 18,
+   "full": 38,
+   "gain": 0.6
+  }
+ },
+ "rain": {
+  "by": "chance of rain at 50% or more with a rain code, as the picture draws it",
+  "light": {
+   "file": "rain_light",
+   "gain": 0.5
+  },
+  "heavy": {
+   "file": "rain_heavy",
+   "codes_from": 63,
+   "gain": 0.45
+  },
+  "quietens": {
+   "night": 0.35,
+   "dawn": 0.25,
+   "day": 0.5,
+   "dusk": 0.3
+  }
+ },
+ "thunder": {
+  "file": "thunder",
+  "by": "storm code 95 or more with rain drawn",
+  "one_each_seconds": 1.4,
+  "gain": 0.42
+ },
+ "smoke": {
+  "by": "PM2.5, micrograms",
+  "note": "smoke has no sound: the other sounds are muffled as it thickens, never fully (most)",
+  "starts": 37.5,
+  "full": 150,
+  "cutoff_clear_hz": 16000,
+  "cutoff_full_hz": 3000,
+  "quieter_by": 0.2,
+  "most": 0.6
+ },
+ "master": {
+  "fade_in_s": 0.5,
+  "fade_out_s": 0.9,
+  "smooth_s": 0.35,
+  "peak": 0.89
+ },
+ "smoke_tone": {
+  "file": "smoke_tone",
+  "by": "PM2.5: silent while the air is yellow or better, begins at orange (35.5), full at 125.5 (purple)",
+  "from": 35.5,
+  "full": 125.5,
+  "gain": 0.85
+ },
+ "smoke_note": {
+  "files": [
+   "smoke_note1",
+   "smoke_note2",
+   "smoke_note3"
+  ],
+  "by": "one soft low note each time the air crosses up into orange, red, purple; each lower than the last",
+  "at_pm": [
+   35.5,
+   55.5,
+   125.5
+  ],
+  "gain": 0.95
+ },
+ "music": {
+  "file": "music_bed",
+  "by": "always on: a light upbeat loop (make_music.py), 104 beats a minute, 18.5 s, starts on its first beat",
+  "gain": 0.5
+ }
+}
