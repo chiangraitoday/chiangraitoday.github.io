@@ -52,6 +52,12 @@ def main():
     T = titles()
     exe = chrome()
     made = shot = 0
+    # Every picture is drawn from a copy of the page whose fonts point at ../_site/fonts: a page opened as a file cannot find /fonts/,
+    # and from 29 Dec 2026 16:22 to the fix on 30 Dec every Thai letter in these pictures was an empty box (filefonts.py).
+    import filefonts
+    s = filefonts.here(s, SITE, SITE); PG = 'og_page.html'
+    open(os.path.join(SITE, PG), 'w', encoding='utf-8').write(s)
+    if not filefonts.found(SITE): print("og: fonts folder not found, the pictures use the machine's own letters")
     # The quake card reads its map from eq_static.json, which a file:// page cannot fetch: its picture was an empty box until 26 Dec 2026.
     # So that one picture is drawn from a copy of the page with the map put in. The copy is removed again and never published.
     eqp = 'og_eq.html'
@@ -70,7 +76,7 @@ def main():
             d = os.path.join(SITE, 's', slug, *([lang] if lang != 'en' else []))
             os.makedirs(d, exist_ok=True)
             png = os.path.join(SITE, 's', slug, f'og-{lang}.png')
-            ok = bool(exe) and (sec != 'eqSec' or bool(eqp)) and shoot(exe, sec, lang, png, *([eqp] if sec == 'eqSec' else []))
+            ok = bool(exe) and (sec != 'eqSec' or bool(eqp)) and shoot(exe, sec, lang, png, eqp if sec == 'eqSec' else PG)
             shot += ok
             img = f"{base}s/{slug}/og-{lang}.png?v={v}" if ok else f"{base}share.png?v=hills1"
             tl = 'en' if lang == 'us' else lang
@@ -99,7 +105,7 @@ def main():
                         ('quake_en', 'quake&cv=en'), ('quake_th', 'quake&cv=th'), ('kok_en', 'kok&cv=en'), ('kok_th', 'kok&cv=th'),
                         ('smoke_en', 'smoke&cv=en'), ('smoke_th', 'smoke&cv=th'), ('fire_en', 'fire&cv=en'), ('fire_th', 'fire&cv=th'), ('river_en', 'river&cv=en'), ('river_th', 'river&cv=th')] + TEST:   # event cards: blank, so not kept, when there is no event
             out = os.path.join(SITE, name + '.png')
-            url = 'file://' + os.path.join(SITE, 'index.html') + '?card=' + q + '#en'
+            url = 'file://' + os.path.join(SITE, PG) + '?card=' + q + '#en'
             cmd = [exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--force-device-scale-factor=1',
                    '--window-size=1080,1350', '--virtual-time-budget=8000', '--screenshot=' + out, url]
             try:
@@ -110,6 +116,7 @@ def main():
             if not ok and os.path.exists(out): os.remove(out)
             print('og: card', name, 'made' if ok else 'not made')
         import hills_post; hills_post.draw(exe, D)   # New Year's hills pictures, 30 and 31 Dec only
+    if os.path.exists(os.path.join(SITE, PG)): os.remove(os.path.join(SITE, PG))      # the copy is never published
 
 
 if __name__ == '__main__':
@@ -117,4 +124,8 @@ if __name__ == '__main__':
         main()
     except Exception as e:
         print('og: skipped,', type(e).__name__, str(e)[:100])
+    finally:
+        for f in ('og_page.html', 'og_eq.html'):      # the copies the pictures are drawn from are never published, whatever went wrong above
+            try: os.remove(os.path.join(SITE, f))
+            except OSError: pass
     sys.exit(0)

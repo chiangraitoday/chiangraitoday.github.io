@@ -9,19 +9,25 @@ a page with no airport report still has a weather line; a very smoky evening pag
 On a push (and by hand) it also measures how the pages fit (29 Dec 2026, after 57 Thai lines were reworded and nothing checked their
 width): both front pages at five screen widths and every guide at two. It reports a page that scrolls sideways, text that is cut off
 and text that runs off the edge. For now it only reports (FIT_STOPS is False) until a few pushes show GitHub's fonts give no false alarm.
+From 30 Dec 2026 each front page look also opens the alerts sheet and every card a tile opens (in full detail, folded parts open), and each
+guide is measured again with its folded parts open; text that spills out of its own box and is cut off by a box around it is now seen
+(before, anything inside a card was hidden and never measured). A planted fault for GitHub's machine: see PLANT below.
+Every copy it opens has its fonts pointed at ../_site/fonts (filefonts.py, 30 Dec 2026): a page opened as a file cannot find /fonts/, so
+until then the widths were measured in the machine's own letters, with Thai as empty boxes. It now says when the fonts did not load.
 If Chrome itself is missing or does not answer, it says so and lets the build through: a broken test must not freeze the page."""
 import html, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.environ.get('SITE_DIR') or os.path.join(HERE, '..', '_site')
 CATCH = ('<script>window.__e=[];addEventListener("error",function(e){if(e.message&&e.message!=="Script error.")__e.push(e.message)});'
          'addEventListener("unhandledrejection",function(e){})</script>')
-LOOK = '''<script>addEventListener("load",function(){setTimeout(function(){var q=function(s){return document.querySelector(s)},r=[];
+FONTS = 'var FONT=function(){try{var n=0,k=0;document.fonts.forEach(function(f){n++;if(f.status==="loaded")k++});return n?k:-1}catch(x){return -1}};'      # how many of the page's own font files loaded; -1: the page names none
+LOOK = '''<script>@FONTSaddEventListener("load",function(){setTimeout(function(){var q=function(s){return document.querySelector(s)},r=[];
 try{var t=function(s){var e=q(s);return e?e.textContent.trim():""};
 if(t(".verdict").length<3)r.push("headline empty");if(!/^[0-9–]+$/.test(t(".disc .v")))r.push("circle has no number");
 if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");if(q("#say")&&!q("#dial .hd"))__e.push("air clock not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
 /*EXTRA*/var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
 }catch(x){r.push("test stopped: "+x.message)}
-var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3)});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
+var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3),font:FONT()});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
 MARK = 'const AQ={},WX={};'        # the page's own line just after its data: a variant changes the data in front of it
 # no airport report: the front weather line must fall back to the forecast's temperature and sky
 NOAP = ('D.ap=null;', 'var w=q("#say .w1");if(q("#hero .nowline .apm")&&(!w||w.textContent.trim().length<3))__e.push("no airport report: front weather line is blank");')
@@ -44,18 +50,47 @@ PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(
 
 # how the pages fit: run inside the page at one screen width; returns the width Chrome really gave and what does not fit
 FIT_STOPS = False                                    # True: a page that does not fit stops a push. False: it is only reported
+STATES = 0                                           # how many states were measured in all: a page as it opens, each card, the alerts sheet, folded parts open
+# A planted fault, to prove on GitHub's own machine that the check can see one: while ../data/pagefit_plant.flag exists, every copy that is
+# measured gets one line far too wide for a phone. The published page is never touched. Each look should then report it; remove the flag afterwards.
+PLANT = os.path.exists(os.path.join(HERE, '..', 'data', 'pagefit_plant.flag'))
+PLANTED = '<p id="pagefitPlant" style="white-space:nowrap;margin:0">' + 'ทดสอบบรรทัดที่ยาวเกินหน้าจอ ' * 12 + '</p>'
 FIT_FRONT, FIT_GUIDE = (320, 360, 390, 768, 1280), (360, 1280)
-FIT = r"""<script>addEventListener("load",function(){setTimeout(function(){var d=document,W=innerWidth,out=[],n=0;try{
-var sw=d.documentElement.scrollWidth;if(sw>W+1)out.push("page scrolls sideways by "+(sw-W)+"px");
+FIT = r"""<script>@FONTSaddEventListener("load",function(){setTimeout(function(){var d=document,W=innerWidth,out=[],seen={},states=0,q=function(s){return d.querySelector(s)};
 var own=function(e){for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.nodeValue.trim())return 1;return 0};
-var boxed=function(e){for(e=e.parentElement;e&&e!==d.documentElement;e=e.parentElement)if(getComputedStyle(e).overflowX!=="visible")return 1;return 0};
 var nm=function(e){return e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(typeof e.className==="string"&&e.className.trim()?"."+e.className.trim().split(/\s+/)[0]:"")+" '"+e.textContent.trim().slice(0,24)+"'"};
+var add=function(where,why){var k=why;if(seen[k])return;seen[k]=1;out.push((where?where+": ":"")+why)};
+// the nearest box that hides what sticks out of it; a strip made to slide sideways (it scrolls across, not down, and is not the card itself) is left alone
+var clip=function(e){for(var a=e;a&&a!==d.documentElement;a=a.parentElement){var c=getComputedStyle(a);if(c.overflowX!=="visible")return [a,c]}return null};
+var measure=function(where){states++;try{
+var sw=d.documentElement.scrollWidth;if(sw>W+1)add(where,"page scrolls sideways by "+(sw-W)+"px");
 var L=d.body.querySelectorAll("*");for(var i=0;i<L.length;i++){var e=L[i];if(e.namespaceURI!=="http://www.w3.org/1999/xhtml"||!own(e))continue;
+if(e.checkVisibility&&!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;
 var cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility!=="visible"||+cs.opacity===0)continue;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
-var why="";if(r.left<W&&r.right>W+1&&!boxed(e))why="runs off the right edge";else if(r.left<-1&&r.right>0&&!boxed(e))why="runs off the left edge";
-else if(cs.overflowX==="hidden"&&cs.textOverflow!=="ellipsis"&&e.scrollWidth>e.clientWidth+1)why="text is cut off";
-if(why&&n++<4)out.push(why+": "+nm(e))}if(n>4)out.push("and "+(n-4)+" more")}catch(x){out=["fit test stopped: "+x.message]}
-parent.postMessage("pagefit"+JSON.stringify({w:W,bad:out}),"*")},1500)})</script>"""
+if(cs.textOverflow==="ellipsis"&&cs.overflowX!=="visible")continue;
+var g=d.createRange();g.selectNodeContents(e);var t=g.getBoundingClientRect();if(t.width<1)continue;
+var c=clip(e),why="";
+if(c){var a=c[0],sx=c[1].overflowX==="auto"||c[1].overflowX==="scroll";if(sx&&a!==d.body&&a.getAttribute("role")!=="dialog"&&a.scrollHeight<=a.clientHeight+1)continue;
+var ar=a.getBoundingClientRect();if(t.right>ar.right+1.5&&t.left<ar.right-1)why="text is cut off on the right by "+Math.round(t.right-ar.right)+"px";else if(t.left<ar.left-1.5&&t.right>ar.left+1)why="text is cut off on the left by "+Math.round(ar.left-t.left)+"px"}
+else if(t.right>W+1&&t.left<W)why="runs off the right edge";else if(t.left<-1&&t.right>0)why="runs off the left edge";
+if(why)add(where,why+": "+nm(e))}}catch(x){add(where,"fit test stopped: "+x.message)}};
+var unfold=function(root){var D=(root||d).querySelectorAll("details");for(var i=0;i<D.length;i++)D[i].open=true};
+var done=function(){if(out.length>6)out=out.slice(0,6).concat(["and "+(out.length-6)+" more"]);parent.postMessage("pagefit"+JSON.stringify({w:W,bad:out,states:states,font:FONT()}),"*")};
+var steps=[],run=function(){var f=steps.shift();if(!f)return done();var wait=0;try{wait=f()||0}catch(x){add("","fit test stopped: "+x.message)}setTimeout(run,wait)};
+if(FONT()<1)out.push("the page's own fonts did not load: the widths below are not the real ones");
+steps.push(function(){measure("")});
+if(d.documentElement.classList.contains("tiles")){
+// the front page: the alerts sheet, then every card a tile opens, in full detail and with its folded parts open
+steps.push(function(){var b=q(".alb");if(b){b.click();return 200}});
+steps.push(function(){if(q("#alSheet")){measure("alerts sheet");var x=q("#alSheet .alx");if(x)x.click();return 100}});
+var keys=[],G=d.querySelectorAll("#home [data-go],#ein [data-go]");for(var i=0;i<G.length;i++)if(keys.indexOf(G[i].dataset.go)<0)keys.push(G[i].dataset.go);
+keys.forEach(function(k){
+steps.push(function(){var b=q('#home [data-go="'+k+'"],#ein [data-go="'+k+'"]');if(b)b.click();return 200});
+steps.push(function(){if(!d.body.classList.contains("v-card"))return 0;if(d.body.classList.contains("tight")){var m=q("#nextCard");if(m)m.click()}var c=d.getElementById(k);if(c)unfold(c);return 250});
+steps.push(function(){if(d.body.classList.contains("v-card"))measure("card "+k)})});
+steps.push(function(){var x=q("#cl");if(x&&d.body.classList.contains("v-card"))x.click();return 50})}
+else{steps.push(function(){if(!d.querySelector("details:not([open])"))return 0;unfold();return 250});steps.push(function(){if(states<2&&d.querySelector("details"))measure("folded parts open")})}
+run()},1500)})</script>"""
 # headless Chrome will not open a window as narrow as a phone (first push, 29 Dec 2026: nothing under 500 px was measured), so the page
 # is shown inside a frame of the width wanted, as a phone would lay it out, and sends its answer out to the page that holds the frame
 FRAME = ('<!doctype html><meta charset="utf-8"><body style="margin:0"><iframe src="pagefit_tmp.html#@L" style="width:@Wpx;height:800px;border:0"></iframe>'
@@ -63,7 +98,7 @@ FRAME = ('<!doctype html><meta charset="utf-8"><body style="margin:0"><iframe sr
          'var p=document.createElement("pre");p.id="pagefit";p.textContent=e.data.slice(7);document.body.appendChild(p)}})</script>')
 
 
-def fit(exe, src, lang, width):
+def fit(exe, src, lang, width, scale=None):
     """One page at one width. None: Chrome did not answer, or did not give the width asked for (then nothing was measured)."""
     path = os.path.join(SITE, src)
     if not os.path.exists(path): return None
@@ -71,15 +106,21 @@ def fit(exe, src, lang, width):
     if '</body>' not in s: return None
     tmp = os.path.join(os.path.dirname(path), 'pagefit_tmp.html')      # beside the page, so its own links to pictures and styles still work
     frame = os.path.join(os.path.dirname(path), 'pagefit_frame.html')
-    open(tmp, 'w', encoding='utf-8').write(s.replace('</body>', FIT + '</body>', 1))
+    import filefonts
+    s = filefonts.here(s, os.path.dirname(path), SITE)
+    scale = '<script>try{localStorage.setItem("cr-scale","%s")}catch(e){}</script>' % (scale or ('th' if lang == 'th' else 'us'))      # each language in the scale its readers get (Thai in PM2.5, English in US AQI) unless the look asks for the other one
+    if PLANT and '<body' in s: s = re.sub(r'(<body[^>]*>)', lambda m: m.group(1) + PLANTED, s, count=1)
+    s = s.replace('<head>', '<head>' + scale, 1)
+    open(tmp, 'w', encoding='utf-8').write(s.replace('</body>', FIT.replace('@FONTS', FONTS, 1) + '</body>', 1))
     open(frame, 'w', encoding='utf-8').write(FRAME.replace('@L', lang).replace('@W', str(width)))
     try:
-        r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--mute-audio', '--hide-scrollbars', '--window-size=1400,900', '--virtual-time-budget=6000',
-                            '--dump-dom', 'file://' + os.path.abspath(frame)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60)
+        r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--mute-audio', '--hide-scrollbars', '--window-size=1400,900', '--virtual-time-budget=20000',
+                            '--dump-dom', 'file://' + os.path.abspath(frame)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=90)
         m = re.search(r'<pre id="pagefit">(.*?)</pre>', r.stdout.decode('utf-8', 'replace'), re.S)
         if not m: return None
         import json
         x = json.loads(html.unescape(m.group(1)))
+        global STATES; STATES += x.get('states', 0)
         return x['bad'] if abs(x['w'] - width) <= 2 else None
     except (subprocess.TimeoutExpired, OSError, ValueError, KeyError): return None
     finally:
@@ -89,28 +130,34 @@ def fit(exe, src, lang, width):
 
 def fit_all(exe):
     """Every page at its widths. Returns 1 if something does not fit and FIT_STOPS is on."""
-    pages = [('index.html', 'en', FIT_FRONT), ('th/index.html', 'th', FIT_FRONT)]
+    pages = [('index.html', 'en', FIT_FRONT, None), ('th/index.html', 'th', FIT_FRONT, None),
+             ('index.html', 'en', FIT_GUIDE, 'th'), ('th/index.html', 'th', FIT_GUIDE, 'us')]      # and each front page in the other scale, which has words of its own
     try:
         from guides import SLUGS
     except Exception: SLUGS = []
     for g in list(SLUGS) + ['year']:
-        pages += [(f'{g}/index.html', 'en', FIT_GUIDE), (f'th/{g}/index.html', 'th', FIT_GUIDE)]
+        pages += [(f'{g}/index.html', 'en', FIT_GUIDE, None), (f'th/{g}/index.html', 'th', FIT_GUIDE, None)]
     looked = skipped = 0; bad = []
-    for src, lang, widths in pages:
+    for src, lang, widths, scale in pages:
         for w in widths:
-            x = fit(exe, src, lang, w)
+            x = fit(exe, src, lang, w, scale)
             if x is None: skipped += 1; continue
             looked += 1
-            if x: bad.append(f"{src} at {w}px: {'; '.join(x)}")
+            if x: bad.append(f"{src} at {w}px{' in the ' + ('PM2.5' if scale == 'th' else 'US AQI') + ' scale' if scale else ''}: {'; '.join(x)}")
+    if PLANT:      # the planted line must be seen; nothing else is judged on this run
+        hit = sum('pagefitPlant' in b for b in bad)
+        print(f"page fit: planted fault seen in {hit} of {looked} looks ({skipped} not measured)" + ('' if hit == looked else ': NOT seen everywhere, the check has a hole'))
+        return 0
     for b in bad[:12]: print('page fit:', b)
-    print(f"page fit: {looked} looks, {len(bad)} with something that does not fit, {skipped} not measured" + ('' if FIT_STOPS or not bad else ' (reported only, the push goes on)'))
+    print(f"page fit: {looked} looks, {STATES} states (cards, alerts sheet and folded parts opened), {len(bad)} looks with something that does not fit, {skipped} not measured"
+          + ('' if FIT_STOPS or not bad else ' (reported only, the push goes on)'))
     return 1 if bad and FIT_STOPS else 0
 
 
 def look(exe, src, lang, variant=None):
     s = open(os.path.join(SITE, src), encoding='utf-8').read()
     tmp = os.path.join(SITE, 'pagetest_tmp.html')
-    lk, head = LOOK, CATCH
+    lk, head = LOOK.replace('@FONTS', FONTS, 1), CATCH
     if variant:
         if variant is SMOKY: head += LATE
         if variant is PLAY: head += TICK
@@ -120,6 +167,8 @@ def look(exe, src, lang, variant=None):
             s = s.replace(MARK, pre + '\n' + MARK, 1)
         lk = lk.replace('/*EXTRA*/', extra, 1)
         if 'PLAYING=1' in extra: lk = lk.replace('var q=function', 'var PLAYING=0,q=function', 1).replace('/*AFTER*/done()', 'if(!PLAYING)done()', 1)
+    import filefonts
+    s = filefonts.here(s, SITE, SITE)                    # the copy is opened from the top of the site, whichever page it came from
     s = s.replace('<head>', '<head>' + head, 1).replace('</body>', lk + '</body>', 1)
     open(tmp, 'w', encoding='utf-8').write(s)
     try:
@@ -148,7 +197,8 @@ def main():
         r = look(exe, src, lang)
         if r is None: print(f'page test: {lang}: Chrome did not answer, not tested'); continue
         push = os.environ.get('GITHUB_EVENT_NAME') == 'push'
-        print(f"page test: {lang}: {'; '.join(r['bad']) or 'ok'}" + (f" | script errors: {'; '.join(r['err'])}" if r['err'] else ''))
+        print(f"page test: {lang}: {'; '.join(r['bad']) or 'ok'}" + (f" | script errors: {'; '.join(r['err'])}" if r['err'] else '')
+              + (" | the page's own fonts did not load (reported only)" if r.get('font') == 0 else ''))
         if r['bad'] or (r['err'] and push): stop = 1
         if push or not os.environ.get('GITHUB_ACTIONS'):      # the three extra looks: on a push, or by hand; never on the hourly build
             for name, v in (('play', PLAY), ('no airport report', NOAP), ('smoky evening', SMOKY)):
