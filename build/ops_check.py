@@ -47,7 +47,8 @@ def station_grace(notify):
     try: m = json.load(open(os.path.join(HERE, 'a4_grace.json')))
     except Exception: return
     notify(f'a4grace-{datetime.now(BKK):%Y-%m-%d}', 'City air station', f"Air4Thai's certificate ran out on {m['expired'][:10]}. The build is reading it anyway: day {m['day']} of {m['of']}. Its name and its signer are still checked; only the date is forgiven.",
-           f"Nothing today. It ends by itself the day Air4Thai renews. If they have not by {m['until'][:10]}, measured air stops again: then say \"Check Air4Thai.\" in the Chiang Rai Today chat.", "GitHub Actions log, step 'Fetch'; build/a4ssl.py")
+           (f"Decide now: measured air stops again on {m['until'][:10]} unless Air4Thai renews. Say \"Check Air4Thai.\" in the Chiang Rai Today chat." if m['day'] >= m['of'] - 2 else
+            f"Nothing today. It ends by itself the day Air4Thai renews. If they have not by {m['until'][:10]}, measured air stops again: then say \"Check Air4Thai.\" in the Chiang Rai Today chat."), "GitHub Actions log, step 'Fetch'; build/a4ssl.py")
 
 
 def station_gone(notify):

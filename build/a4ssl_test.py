@@ -24,11 +24,13 @@ ca('good'); ca('stranger')
 CASES = {'valid': ('good', 'localhost', -5, 5), 'ran out 2 days ago': ('good', 'localhost', -30, -2), 'ran out 12 days ago': ('good', 'localhost', -40, -12),
          'ran out, wrong name': ('good', 'elsewhere.test', -30, -2), 'ran out, unknown signer': ('stranger', 'localhost', -30, -2), 'not valid yet': ('good', 'localhost', 2, 9)}
 class H(http.server.BaseHTTPRequestHandler):
-    def do_GET(s): s.send_response(200); s.end_headers(); s.wfile.write(b'{"ok":1}')
+    def do_GET(s):
+        if s.path == '/away': s.send_response(302); s.send_header('Location', 'https://localhost:%d/x' % AWAY[0]); s.end_headers(); return
+        s.send_response(200); s.end_headers(); s.wfile.write(b'{"ok":1}')
     def log_message(s, *a): pass
 def base():
     c = ssl.create_default_context(); c.load_verify_locations(os.path.join(T, 'good.pem')); return c
-a4ssl.MARK = os.path.join(T, 'mark.json'); bad = 0
+a4ssl.MARK = os.path.join(T, 'mark.json'); bad = 0; AWAY = [0]
 def check(what, ok):
     global bad; bad += not ok; print(('ok   ' if ok else 'WRONG'), what)
 for i, (k, (signer, name, a, b)) in enumerate(CASES.items()):
@@ -49,6 +51,10 @@ for i, (k, (signer, name, a, b)) in enumerate(CASES.items()):
         try: a4ssl.urlopen(urllib.request.Request(url), timeout=10, host='air4thai.pcd.go.th', base=base); other = True
         except Exception: other = False
         check('ran out 2 days ago, but not the Air4Thai address: refused', not other)
+        AWAY[0] = srv.server_address[1]
+        try: a4ssl.urlopen(urllib.request.Request(url.replace('/x', '/away')), timeout=10, host='localhost', base=base); red = True
+        except Exception: red = False
+        check('ran out 2 days ago and it redirects: refused', not red)
         m = json.load(open(a4ssl.MARK)); check(f'grace note says day {m["day"]} of {m["of"]}', m['day'] == 3 and m['of'] == 10)
     srv.shutdown()
 print('a4ssl test:', 'all right' if not bad else f'{bad} WRONG'); sys.exit(1 if bad else 0)
