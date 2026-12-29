@@ -44,7 +44,6 @@ def front(g):
 <link rel="icon" href="{icon}">
 {app}
 {gc}
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>:root{{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {head_.strip()}
 </head>
@@ -98,6 +97,9 @@ for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):   # raw NASA fire lists and w
         os.makedirs('../_site/firms', exist_ok=True)
         open(f'../_site/firms/f_{S}.csv', 'w').write(open(f'f_{S}.csv').read()); open(f'../_site/firms/at_{S}.txt', 'w').write(open(f'fat_{S}.txt').read())
 if img: open('../_site/share.png', 'wb').write(open('../assets/share.png', 'rb').read())
+if os.path.isdir('../assets/fonts'):          # the two typefaces, served from our own site since 29 Dec 2026 (no request to Google; see assets/fonts/fonts.css)
+    os.makedirs('../_site/fonts', exist_ok=True)
+    for _f in sorted(os.listdir('../assets/fonts')): open('../_site/fonts/' + _f, 'wb').write(open('../assets/fonts/' + _f, 'rb').read())
 if os.path.exists('../assets/sw.js'): open('../_site/sw.js', 'w').write(open('../assets/sw.js').read())   # phone notifications only; no offline copy
 if home:                                       # the test phone's home-screen copy opens with ?push=1 (step 74)
     _m = json.load(open('../_site/manifest.webmanifest')); _m['start_url'] = '/?push=1'; json.dump(_m, open('../_site/manifest-test.webmanifest', 'w'), ensure_ascii=False)

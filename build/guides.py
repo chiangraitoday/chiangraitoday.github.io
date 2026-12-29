@@ -990,8 +990,7 @@ def page(cfg, slug, L, parts, gen, gc, pix=()):
 <meta property="og:type" content="article"><meta property="og:site_name" content="Chiang Rai Today"><meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url}"><meta property="og:image" content="{base}share.png?v=hills1"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon-192.png?v=3"><link rel="apple-touch-icon" href="/icon-180.png?v=3"><meta name="theme-color" content="#6DB6DF" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0E2233" media="(prefers-color-scheme:dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/fonts/fonts.css">
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 <style>{CSS}{HCSS}</style>
 {gc}
