@@ -114,7 +114,8 @@ READ = '''()=>{const t0=Math.floor(Date.now()/36e5)*36e5,o=[];for(let h=0;h<=24;
 STEP = '''([t,tap,x,y])=>{document.getAnimations().forEach(a=>{try{if(a.effect&&a.effect.target&&a.effect.target.closest('#scene')){a.pause();a.currentTime=t}}catch(e){}});
   let d=document.querySelector('.tapdot');if(tap>0){if(!d){d=document.createElement('i');d.className='tapdot';document.body.appendChild(d)}d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=tap}else if(d)d.remove();
   const S=document.querySelector('#say'),c=document.querySelector('#fcH');return [S.classList.contains('fc'),document.querySelector('#say .k').textContent,c&&c.classList.contains('on')?c.innerText.replace(/\\n+/g,' | '):'']}'''
-CSS = ('.crend{opacity:0}.crend div{font-size:33px!important}.crend p{text-transform:none!important;letter-spacing:0!important;margin:8px 0 0!important;font-size:15px!important}'
+CSS = ('#say .acts{visibility:hidden!important}'       # the site's buttons mean nothing in a video: hidden for the whole reel, so the cards sit on open sky
+       '.crend{opacity:0}.crend div{font-size:33px!important}.crend p{text-transform:none!important;letter-spacing:0!important;margin:8px 0 0!important;font-size:15px!important}'
        '.crhead{position:fixed;left:18px;right:18px;top:392px;z-index:98;box-sizing:border-box;padding:18px 20px 19px;border-radius:22px;background:rgba(12,24,38,.92);color:#fff;box-shadow:0 14px 40px rgba(8,16,28,.4);pointer-events:none}'
        '.crhead div{font:700 31px/1.18 var(--f-d);letter-spacing:-.01em}.crhead p{margin:0 0 7px;font:600 14px/1 var(--f-b);letter-spacing:.06em;text-transform:uppercase;opacity:.8}'
        '.tapdot{position:fixed;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 2px rgba(16,32,47,.3);z-index:99;pointer-events:none;transform:translate(-50%,-50%)}')
