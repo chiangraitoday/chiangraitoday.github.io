@@ -266,13 +266,15 @@ a{color:var(--accent)}
 // Dates and numbers in words (29 Dec 2026). Each call to toLocaleDateString, toLocaleTimeString or a number's toLocaleString used to build a new
 // formatter, which costs far more than using one: about a fifth of the start-up work on a slow phone. The formatters are now kept and reused.
 // The words that come out are exactly the same; anything unusual (a style option, a bad date, an error) goes to the browser's own method.
-try{const DF=new Map(),NF=new Map(),has=(o,ks)=>ks.some(k=>o[k]!==undefined),
- mk=(orig,need,dflt)=>function(l,o){try{if(isNaN(this)||(o!=null&&(typeof o!=="object"||has(o,["dateStyle","timeStyle"]))))return orig.call(this,l,o);
+// Kept only for the plain cases this page uses: a locale given as text (or none, or a list of texts) and, for dates, options that name a time zone.
+// Without a named zone the browser's own method is used, so a phone carried to another time zone with the page open still gets that zone (review, 29 Dec 2026).
+try{const DF=new Map(),NF=new Map(),has=(o,ks)=>ks.some(k=>o[k]!==undefined),okL=l=>l===undefined||typeof l==="string"||(Array.isArray(l)&&l.every(x=>typeof x==="string")),okO=o=>o===undefined||(o!==null&&typeof o==="object"),
+ mk=(orig,need,dflt)=>function(l,o){try{if(isNaN(this)||!okL(l)||!o||typeof o!=="object"||typeof o.timeZone!=="string"||has(o,["dateStyle","timeStyle"]))return orig.call(this,l,o);
    const k=need[0]+"|"+(typeof l==="string"?l:JSON.stringify(l))+"|"+(o?JSON.stringify(o):"");let f=DF.get(k);
    if(!f){const z=Object.assign({},o);if(!has(z,need))for(const d of dflt)z[d]="numeric";f=new Intl.DateTimeFormat(l,z);DF.set(k,f)}return f.format(this)}catch(e){return orig.call(this,l,o)}};
  Date.prototype.toLocaleDateString=mk(Date.prototype.toLocaleDateString,["weekday","year","month","day"],["year","month","day"]);
  Date.prototype.toLocaleTimeString=mk(Date.prototype.toLocaleTimeString,["dayPeriod","hour","minute","second","fractionalSecondDigits"],["hour","minute","second"]);
- const n0=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,o){try{const k=(typeof l==="string"?l:JSON.stringify(l))+"|"+(o?JSON.stringify(o):"");let f=NF.get(k);if(!f){f=new Intl.NumberFormat(l,o);NF.set(k,f)}return f.format(this)}catch(e){return n0.call(this,l,o)}};
+ const n0=Number.prototype.toLocaleString;Number.prototype.toLocaleString=function(l,o){try{if(!okL(l)||!okO(o))return n0.call(this,l,o);const k=(typeof l==="string"?l:JSON.stringify(l))+"|"+(o?JSON.stringify(o):"");let f=NF.get(k);if(!f){f=new Intl.NumberFormat(l,o);NF.set(k,f)}return f.format(this)}catch(e){return n0.call(this,l,o)}};
 }catch(e){}
 const D=__DATA__;
 const UNC=!!(D.aq&&D.aq.adj&&D.aq.adj.unc);   // stopgap 22 Dec 2026: model and station far apart, forecast marked uncertain (build.py UNC)
@@ -868,7 +870,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
   $("fcount").innerHTML=["MM","LA","TH","CN"].map(k=>`<div><div class="v">${D.fire.by[k]}</div><div class="k">${T.cn[k]}</div></div>`).join("");
   $("fcap").textContent=T.fcap;
   $("capStrip").innerHTML=T.capStrip;$("capWeek").textContent=T.capWeek;$("capTrend").innerHTML=T.capTrend;$("capUv").textContent=T.capUv;
-  let eqNearT=null;{const Q=D.eq,M=EQS&&EQS.map,es=$("eqSec"),okQ=!!(Q&&M&&Q.ev);if(Q&&!EQS&&!eqAsk){eqAsk=1;fetch((WEB?"/":"")+"eq_static.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.map){EQS=j;render()}}).catch(()=>{})}   // outlines and history live in their own small file
+  let eqNearT=null;{const Q=D.eq,M=EQS&&EQS.map,es=$("eqSec"),okQ=!!(Q&&M&&Q.ev);if(Q&&!EQS&&!eqAsk){eqAsk=1;fetch((WEB?"/":"")+"eq_static.json").then(r=>r.ok?r.json():null).then(j=>{if(j&&j.map){EQS=j;render()}}).catch(()=>{})}   // only for an old copy of the page without D.eqs: since 29 Dec 2026 the outlines and history come inside the page
    es.hidden=!okQ;   // earthquakes: the last 30 days on a wider map, and whether anything was likely felt in the city
    if(okQ){const [L0,L1,B0,B1]=M.box,W=M.W,H=M.H,px=(lo,la)=>[(lo-L0)/(L1-L0)*W,(B1-la)/(B1-B0)*H],cr=px(99.83,19.91),kx=W/((L1-L0)*111.32*Math.cos(20.3*Math.PI/180)),nowMs=Date.now(),ph=matchMedia("(max-width:560px)").matches;
     const ev=Q.ev.map(e=>({t:Date.parse(e[0]+":00+07:00"),ts:e[0],m:e[1],la:e[2],lo:e[3],dp:e[4],km:e[5],dir:e[6],pl:lang==="th"&&e[8]?e[8]:(e[7]||e[8])})).filter(e=>nowMs-e.t<30*864e5&&nowMs-e.t>-36e5);

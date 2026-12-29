@@ -89,7 +89,7 @@ if home:
     json.dump({"name": "Chiang Rai Today · เชียงรายวันนี้", "short_name": "Chiang Rai", "description": desc, "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#E8EEEC", "theme_color": "#E8EEEC",
                "icons": [{"src": f"/icon-{n}.png?v=3", "sizes": f"{n}x{n}", "type": "image/png", "purpose": "any maskable"} for n in (192, 512)]}, open('../_site/manifest.webmanifest', 'w'), ensure_ascii=False)
 if os.path.exists('sat.jpg') and os.path.exists('sat.json'): open('../_site/sat.jpg', 'wb').write(open('sat.jpg', 'rb').read())   # the day's photo from space, shown on the fire map's Satellite view
-if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and strong quakes since 1976: fetched by the page, so they do not add to its size
+if os.path.exists('eqmap.json'):      # the earthquake card's map outlines and strong quakes since 1976. The page carries them itself since 29 Dec 2026 (D.eqs); this file stays for old copies of the page and for og_make.py
     json.dump({'map': json.load(open('eqmap.json')), 'hist': json.load(open('eq_hist.json')) if os.path.exists('eq_hist.json') else None}, open('../_site/eq_static.json', 'w'), separators=(',', ':'))
 if os.path.exists('health.json'): open('../_site/health.json', 'w').write(open('health.json').read())
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):   # raw NASA fire lists and when they were fetched: the next build reuses them if NASA does not answer (fetch.sh)
