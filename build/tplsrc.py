@@ -10,8 +10,11 @@ def read():
     t = open(os.path.join(HERE, 'tpl.html'), encoding='utf-8').read()
     def part(m):
         s = open(os.path.join(HERE, m.group(1)), encoding='utf-8').read()
+        assert s.strip(), m.group(1) + ' is empty'
         return s[:-1] if s.endswith('\n') else s
-    return re.sub(r'/\*#include ([a-z]+\.(?:css|js))\*/', part, t)
+    out = re.sub(r'/\*#include ([a-z]+\.(?:css|js))\*/', part, t)
+    assert '/*#include' not in out, 'an include line in tpl.html names no file tplsrc.py knows'
+    return out
 
 
 if __name__ == '__main__':

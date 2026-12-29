@@ -151,9 +151,10 @@ setInterval(()=>{try{tileAges()}catch(e){}},6e4);
 let FCP=null;
 const bandS=(T,l)=>(T.bandS&&T.bandS[T.band[l]])||T.band[l];   // the short name of a level, for the badge beside the big number
 // The air clock's face: twelve marks and one hand. The hand's angle (--ha) is set on the circle itself, outside the written block, so a new minute does not rewrite the front screen.
-const DIAL=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fa" cx="60" cy="60" r="54"/><g class="tk">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,s=Math.sin(a),c=-Math.cos(a),r=i%3?46.5:45;return `<line x1="${(60+r*s).toFixed(1)}" y1="${(60+r*c).toFixed(1)}" x2="${(60+49.5*s).toFixed(1)}" y2="${(60+49.5*c).toFixed(1)}" stroke-width="${i%3?1.3:2.2}"/>`}).join("")}</g><g class="hd"><line x1="60" y1="18" x2="60" y2="7"/><circle cx="60" cy="6" r="5"/></g></svg>`,
-  dialK=s=>[.46,.46,.46,.4,.3,.25,.21,.18][Math.min(7,String(s).length)],   // the number's size in the circle, by how many characters it has
-  dialA=t=>{const e=$("dial");if(e)e.style.setProperty("--ha",(((t+252e5)/36e5*30)%360).toFixed(2)+"deg")};   // the hand, on a 12-hour face, Chiang Rai time
+const DIAL=`<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="fa" cx="60" cy="60" r="54"/><g class="tk">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6,s=Math.sin(a),c=-Math.cos(a),r=i%3?46.5:45;return `<line x1="${(60+r*s).toFixed(1)}" y1="${(60+r*c).toFixed(1)}" x2="${(60+49.5*s).toFixed(1)}" y2="${(60+49.5*c).toFixed(1)}" stroke-width="${i%3?1.3:2.2}"/>`}).join("")}</g><g class="hd"><line x1="60" y1="15" x2="60" y2="7"/><circle cx="60" cy="6" r="5"/></g></svg>`,
+  dialK=s=>[.46,.46,.46,.36,.27,.23,.2,.17][Math.min(7,String(s).length)],   // the number's size in the circle, by how many characters it has
+  dialD=t=>((t+252e5)/36e5*30)%360,
+  dialA=(t,to,g)=>{const e=$("dial");if(!e)return;let a=dialD(t);if(to!=null)a+=(((dialD(to)-a+540)%360)-180)*g;e.style.setProperty("--ha",a.toFixed(2)+"deg")};   // with to and g: part of the way from t to another time, by the shorter way round   // the hand, on a 12-hour face, Chiang Rai time
 const FCI=['<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 0l9 5-9 5z"/></svg>','<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1h8v8H1z"/></svg>'],
   fcDay=t=>{const d=new Date(t+252e5).toISOString().slice(0,10);return d===today?"":wd(d,{weekday:"short"})+" "},   // past midnight the time carries its day: 'Tue 08:38'
   fcKey=t=>new Date(Math.floor((t+252e5)/36e5)*36e5).toISOString().slice(0,13)+":00",
@@ -183,7 +184,7 @@ function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r)
 // to the end, then glides back to now. The play button stops it at any moment. With the keyboard the circle is the slider: arrows step an hour.
 const fcT=p=>FCP.t0+(FCP.t1-FCP.t0)*p;
 function fcStep(ts){const F=FCP;if(!F||F.paused)return;if(ts-F.l<30){F.r=requestAnimationFrame(fcStep);return}const dt=F.l?Math.min(100,ts-F.l):0;F.l=ts;
-  try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false)}
+  try{if(F.back!=null){F.back+=dt/700;if(F.back>=1){fcStop();return}const x=F.back,g=x*x*(3-2*x);fcDraw(F.from+(Date.now()-F.from)*g,false);dialA(F.from,Date.now(),g)}   // the sky runs back through the hours; the hand goes home the short way, not twice round backwards
     else if(F.pos>=1){F.hold+=dt;if(F.hold>=700){F.from=F.t1;F.back=0}}
     else{F.pos=Math.min(1,F.pos+dt/F.dur);fcDraw(fcT(F.pos),true)}}catch(x){fcStop();return}
   F.r=requestAnimationFrame(fcStep)}
@@ -200,7 +201,7 @@ function fcPlay(){
   if(b){b.classList.add("on");b.innerHTML=FCI[1]+"<em></em>";b.setAttribute("aria-label",T.fcBS)}
   const tr=$("dial");if(tr){tr.setAttribute("role","slider");tr.tabIndex=0;tr.setAttribute("aria-label",T.fcSL);tr.setAttribute("aria-valuemin",0);tr.setAttribute("aria-valuemax",FCP.n);tr.setAttribute("aria-valuenow",0);
   tr.addEventListener("keydown",e=>{const k=e.key,F=FCP;if(!F)return;const d=k==="ArrowRight"||k==="ArrowUp"?1:k==="ArrowLeft"||k==="ArrowDown"?-1:0;
-    if(d){e.preventDefault();fcSeek(F.pos+d/F.n);fcLater(1500)}else if(k==="Home"){e.preventDefault();fcSeek(0);fcLater(1500)}else if(k==="End"){e.preventDefault();fcSeek(1);fcLater(1500)}else if(k==="Escape")fcBack()})}
+    if(d){e.preventDefault();fcSeek((Math.floor(F.pos*F.n+1e-6)+d)/F.n);fcLater(1500)}   /* from the hour on screen, so a press part-way through an hour still moves */else if(k==="Home"){e.preventDefault();fcSeek(0);fcLater(1500)}else if(k==="End"){e.preventDefault();fcSeek(1);fcLater(1500)}else if(k==="Escape")fcBack()})}
   fcRun()}
 // put(): write a block only if it differs from what we last wrote there (29 Dec 2026, review: the front screen was rebuilt every minute, which dropped
 // keyboard focus and made the live region speak again). Anything that changes the block by hand must clear ._h (the forecast playback does).
@@ -359,6 +360,7 @@ $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
  T2.addEventListener("pointermove",e=>{const F=FCP;if(!H||e.pointerId!==H.id)return;if(!F||(e.pointerType==="mouse"&&!e.buttons)){H=null;if(F)fcLater(200);return}const dx=e.clientX-H.x;
    if(H.m||Math.abs(dx)>10){H.m=1;fcSeek(H.p+dx/Math.min(300,T2.clientWidth-60))}});   // a slide of most of a phone's width is the whole 24 hours
  addEventListener("pointerup",end);addEventListener("pointercancel",end)}   // on the window: a hold that ends off the picture still ends
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!FCP)dialA(Date.now())});   // back to a tab that slept: the hand must not show the old time for up to a minute
 if("IntersectionObserver" in window)new IntersectionObserver(e=>$("scene").classList.toggle("off",!e[0].isIntersecting)).observe($("top2"));   // rain, clouds and windsock rest while the picture is off the screen
 addEventListener("resize",()=>{if(cur())fit(cur())});
 }catch(e){console.error(e);render=render0;H.classList.remove("tiles","boot");document.body.classList.remove("v-home","v-card","tight","fits");for(const id of ["alerts","stale","homeTip"]){const x=document.getElementById(id);if(x)document.getElementById("jump").before(x)}}}
