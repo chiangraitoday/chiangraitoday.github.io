@@ -103,7 +103,7 @@ function scene(pm,when){
   const n=[0,3,6,10,14][cov]+(wet?3:0),cld=j0=>[-1200,0,1200].map(dx=>SKYC.map(([x,y,z],j)=>j%2===j0&&j<n?`<g transform="translate(${x+dx} ${y}) scale(${z})"><ellipse rx="46" ry="15"/><ellipse cx="-20" cy="-9" rx="22" ry="14"/><ellipse cx="12" cy="-14" rx="26" ry="17"/><ellipse cx="38" cy="-4" rx="18" ry="11"/></g>`:"").join("")).join("");
   // The clouds drift the way the windsock points, faster as the wind rises, and are still in a calm. Each is drawn three times, 1200 apart,
   // so the sky wraps round without a gap. A sketch: real clouds ride the wind high up, which is not the airport's wind at the ground.
-  for(const[id,j0]of [["sCloudHi",0],["sCloudLo",1]]){const e=$(id),k=n+"|"+j0;if(e.dataset.k!==k){e.innerHTML=cld(j0);e.dataset.k=k}at(id,"fill",fin(wet||thun?"#6E7B86":"#FFFFFF"));at(id,"opacity",night?.55:.92);
+  for(const[id,j0]of [["sCloudHi",0],["sCloudLo",1]]){const e=$(id),k=n+"|"+j0;if(e.dataset.k!==k){e.innerHTML=cld(j0);e.dataset.k=k}at(id,"fill",fin(mix(wet||thun?"#6E7B86":"#FFFFFF",mix(low0,"#7F6E5A",.3),Math.min(.9,s1*.45+s2*.3+s3*.15))));at(id,"opacity",(night?.55:.92)*(1-.25*s2-.25*s3));   // in smoke a cloud takes the haze's tint and thins, so no clean white cloud sits in brown air
     e.classList.toggle("dr",wl>0);if(wl>0){e.style.setProperty("--cd",[0,780,520,330,200][wl]+"s");e.style.setProperty("--cx",wsd*1200+"px")}}
   // fog and mist as the airport names them; with no weather word at all, a short view in clean air is drawn as thin mist
   const fog=pic==="fog"?.92:pic==="mist"?.5:ap&&ap.vis!=null&&ap.vis<3000&&!ap.wx&&t<.3?.4:0;at("sFog1","opacity",fog);at("sFog2","opacity",(fog*.55).toFixed(2));qa("#sFogG stop").forEach(e=>e.setAttribute("stop-color",mix("#FFFFFF","#32445C",dk*.8)));
