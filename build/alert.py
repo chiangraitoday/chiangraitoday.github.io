@@ -74,7 +74,7 @@ ADVICE = [   # (PM2.5 up to, English, Thai). Approved by the owner 23 Dec 2026; 
     (35.4, f"Everyone: avoid hard exercise outside. {RISK_EN}: wear a mask and cut time outside.",
          f"ทุกคนควรหลีกเลี่ยงการออกกำลังกายหนักกลางแจ้ง {RISK_TH} ควรสวมหน้ากากและลดเวลาอยู่กลางแจ้ง"),
     (75, f"Wear an N95 mask outside and cut time outside. {RISK_EN}: exercise indoors.",
-         f"สวมหน้ากาก N95 เมื่ออยู่กลางแจ้ง และลดเวลาอยู่กลางแจ้ง {RISK_TH} ควรออกกำลังกายในร่ม"),
+         f"สวมหน้ากาก N95 เมื่ออยู่กลางแจ้ง และลดเวลาอยู่นอกอาคาร {RISK_TH} ควรออกกำลังกายในร่ม"),
     (float("inf"), "Avoid all outdoor activity. Stay indoors with windows shut, and run an air purifier if you have one. If you must go out, wear an N95 mask.",
          "งดกิจกรรมกลางแจ้ง อยู่ในอาคาร ปิดหน้าต่าง และเปิดเครื่องฟอกอากาศถ้ามี หากจำเป็นต้องออกไปข้างนอก ให้สวมหน้ากาก N95")]
 
