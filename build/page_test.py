@@ -6,6 +6,9 @@ A script error that leaves all of that working only stops a push (a change of co
 On a push (and on a run by hand) it also looks at three more things, each of which only ever stops a push (29 Dec 2026, after a review
 found the test would have caught none of that day's faults): the forecast Play button starts and stops and leaves the screen as it was;
 a page with no airport report still has a weather line; a very smoky evening page draws no empty advice box.
+On a push (and by hand) it also measures how the pages fit (29 Dec 2026, after 57 Thai lines were reworded and nothing checked their
+width): both front pages at five screen widths and every guide at two. It reports a page that scrolls sideways, text that is cut off
+and text that runs off the edge. For now it only reports (FIT_STOPS is False) until a few pushes show GitHub's fonts give no false alarm.
 If Chrome itself is missing or does not answer, it says so and lets the build through: a broken test must not freeze the page."""
 import html, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +40,63 @@ PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(
         'else{PLAYING=1;setTimeout(function(){try{if(q("#say").textContent===k0)__e.push("Play started but the words did not change");q("#fcB").click();'
         'setTimeout(function(){try{if(q("#dial[role=slider]")||q("#say").classList.contains("fc"))__e.push("Play did not stop");else if(q("#say").textContent!==k0)__e.push("after Play the front screen is not as it was")}catch(x){__e.push("Play test: "+x.message)}done()},1800)'
         '}catch(x){__e.push("Play test: "+x.message);done()}},900)}}')
+
+
+# how the pages fit: run inside the page at one screen width; returns the width Chrome really gave and what does not fit
+FIT_STOPS = False                                    # True: a page that does not fit stops a push. False: it is only reported
+FIT_FRONT, FIT_GUIDE = (320, 360, 390, 768, 1280), (360, 1280)
+FIT = r"""<script>addEventListener("load",function(){setTimeout(function(){var d=document,W=innerWidth,out=[],n=0;try{
+var sw=d.documentElement.scrollWidth;if(sw>W+1)out.push("page scrolls sideways by "+(sw-W)+"px");
+var own=function(e){for(var c=e.firstChild;c;c=c.nextSibling)if(c.nodeType===3&&c.nodeValue.trim())return 1;return 0};
+var boxed=function(e){for(e=e.parentElement;e&&e!==d.documentElement;e=e.parentElement)if(getComputedStyle(e).overflowX!=="visible")return 1;return 0};
+var nm=function(e){return e.tagName.toLowerCase()+(e.id?"#"+e.id:"")+(typeof e.className==="string"&&e.className.trim()?"."+e.className.trim().split(/\s+/)[0]:"")+" '"+e.textContent.trim().slice(0,24)+"'"};
+var L=d.body.querySelectorAll("*");for(var i=0;i<L.length;i++){var e=L[i];if(e.namespaceURI!=="http://www.w3.org/1999/xhtml"||e.id==="pagefit"||!own(e))continue;
+var cs=getComputedStyle(e);if(cs.display==="none"||cs.visibility!=="visible"||+cs.opacity===0)continue;var r=e.getBoundingClientRect();if(r.width<2||r.height<2)continue;
+var why="";if(r.left<W&&r.right>W+1&&!boxed(e))why="runs off the right edge";else if(r.left<-1&&r.right>0&&!boxed(e))why="runs off the left edge";
+else if(cs.overflowX==="hidden"&&cs.textOverflow!=="ellipsis"&&e.scrollWidth>e.clientWidth+1)why="text is cut off";
+if(why&&n++<4)out.push(why+": "+nm(e))}if(n>4)out.push("and "+(n-4)+" more")}catch(x){out=["fit test stopped: "+x.message]}
+var p=d.createElement("pre");p.id="pagefit";p.textContent=JSON.stringify({w:W,bad:out});d.body.appendChild(p)},1500)})</script>"""
+
+
+def fit(exe, src, lang, width):
+    """One page at one width. None: Chrome did not answer, or did not give the width asked for (then nothing was measured)."""
+    path = os.path.join(SITE, src)
+    if not os.path.exists(path): return None
+    s = open(path, encoding='utf-8').read()
+    if '</body>' not in s: return None
+    tmp = os.path.join(os.path.dirname(path), 'pagefit_tmp.html')      # beside the page, so its own links to pictures and styles still work
+    open(tmp, 'w', encoding='utf-8').write(s.replace('</body>', FIT + '</body>', 1))
+    try:
+        r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--mute-audio', '--hide-scrollbars', f'--window-size={width},800', '--virtual-time-budget=6000',
+                            '--dump-dom', 'file://' + os.path.abspath(tmp) + '#' + lang], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60)
+        m = re.search(r'<pre id="pagefit">(.*?)</pre>', r.stdout.decode('utf-8', 'replace'), re.S)
+        if not m: return None
+        import json
+        x = json.loads(html.unescape(m.group(1)))
+        return x['bad'] if abs(x['w'] - width) <= 2 else None
+    except (subprocess.TimeoutExpired, OSError, ValueError, KeyError): return None
+    finally:
+        if os.path.exists(tmp): os.remove(tmp)
+
+
+def fit_all(exe):
+    """Every page at its widths. Returns 1 if something does not fit and FIT_STOPS is on."""
+    pages = [('index.html', 'en', FIT_FRONT), ('th/index.html', 'th', FIT_FRONT)]
+    try:
+        from guides import SLUGS
+    except Exception: SLUGS = []
+    for g in list(SLUGS) + ['year']:
+        pages += [(f'{g}/index.html', 'en', FIT_GUIDE), (f'th/{g}/index.html', 'th', FIT_GUIDE)]
+    looked = skipped = 0; bad = []
+    for src, lang, widths in pages:
+        for w in widths:
+            x = fit(exe, src, lang, w)
+            if x is None: skipped += 1; continue
+            looked += 1
+            if x: bad.append(f"{src} at {w}px: {'; '.join(x)}")
+    for b in bad[:12]: print('page fit:', b)
+    print(f"page fit: {looked} looks, {len(bad)} with something that does not fit, {skipped} not measured" + ('' if FIT_STOPS or not bad else ' (reported only, the push goes on)'))
+    return 1 if bad and FIT_STOPS else 0
 
 
 def look(exe, src, lang, variant=None):
@@ -89,6 +149,9 @@ def main():
                 bad = x['bad'] + x['err']
                 print(f"page test: {lang}: {name}: {'; '.join(bad) or 'ok'}")
                 if bad: stop = 1
+    if os.environ.get('GITHUB_EVENT_NAME') == 'push' or not os.environ.get('GITHUB_ACTIONS'):      # widths: on a push, or by hand; never on the hourly build
+        try: stop = fit_all(exe) or stop
+        except Exception as e: print('page fit: skipped,', type(e).__name__, str(e)[:100])
     if stop: print('page test: not published, the last good page stays up')
     return stop
 
