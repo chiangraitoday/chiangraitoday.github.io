@@ -308,6 +308,7 @@ D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire e
 fat = [open(f'fat_{S}.txt').read().strip() for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT') if os.path.exists(f'fat_{S}.txt')]
 if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 1800: D['fresh']['fire'].append(min(fat))   # a reused list: when NASA was last really asked
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')
-open('index.html', 'w').write(open('tpl.html').read().replace('__DATA__', s))
+import tplsrc
+open('index.html', 'w').write(tplsrc.read().replace('__DATA__', s))
 print('health:', ', '.join(k + (' MISSING' if not v['at'] else '') for k, v in health['src'].items()))
 print(len(s), 'bytes; fires', len(pts), by, '| station until', T, '| adjust', adj, '| log', len(log), '| score', score, '| forecast reused from ' + fcAt if fcAt else '')

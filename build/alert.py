@@ -100,7 +100,7 @@ def us_aqi(v):
 
 def strings():
     # The page's own band names, so the message never drifts from the page: Thailand's in Thai, the US AQI's in English.
-    t = open(os.path.join(HERE, "tpl.html"), encoding="utf-8").read()
+    import tplsrc; t = tplsrc.read()
     band = [json.loads(m) for m in re.findall(r'\bband:(\[[^\]]*\])', t)]
     assert len(band) >= 2 and all(len(x) == 5 for x in band[:2])
     m = re.search(r'SCX=\{en:\{band:(\[[^\]]*\])', t)   # the page's US AQI words (21 Dec 2026)

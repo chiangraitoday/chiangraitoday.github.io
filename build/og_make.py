@@ -17,7 +17,7 @@ DESC = {"en": "Live air quality, fires, rivers and weather for Chiang Rai. Free,
 
 
 def titles():
-    t = open('tpl.html', encoding='utf-8').read()
+    import tplsrc; t = tplsrc.read()
     out = {}
     for slug, sec, key in CARDS:
         if key:

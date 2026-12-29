@@ -953,7 +953,7 @@ HCSS = """
 
 def hills():
     try:
-        t = open('tpl.html', encoding='utf-8').read(); R = json.JSONDecoder().raw_decode(t[t.index('const CRL=') + 10:])[0]
+        import tplsrc; t = tplsrc.read(); R = json.JSONDecoder().raw_decode(t[t.index('const CRL=') + 10:])[0]
         side = ('translate(-2376 0)', 'translate(12 0) scale(-1 1)', 'translate(2388 0) scale(-1 1)', 'translate(2376 0)')      # the picture is 1200 wide; the pieces overlap by 12
         g = ''.join(f'<g fill="var(--h{k})">' + ''.join(f'<path transform="{(x + " ") if x else ""}translate(0 {y})" d="{d}"/>' for x in ((side if k not in ('1', '1b') else ()) + ('',))) + '</g>' for k, y, d in R)
         return f'<svg class="hh" viewBox="-1780 300 4760 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="770" cy="386" r="42" fill="var(--sun)"/>{g}</svg>'

@@ -25,7 +25,7 @@ def felt(m, k):
 
 def words():
     """The page's own quake headlines and directions: [English, Thai]."""
-    t = open(os.path.join(HERE, "tpl.html"), encoding="utf-8").read()
+    import tplsrc; t = tplsrc.read()
     q = [json.loads(x) for x in re.findall(r'\balQ:(\[[^\]]*\])', t)]
     d = [json.loads(x) for x in re.findall(r'\bdirs:(\[[^\]]*\])', t)]
     assert len(q) >= 2 and len(d) >= 2 and len(q[0]) == 2 and len(d[0]) == 8
