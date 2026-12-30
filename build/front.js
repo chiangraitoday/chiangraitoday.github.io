@@ -300,14 +300,21 @@ function home(){
   tileAges();
   labels();
   view();
+  fitAd();
 }
+// On a phone the advice never takes more than three rows (30 Dec 2026, the owner: the English line ran to four and read as long). The words are the approved
+// ones and are not touched: the letters step down from 18 px, to 14 at the least (reached at 360 px for the two longest English lines). A screen narrower than that keeps a fourth row at 14.
+function fitAd(){const a=q("#say .ad .a");if(!a)return;a.style.fontSize="";if(innerWidth>=760||!a.offsetHeight)return;
+  let f=parseFloat(getComputedStyle(a).fontSize);const rows=()=>Math.round(a.getBoundingClientRect().height/parseFloat(getComputedStyle(a).lineHeight));
+  while(rows()>3&&f>14){f-=.5;a.style.fontSize=f+"px"}}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitAd());
 let openK=location.hash.slice(1)||history.state&&history.state.card||null;const cur=()=>{const k=openK;return k&&(SECS.includes(k)||HELP.includes(k))&&!$(k).hidden?k:null},live=()=>SECS.filter(x=>!$(x).hidden);
 // every name and number inside a tile picture is drawn at the same size, however much the picture is scaled
 // The hills tile is drawn as wide as its box (30 Dec 2026): a 220-wide drawing in a narrow tile lost its sides, and with them the first and last
 // hill names (seen at 320, 360 and 768 px). The drawing is made again at the box's own shape whenever that changes.
 function labels(){const hv=q("#tiles2 .m svg.hv");if(hv&&D.hills){const b=hv.parentElement,X=b.clientWidth&&b.clientHeight?Math.max(150,Math.min(220,Math.round(b.clientWidth*112/b.clientHeight))):0;if(X&&+hv.dataset.x!==X)b.innerHTML=hills(0,X)}
   qa("#tiles2 .m svg").forEach(s=>{const m=s.getScreenCTM(),k=m&&m.a?1/m.a:0;if(k)qa("text",s).forEach(e=>{e.style.setProperty("font",`600 ${(e.classList.contains("nm")?11.5:13)*k}px var(--f-d)`,"important");if(!s.classList.contains("hv"))e.style.setProperty("stroke-width",3.5*k+"px","important")})})}
-new ResizeObserver(()=>labels()).observe($("tiles2"));
+new ResizeObserver(()=>{labels();fitAd()}).observe($("tiles2"));
 // a pinned area fills its tile: the rest of the map fades, and up to two landmarks help to recognise it
 function zoomMine(){
   const s=q("#tiles2 [data-go=nbSec] .m svg"),on=s&&q("path.on",s);if(!on)return;const b=on.getBBox(),W=s.clientWidth||180,H=s.clientHeight||96;if(!b.width)return;

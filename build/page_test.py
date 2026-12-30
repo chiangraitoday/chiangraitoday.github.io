@@ -8,7 +8,7 @@ found the test would have caught none of that day's faults): the forecast Play b
 a page with no airport report still has a weather line; a very smoky evening page draws no empty advice box.
 On a push (and by hand) it also measures how the pages fit (29 Dec 2026, after 57 Thai lines were reworded and nothing checked their
 width): both front pages at five screen widths and every guide at two. It reports a page that scrolls sideways, text that is cut off
-and text that runs off the edge. For now it only reports (FIT_STOPS is False) until a few pushes show GitHub's fonts give no false alarm.
+and text that runs off the edge. It only reported until 30 Dec 2026; since then a page that does not fit stops the push (FIT_STOPS).
 From 30 Dec 2026 each front page look also opens the alerts sheet and every card a tile opens (in full detail, folded parts open), and each
 guide is measured again with its folded parts open; text that spills out of its own box and is cut off by a box around it is now seen
 (before, anything inside a card was hidden and never measured). A planted fault for GitHub's machine: see PLANT below.
@@ -49,7 +49,9 @@ PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(
 
 
 # how the pages fit: run inside the page at one screen width; returns the width Chrome really gave and what does not fit
-FIT_STOPS = False                                    # True: a page that does not fit stops a push. False: it is only reported
+FIT_STOPS = True                                     # True: a page that does not fit stops a push. False: it is only reported.
+# Switched on 30 Dec 2026 (the owner's yes) after a planted fault was seen in 50 of 50 looks on GitHub's machine and three pushes came back clean.
+# Like every check that only stops a push: the last good page stays up and GitHub emails; the next hourly build does not run this check.
 STATES = 0                                           # how many states were measured in all: a page as it opens, each card, the alerts sheet, folded parts open
 # A planted fault, to prove on GitHub's own machine that the check can see one: while build/pagefit_plant.flag exists, every copy that is
 # measured gets one line far too wide for a phone. The published page is never touched. Each look should then report it; remove the flag afterwards.
