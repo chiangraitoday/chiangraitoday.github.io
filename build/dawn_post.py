@@ -102,14 +102,14 @@ def fonts():
 
 
 CSS = '''*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;background:#0F1A24;font-family:"IBM Plex Sans Thai",sans-serif;color:#EEF3F7;position:relative;overflow:hidden}
-.top{height:520px;position:relative;padding:38px 56px;color:#fff;text-shadow:0 2px 10px rgba(11,20,50,.55)}.top>svg{position:absolute;inset:0;z-index:0;display:block}.top>*:not(svg){position:relative;z-index:1}
+.top{height:520px;position:relative;padding:38px 56px;color:#fff;text-shadow:0 2px 10px rgba(11,20,50,.55)}.hs .top{height:478px;overflow:hidden}.hs .top>svg{transform:translateY(-42px)}.hs h1{margin-top:44px}.top>svg{position:absolute;inset:0;z-index:0;display:block}.top>*:not(svg){position:relative;z-index:1}
 .br{display:flex;justify-content:space-between;font:600 28px Anuphan,"IBM Plex Sans Thai"}.br span{font-weight:400}
 h1{font:600 70px/1.15 Anuphan,"IBM Plex Sans Thai";margin-top:56px;white-space:nowrap}.th h1{font-size:62px}.sub{font-size:30px;margin-top:8px;white-space:nowrap}
 .pan{padding:22px 56px 0}.sum{font:600 30px/1.3 Anuphan,"IBM Plex Sans Thai";color:#FFE9A8;margin:0 4px 16px}
-.day{background:#17222E;border-radius:28px;padding:20px 30px 20px;margin-bottom:18px}.dh{display:flex;justify-content:space-between;align-items:baseline}.dh b{font:600 34px Anuphan,"IBM Plex Sans Thai";color:#B7C4CF}.dh span{font-size:27px;color:#B7C4CF}
+.day{background:#17222E;border-radius:28px;padding:14px 30px 12px;margin-bottom:12px}.dh{display:flex;justify-content:space-between;align-items:baseline}.dh b{font:600 34px Anuphan,"IBM Plex Sans Thai";color:#B7C4CF}.dh span{font-size:27px;color:#B7C4CF}
 .v{font:600 60px/1.2 Anuphan,"IBM Plex Sans Thai";margin-top:2px;white-space:nowrap}.big{display:flex;align-items:center;gap:18px;margin-top:8px;white-space:nowrap}.chip{border-radius:99px;padding:4px 22px;font:600 30px Anuphan,"IBM Plex Sans Thai";color:#10202F}.chip.dk{color:#fff}.rng{font-size:30px;color:#D8E1E8}
-.strip{display:flex;gap:5px;height:24px;margin-top:16px}.strip i{flex:1;border-radius:5px;opacity:.5;background:#2C3B4A}.strip i.d{opacity:1;outline:3px solid #fff;outline-offset:1px}
-.vr{display:flex;align-items:center;justify-content:space-between;gap:28px}.hd{max-width:480px;text-align:right;font-size:23px;line-height:1.3;color:#FFE9A8;margin-top:6px}.sc{font-size:23px;color:#B7C4CF;margin:10px 4px 0;line-height:1.4}
+.strip{display:flex;gap:5px;height:24px;margin-top:12px}.strip i{flex:1;border-radius:5px;opacity:.5;background:#2C3B4A}.strip i.d{opacity:1;outline:3px solid #fff;outline-offset:1px}
+.vr{display:flex;align-items:center;justify-content:space-between;gap:28px}.hd{max-width:480px;text-align:right;font-size:23px;line-height:1.3;color:#FFE9A8;margin-top:6px}.tk{display:flex;justify-content:space-between;font:400 18px 'IBM Plex Mono',monospace;color:#8896A3;margin-top:5px}.sc{font-size:23px;color:#B7C4CF;margin:10px 4px 0;line-height:1.4}
 .ft{position:absolute;left:56px;right:56px;bottom:26px;display:flex;justify-content:space-between;align-items:flex-end;font-size:22px;color:#8896A3;border-top:1px solid #2C3B4A;padding-top:16px}.ft b{font:600 36px Anuphan,"IBM Plex Sans Thai";color:#EEF3F7;display:block}.ft div:last-child{text-align:right}'''
 
 
@@ -135,7 +135,7 @@ def page(P, L):
         strip = ''.join('<i%s%s></i>' % (' class=d' if h in (5, 6, 7) else '', '' if p is None else ' style=background:' + S['col'][lv(p)]) for h, p in enumerate(x['strip']))
         t = '' if x['t'] is None else (f"dawn {round(x['t'])}°" if en else f"เช้าตรู่ {round(x['t'])}°")
         return f'''<div class="day"><div class="dh"><b>{dd(x['d'], True) if en else 'วัน' + dd(x['d'], True)}</b><span>{t}</span></div><div class="vr"><p class="v">{VERD[L][v]}</p>{hd}</div>
-<div class="big"><span class="chip{' dk' if en and l >= 3 else ''}" style="background:{S['col'][l]}">{S['band'][l]}</span><span class="rng">{'US AQI' if en else 'PM2.5'} {rng(x['f'])}</span></div><div class="strip">{strip}</div></div>'''
+<div class="big"><span class="chip{' dk' if en and l >= 3 else ''}" style="background:{S['col'][l]}">{S['band'][l]}</span><span class="rng">{'US AQI' if en else 'PM2.5'} {rng(x['f'])}</span></div><div class="strip">{strip}</div><div class="tk"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>'''
     sm, gd = P['smoky'], P['good']; summ = ''
     if sm:
         # the day's cleanest hours are named only when they are a real way out: later than dawn and at least 5 µg/m³ under it
@@ -148,9 +148,13 @@ def page(P, L):
     if rec:
         sc = (f"A forecast, so it can be off: our last {rec['n']} dawn forecasts made a day ahead missed by about {round(rec['aqi'])} US AQI points on average, and {rec['us']} had the right colour." if en
               else f"เป็นค่าพยากรณ์ จึงคลาดเคลื่อนได้: {rec['n']} ครั้งล่าสุดที่เราพยากรณ์ฝุ่นเช้าตรู่ล่วงหน้าหนึ่งวัน คลาดเคลื่อนเฉลี่ยประมาณ {round(rec['pm'])} มคก./ลบ.ม. และถูกระดับสี {rec['th']} ครั้ง")
+    if rec and len(P['days']) > 1:      # the record is for forecasts made a day ahead; the second day is two days ahead (30 Dec 2026, page review)
+        d2 = P['days'][1]['d'].weekday()
+        sc += (' The forecast for %s is less sure, because it is made two days ahead.' % ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d2] if en
+               else ' พยากรณ์สำหรับวัน%sมีความแม่นยำน้อยกว่า เพราะเป็นการพยากรณ์ล่วงหน้าสองวัน' % WD['th'][d2])
     ft = ('<div><b>chiangraitoday.org</b>Live, every hour · free, no ads</div><div>Measured: town center station (Pollution Control Dept.)<br>Forecast: Chiang Rai Today</div>' if en
           else '<div><b>chiangraitoday.org</b>อัปเดตทุกชั่วโมง · ฟรี ไม่มีโฆษณา</div><div>วัดจริง: สถานีในตัวเมือง (กรมควบคุมมลพิษ)<br>พยากรณ์: เชียงรายวันนี้</div>')
-    return f'''<!doctype html><html lang="{L}"><meta charset="utf-8"><style>{fonts()}{CSS}</style><body class="{L}">
+    return f'''<!doctype html><html lang="{L}"><meta charset="utf-8"><style>{fonts()}{CSS}</style><body class="{L}{' hs' if summ else ''}">
 <div class="top">{scene(P['haze'])}<div class="br">{'Chiang Rai Today' if en else 'เชียงรายวันนี้'}<span>{dd(made.date())}</span></div>
 <h1>{'Weekend dawn outlook' if en else 'แนวโน้มฝุ่นเช้าตรู่สุดสัปดาห์'}</h1><p class="sub">{'For runners and cyclists · US AQI, 05:00–08:00' if en else 'สำหรับนักวิ่งและนักปั่น · PM2.5 ช่วง 05:00–08:00 น.'}</p></div>
 <div class="pan">{f'<p class="sum">{summ}</p>' if summ else ''}{''.join(day(x) for x in P['days'])}{f'<p class="sc">{sc}</p>' if sc else ''}</div><div class="ft">{ft}</div></body></html>'''
