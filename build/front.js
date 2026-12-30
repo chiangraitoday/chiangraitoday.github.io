@@ -223,7 +223,7 @@ function fcDraw(t,words){
   if(hc){if(hx){hc.style.setProperty("--c",hx.c);hc.firstChild.textContent=hx.b;hc.lastChild.textContent=hx.s;hc.lastChild.hidden=!hx.s;hc.classList.toggle("bad",!!hx.bad);hc.style.setProperty("--ct",hx.ct||"#fff")}hc.classList.toggle("on",!!hx)}   // the caption of a highlight hour; it fades when the hour has passed
   if(dc&&F){dc.setAttribute("aria-valuenow",Math.round((th-F.t0)/36e5));dc.setAttribute("aria-valuetext",fcDay(th)+hh+", "+pmV(v)+" "+uL()+", "+T.band[l]+(hx?". "+hx.b+(hx.s?", "+hx.s:""):""))}
   if(n&&/\d/.test(q("b",n).textContent)){const nb=q("b",n);nb.textContent=pmV(v);   /* no ~ in the circle while it plays (29 Dec 2026): the line above says Forecast, and the number can be larger */nb.style.setProperty("--k",dialK(nb.textContent));const i=q("i",n);if(i)i.textContent=bandS(T,l);n.style.setProperty("--qc",`var(--q${l})`);n.style.setProperty("--qt",DK(l)?"#fff":"#10202F")}
-  const s=q(":scope>.s",S);if(s)s.innerHTML=`<span class="w1">${h([w.t==null?"":dual(w.t),wet?T.sky[kd]+" "+pc+"%":T.sky[kd],!wet&&pc>=20?T.fcRain(pc):""].filter(Boolean).join(" · "))}</span>`;
+  const s=q(":scope>.s",S);if(s)s.innerHTML=`<span class="w1">${h([w.t==null?"":dual(w.t),wet?T.sky[kd]+" "+pc+"%":T.sky[kd],!wet&&F?T.fcRain(pc):!wet&&pc>=20?T.fcRain(pc):""].filter(Boolean).join(" · "))}</span>${F?`<span class="w2"${hx?' style="visibility:hidden"':""}>${h(T.fcHint)}</span>`:""}`;   // while it plays: the chance of rain every hour, and how to hold an hour (30 Dec 2026, usability walk-through)
   if(F&&F.h0){const d=F.h0-S.getBoundingClientRect().height;F.h0=0;if(s&&d>0)s.style.paddingBottom=d+"px";if(hc&&s){const w1=q(".w1",s);hc.style.top=(s.offsetTop+(w1?w1.offsetHeight:20)+10)+"px"}}}   // once, at the first hour: the room the advice and the second line took stays, below the weather line
 function fcStop(){if(!FCP)return;clearTimeout(FCP.w);cancelAnimationFrame(FCP.r);D.ap=FCP.ap;FCP=null;$("say").classList.remove("fc");const ff=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#dial");home();if(ff&&$("fcB"))$("fcB").focus();$("say").setAttribute("aria-live","polite")}
 // The playback's clock (29 Dec 2026; a slider bar stood here for a day): the air clock's hand goes round with the forecast hours and its circle takes
@@ -420,6 +420,10 @@ setInterval(()=>{if(document.hidden||FCP||cur()||$("alSheet")||location.protocol
   if(Date.now()-Date.parse(D.gen)>6.6*36e5){try{if((sessionStorage.getItem("cr-old")||"")===D.gen)return}catch(e){return}
     fetch("/health.json?o="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok||FCP||cur()||$("alSheet"))return;try{sessionStorage.setItem("cr-old",D.gen)}catch(e){return}location.reload()}).catch(()=>{})}},6e4);
 $("say").addEventListener("click",e=>{if(e.target.closest(".pl"))fcPlay()});
+// What looks like a button on the first screen is one (30 Dec 2026, usability walk-through: all three readers, in both languages, were unsure about the circle,
+// the level label and the three forecast boxes). The circle and the boxes open the air card, the level label opens "What the colors mean". Not while the forecast plays: the circle is its slider then.
+$("say").addEventListener("click",e=>{if(FCP||e.target.closest("button,a"))return;const n=e.target.closest(".n");if(n)go(e.target.closest(".n i")?"scaleBox":"airSec")});
+{const d=$("day3");if(d)d.dataset.go="airSec"}
 // A finger held anywhere on the front screen while the forecast plays waits at that hour. Slide sideways and the hour follows the finger;
 // let go and it plays on. Buttons keep their own taps, and an up-and-down scroll takes the finger away from us (pointercancel), which lets it play on.
 {let H=null;const T2=$("top2"),end=e=>{if(!H||(e&&e.pointerId!==H.id))return;const m=H.m;H=null;fcLater(m?600:200)};

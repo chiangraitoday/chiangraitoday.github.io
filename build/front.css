@@ -137,7 +137,7 @@ body.v-card .wrap{overflow-x:hidden}@media(min-width:760px) and (max-height:820p
 .say .n i{font-style:normal;font-weight:600;font-size:17px;line-height:1.2;padding:6px 13px;border-radius:14px;background:var(--qc);color:var(--qt)}
 .say .a{font:500 18px/1.4 var(--f-b);margin:0;max-width:30em}
 .say .s{font-size:14px;margin:8px 0 0}
-.say .s .w1{white-space:nowrap}
+.say .s .w1{white-space:nowrap}.say .s .w2{display:block;margin-top:5px;font-size:13px;opacity:.78}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .acts button.go{font:600 15px/1 var(--f-b);min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#10202F;color:#fff;cursor:pointer}
 .acts .sseg{margin:0;background:rgba(255,255,255,.6);border-color:rgba(16,32,47,.18)}.acts .sseg button{color:#10202F;min-height:42px;padding:0 14px;font-size:13.5px}.acts .sseg button[aria-pressed=true]{background:#234E7D;color:#fff}
@@ -209,3 +209,7 @@ body.v-all #end{margin-top:0}
 .ti .oic{margin-right:6px}.ti .ostrip{height:14px;margin-top:8px}.ti .otk{margin-bottom:0}
 /* the long Thai name of this card stays on one row on a phone, so tomorrow's band still fits under the map (30 Dec 2026, the owner) */
 html[lang=th] #outSec.cur #hOut{font-size:min(20px,4.6vw)}
+
+/* touch areas (30 Dec 2026, measured audit): the control keeps its look, an unseen pad makes the target at least 44 px */
+.opill,#fcB,.lang button,.sseg button,.seg button,#bar button,.cshare,.kgt button,.kg td button{position:relative}.opill::after,#fcB::after{content:"";position:absolute;inset:-6px 0}.lang button::after,.sseg button::after,.seg button::after{content:"";position:absolute;inset:-3px 0}@media(max-width:340px){#bar button::after,.cshare::after{content:"";position:absolute;inset:0 -3px}}.kgt button::after{content:"";position:absolute;inset:-8px 0}.kg td button::after{content:"";position:absolute;inset:-9px -4px}
+#day3,.say:not(.fc) .n{cursor:pointer}
