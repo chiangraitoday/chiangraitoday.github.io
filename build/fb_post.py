@@ -85,6 +85,9 @@ if __name__ == '__main__':
     try:                                       # automatic smoky-day post on the Page (smoke_post.py, 23 Dec 2026)
         import smoke_post; smoke_post.run()
     except Exception as e: print('smoke post: skipped,', type(e).__name__)
+    try:                                       # the daily post as a pair of pictures (daily_post.py, 30 Dec 2026); before the planned posts, which go out in the evening
+        import daily_post; daily_post.run()
+    except Exception as e: print('daily post: skipped,', type(e).__name__)
     try:                                       # approved posts for our Page (page_posts.py, 24 Dec 2026)
         import page_posts; page_posts.run()
     except Exception as e: print('page post: skipped,', type(e).__name__)

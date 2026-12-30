@@ -74,7 +74,8 @@ try:                                     # today's Facebook post text and pictur
     except Exception as e:
         _held = f'freshness not readable ({type(e).__name__})'
     if _held: print('fb_today.json: post held,', _held)
-    json.dump({'date': 'held' if _held else _day, 'held': _held, 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
+    if cfg.get('fb_daily') == 'pair': _held = 'moved: the daily post goes out as two pictures (daily_post.py); this one-picture scenario can be switched off'   # 30 Dec 2026: the old Make scenario must not post a second picture
+    json.dump({'date': ('moved' if cfg.get('fb_daily') == 'pair' else 'held') if _held else _day, 'held': _held, 'img': _img, 'caption': _cap}, open('../_site/fb_today.json', 'w'), ensure_ascii=False)
     import page_posts; page_posts.copy()      # pictures of approved one-time Page posts (24 Dec 2026)
 except Exception as e: print('fb_today.json or post pictures not written:', type(e).__name__)
 try:                                     # /fb: the short link in the daily Facebook caption (21 Dec 2026); forwards to the page tagged with the reader's Bangkok date
