@@ -119,6 +119,9 @@ def main():
         try:
             import dawn_post; dawn_post.draw(exe, D)   # weekend dawn outlook for people outdoors, Fridays only (or while data/dawn_test.flag exists); nothing posts it yet
         except Exception as e: print('og: weekend dawn skipped,', type(e).__name__)
+        try:
+            import card_post; card_post.draw(exe, D)   # the daily and weekly pictures in the outdoors look (30 Dec 2026): day_*.png, wk_*.png. Looked at only; nothing posts them until the owner approves the switch
+        except Exception as e: print('og: new cards skipped,', type(e).__name__)
     if os.path.exists(os.path.join(SITE, PG)): os.remove(os.path.join(SITE, PG))      # the copy is never published
 
 
