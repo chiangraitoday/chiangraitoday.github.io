@@ -3,6 +3,9 @@ The card is posted at 07:15 Bangkok from the newest published build. Each build 
 ../data/card_log.jsonl: {"d": date, "b": [["06:10", 107, 37.9], ...]}. The desk takes the last build that was live at 07:15.
 Sundays, builds from 17:00 to 20:59 also save the evenings on the weekly card in ../data/week_card.jsonl: {"at": build time, "eve": {date: US AQI}}.
 The desk takes the build that page_posts.json says was posted. The posting code is not touched.
+From 30 Dec 2026 the day's line also keeps "n": {"at": build time, "eve": {date: [US AQI, PM2.5]}}: the evening peaks the same card shows for the next
+three days, from the last build before 07:16. They were on the card but saved nowhere, so a call made two or three days ahead could not be scored later
+(the owner's comparison with another app, read by him twice a week at 07:00). The desk reads only "d" and "b"; "n" changes nothing it shows.
 Same rule as evp() and aqi() in tpl.html: the highest hour from 17:00 to 22:00, at least 5 hours known. Keeps 120 days.
 Called from fc_snap.py, so the workflow file needs no change. Nothing here reaches the page. A problem here never stops the build."""
 import json, os
@@ -39,6 +42,11 @@ def run(page='index.html'):
     r = next((x for x in L if x['d'] == day), None)
     if r is None: r = {'d': day, 'b': []}; L.append(r)
     r['b'] = [b for b in r['b'] if b[0] != at] + [[at, aqi(max(v)), round(max(v), 1)]]
+    nx = {}
+    for i in range(1, 4):      # the next three evenings, as the card's lower row shows them
+        d2 = (t + timedelta(days=i)).date().isoformat(); w = [x for h in range(17, 23) if (x := a.get(f'{d2}T{h:02d}:00')) is not None]
+        if len(w) >= 5: nx[d2] = [aqi(max(w)), round(max(w), 1)]
+    if nx: r['n'] = {'at': at, 'eve': nx}
     tmp = OUT + '.tmp'
     with open(tmp, 'w') as f: f.write(''.join(json.dumps(x, separators=(',', ':')) + '\n' for x in L[-KEEP:]))
     os.replace(tmp, OUT); print(f'card log: {day} {at} evening peak {r["b"][-1][1]}')
