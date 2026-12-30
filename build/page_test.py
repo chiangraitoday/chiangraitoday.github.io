@@ -73,7 +73,15 @@ var c=clip(e),why="";
 if(c){var a=c[0],sx=c[1].overflowX==="auto"||c[1].overflowX==="scroll";if(sx&&a!==d.body&&a.getAttribute("role")!=="dialog"&&a.scrollHeight<=a.clientHeight+1)continue;
 var ar=a.getBoundingClientRect();if(t.right>ar.right+1.5&&t.left<ar.right-1)why="text is cut off on the right by "+Math.round(t.right-ar.right)+"px";else if(t.left<ar.left-1.5&&t.right>ar.left+1)why="text is cut off on the left by "+Math.round(ar.left-t.left)+"px"}
 else if(t.right>W+1&&t.left<W)why="runs off the right edge";else if(t.left<-1&&t.right>0)why="runs off the left edge";
-if(why)add(where,why+": "+nm(e))}}catch(x){add(where,"fit test stopped: "+x.message)}};
+if(why)add(where,why+": "+nm(e))}
+// words inside a chart (30 Dec 2026): a label that sticks out of its drawing is cut off there, unless the drawing lets things show outside it
+var T=d.body.querySelectorAll("svg text");for(var j=0;j<T.length;j++){var x=T[j],sv=x.ownerSVGElement;if(!sv||!x.textContent.trim())continue;while(sv.ownerSVGElement)sv=sv.ownerSVGElement;
+if(x.checkVisibility&&!x.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))continue;if(getComputedStyle(sv).overflow==="visible")continue;
+var tr=x.getBoundingClientRect(),sr=sv.getBoundingClientRect();if(tr.width<1||sr.width<2)continue;var by=Math.max(tr.right-sr.right,sr.left-tr.left),up=Math.max(tr.bottom-sr.bottom,sr.top-tr.top);
+// up and down, the box of a line of text is taller than its letters: only a line that is nearly half outside counts there
+if(up>tr.height*.4)by=Math.max(by,up);
+if(by>1.5)add(where,"chart words cut off by "+Math.round(by)+"px: '"+x.textContent.trim().slice(0,24)+"'")}
+}catch(x){add(where,"fit test stopped: "+x.message)}};
 var unfold=function(root){var D=(root||d).querySelectorAll("details");for(var i=0;i<D.length;i++)D[i].open=true};
 var done=function(){if(out.length>6)out=out.slice(0,6).concat(["and "+(out.length-6)+" more"]);parent.postMessage("pagefit"+JSON.stringify({w:W,bad:out,states:states,font:FONT()}),"*")};
 var steps=[],run=function(){var f=steps.shift();if(!f)return done();var wait=0;try{wait=f()||0}catch(x){add("","fit test stopped: "+x.message)}setTimeout(run,wait)};

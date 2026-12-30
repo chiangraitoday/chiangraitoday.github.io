@@ -136,16 +136,19 @@ function fit(k){
 function mapText(k){
   const s=k==="nbSec"?q("#nbMap svg"):k==="rvSec"?q("#kin svg")||($("kin").tagName==="svg"?$("kin"):null):null;if(!s)return;const m=s.getScreenCTM(),z=m&&m.a;if(!z)return;
   const T1=qa("text",s);T1.forEach(e=>{e.style.display="";const f=parseFloat(getComputedStyle(e).fontSize)*z;if(f<11)e.style.setProperty("font-size",11/z+"px","important")});
+  // a name made bigger by the line above can stick out of the map's side: it is moved back in (30 Dec 2026; 'Ruammit elephant village' lost 2 px of its R at 360 px)
+  const sr=s.getBoundingClientRect();T1.forEach(e=>{if(e.dataset.nx){e.removeAttribute("transform");delete e.dataset.nx}if(e.hasAttribute("transform"))return;
+    const t=e.getBoundingClientRect(),d=!t.width?0:t.left<sr.left+2?sr.left+2-t.left:t.right>sr.right-2?sr.right-2-t.right:0;if(Math.abs(d)>.5){e.setAttribute("transform",`translate(${d/z} 0)`);e.dataset.nx=1}});
   if(k==="nbSec"){const box=[],hit=(a,b)=>a.x<b.x+b.width&&b.x<a.x+a.width&&a.y<b.y+b.height&&b.y<a.y+a.height;
     T1.sort((a,b)=>!!a.closest(".nblm")-!!b.closest(".nblm")).forEach(e=>{const b=e.getBBox();if(box.some(o=>hit(o,b)))e.style.display="none";else box.push(b)})}}
 // five hill spots, each peak drawn to its real height; Phu Chi Fa keeps its cliff
-function hills(big){
-  const s=big?D.hills.spots:(()=>{const a=D.hills.spots,c=a.slice().sort((x,y)=>x.t-y.t)[0],p=a.filter(z=>/Phu Chi Fa|Doi Tung/.test(z.en)&&z!==c);return a.filter(z=>z===c||p.includes(z)).slice(0,3)})(),X=big?(innerWidth>=760?1040:330):220,H=big?(innerWidth>=760?(innerHeight<820?130:155):92):112,b=H,n=s.length,st=X/n,deg=c=>Math.round(unit==="f"?c*9/5+32:c)+"°";
+function hills(big,X0){
+  const s=big?D.hills.spots:(()=>{const a=D.hills.spots,c=a.slice().sort((x,y)=>x.t-y.t)[0],p=a.filter(z=>/Phu Chi Fa|Doi Tung/.test(z.en)&&z!==c);return a.filter(z=>z===c||p.includes(z)).slice(0,3)})(),X=big?(innerWidth>=760?1040:330):X0||220,H=big?(innerWidth>=760?(innerHeight<820?130:155):92):112,b=H,n=s.length,st=X/n,deg=c=>Math.round(unit==="f"?c*9/5+32:c)+"°";
   const pk=s.map((q0,i)=>{const x=st*(i+.5),y=b-(q0.elev/1550)*(b-(big?24:38)),w=st*.86;
     const d=/Phu Chi/.test(q0.en)?`M${x-w} ${b}C${x-w*.5} ${b-8} ${x-w*.25} ${y+16} ${x+4} ${y}c3 9 1 18 6 27 5 10 14 ${(b-y-27)*.7} ${w-10} ${b-y-27}z`:`M${x-w} ${b}L${x-w*.42} ${y+(b-y)*.46}L${x-w*.2} ${y+(b-y)*.36}L${x} ${y}L${x+w*.22} ${y+(b-y)*.34}L${x+w*.46} ${y+(b-y)*.5}L${x+w} ${b}z`;
     return{d,x,y,s:q0}});
   const C=["#3F7C8C","#5C93A3","#2F6675","#4B8796","#27605F"];
-  return `<svg class="hv" viewBox="0 0 ${X} ${H}" ${big?"":'preserveAspectRatio="xMidYMax slice"'} role="img" aria-label="${h(s.map(z=>z[lang]+" "+deg(z.t)).join(", "))}"><defs><linearGradient id="dw${big?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FBBD6"/><stop offset="1" stop-color="#F6D2A2"/></linearGradient></defs><rect width="${X}" height="${b}" fill="url(#dw${big?1:0})"/><circle cx="${X*.8}" cy="${b-34}" r="13" fill="#FFF0C2"/>${pk.map((p,i)=>`<path d="${p.d}" fill="${C[i%5]}"/>`).reverse().join("")}<g text-anchor="middle" font-weight="600" fill="#10202F" font-size="${big?15:14}">${pk.map(p=>`<text x="${p.x+(/Phu Chi/.test(p.s.en)?2:0)}" y="${p.y-6}">${deg(p.s.t)}</text>`).join("")}</g>${big?"":`<g text-anchor="middle" fill="#fff">${pk.map(p=>{const w=p.s[lang].split(" "),two=w.length>2?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:[p.s[lang]];return two.map((x,i)=>`<text class="nm" x="${p.x}" y="${H-(two.length-i)*15+8}">${h(x)}</text>`).join("")}).join("")}</g>`}</svg>`}
+  return `<svg class="hv" viewBox="0 0 ${X} ${H}" ${big?"":`data-x="${X}" preserveAspectRatio="xMidYMax slice"`} role="img" aria-label="${h(s.map(z=>z[lang]+" "+deg(z.t)).join(", "))}"><defs><linearGradient id="dw${big?1:0}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FBBD6"/><stop offset="1" stop-color="#F6D2A2"/></linearGradient></defs><rect width="${X}" height="${b}" fill="url(#dw${big?1:0})"/><circle cx="${X*.8}" cy="${b-34}" r="13" fill="#FFF0C2"/>${pk.map((p,i)=>`<path d="${p.d}" fill="${C[i%5]}"/>`).reverse().join("")}<g text-anchor="middle" font-weight="600" fill="#10202F" font-size="${big?15:14}">${pk.map(p=>`<text x="${p.x+(/Phu Chi/.test(p.s.en)?2:0)}" y="${p.y-6}">${deg(p.s.t)}</text>`).join("")}</g>${big?"":`<g text-anchor="middle" fill="#fff">${pk.map(p=>{const w=p.s[lang].split(" "),two=w.length>2?[w.slice(0,2).join(" "),w.slice(2).join(" ")]:[p.s[lang]];return two.map((x,i)=>`<text class="nm" x="${p.x}" y="${H-(two.length-i)*15+8}">${h(x)}</text>`).join("")}).join("")}</g>`}</svg>`}
 // one update time for the whole page above the tiles (27 Dec 2026). A tile names its own time only when a source behind it is past its limit;
 // Fires always names the newest fire seen, since the satellites pass only a few times a day. Same words as the How fresh list.
 function tileAges(){const T=L[lang],F=D.fresh||{},now=Date.now(),up=s=>s.charAt(0).toUpperCase()+s.slice(1),bk=ms=>new Date(ms+252e5).toISOString(),
@@ -300,7 +303,10 @@ function home(){
 }
 let openK=location.hash.slice(1)||history.state&&history.state.card||null;const cur=()=>{const k=openK;return k&&(SECS.includes(k)||HELP.includes(k))&&!$(k).hidden?k:null},live=()=>SECS.filter(x=>!$(x).hidden);
 // every name and number inside a tile picture is drawn at the same size, however much the picture is scaled
-function labels(){qa("#tiles2 .m svg").forEach(s=>{const m=s.getScreenCTM(),k=m&&m.a?1/m.a:0;if(k)qa("text",s).forEach(e=>{e.style.setProperty("font",`600 ${(e.classList.contains("nm")?11.5:13)*k}px var(--f-d)`,"important");if(!s.classList.contains("hv"))e.style.setProperty("stroke-width",3.5*k+"px","important")})})}
+// The hills tile is drawn as wide as its box (30 Dec 2026): a 220-wide drawing in a narrow tile lost its sides, and with them the first and last
+// hill names (seen at 320, 360 and 768 px). The drawing is made again at the box's own shape whenever that changes.
+function labels(){const hv=q("#tiles2 .m svg.hv");if(hv&&D.hills){const b=hv.parentElement,X=b.clientWidth&&b.clientHeight?Math.max(150,Math.min(220,Math.round(b.clientWidth*112/b.clientHeight))):0;if(X&&+hv.dataset.x!==X)b.innerHTML=hills(0,X)}
+  qa("#tiles2 .m svg").forEach(s=>{const m=s.getScreenCTM(),k=m&&m.a?1/m.a:0;if(k)qa("text",s).forEach(e=>{e.style.setProperty("font",`600 ${(e.classList.contains("nm")?11.5:13)*k}px var(--f-d)`,"important");if(!s.classList.contains("hv"))e.style.setProperty("stroke-width",3.5*k+"px","important")})})}
 new ResizeObserver(()=>labels()).observe($("tiles2"));
 // a pinned area fills its tile: the rest of the map fades, and up to two landmarks help to recognise it
 function zoomMine(){

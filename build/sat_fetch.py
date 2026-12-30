@@ -7,9 +7,16 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 U = "https://wvs.earthdata.nasa.gov/api/v1/snapshot?REQUEST=GetSnapshot&TIME={d}&BBOX=18.5,97.5,21.5,102&CRS=EPSG:4326&LAYERS={L}&FORMAT=image/{f}&WIDTH={w}&HEIGHT={h}"   # the same box as the fire map
 now = datetime.datetime.now(datetime.timezone.utc); bk = now + datetime.timedelta(hours=7)
 
+# A cap on the whole script (30 Dec 2026): if NASA's picture service hangs instead of refusing, the tries below could add up to about 18 minutes
+# of the job's 30. After CAP seconds nothing more is asked; the photo is then kept or left off, as when nothing works.
+import time
+T0, CAP = time.time(), 150
+
 def get(u):
-    for i in range(3):
-        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "chiangraitoday.org community page"}), timeout=60).read()
+    for i in range(2):
+        left = CAP - (time.time() - T0)
+        if left < 5: break
+        try: return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "chiangraitoday.org community page"}), timeout=min(45, left)).read()
         except Exception: pass
     return b''
 
