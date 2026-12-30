@@ -203,3 +203,7 @@ body.v-all #end{margin-top:0}
 #top2 #alerts{margin:14px 0 0;display:grid;gap:8px}#top2 #alerts[hidden]{display:none}#top2 #stale{margin:12px 0 0;border-radius:14px}
 .acts .sh{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.72);color:#10202F;display:grid;place-items:center;cursor:pointer}.acts .sh svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #home>#homeTip{max-width:1056px;margin:12px 12px 0}
+/* Best time outside (30 Dec 2026): the line under the weather that opens the card, and its tile */
+.opill{font:inherit;font-weight:600;color:#10202F;display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:6px 11px 6px 10px;border:0;border-radius:99px;background:rgba(255,255,255,.66);cursor:pointer;max-width:100%;text-align:left;-webkit-tap-highlight-color:transparent}.opill .oic{color:#1F4E79;vertical-align:0}.opill>i.d{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(16,32,47,.35);flex:none}.opill .ch{font-style:normal;opacity:.55}.opill .omask{width:20px;height:20px;background:#10202F;color:#fff}.opill .omask svg{width:17px;height:17px}.opill .omask .pl{stroke:#10202F}.opill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opill.h>span:not(.oic):not(.omask){white-space:nowrap}.opill .oic{flex:none}@media(max-width:350px){.opill{font-size:12.5px;gap:5px;padding-inline:8px 9px}}
+.ti .oic{margin-right:6px}.ti .ostrip{height:14px;margin-top:8px}.ti .otk{margin-bottom:0}

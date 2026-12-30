@@ -35,7 +35,7 @@ const CRL=[["0",34,"M0 640V418l70-34 62 20 88-58 70 40 84-66 60 38 74-52 76 46 6
 {const H=document.documentElement,render0=render;if(H.classList.contains("tiles"))try{
 const W={en:{sun:"Sun protection needed",kok:"Arsenic over the limit",made:"Independent, made in Chiang Rai for neighbors and visitors.",free:"Free. No ads. No sign-up.",how:"How this page works",pv:"Previous card",nx:"Next card",cl:"Close",det:["More detail","Less detail"],hill:(a,b)=>`${a} to ${b} at dawn`,cold:n=>`Coldest: ${n}`,sq:"One square per day. Filled = right.",tap:"Tap a tile to open it",pts:(a,b,w)=>`${a} of ${b} test points, ${w}`,top:n=>`Highest: ${n}`,full:"full",bank:"top of the bank",tr:"Can you trust this forecast?"},
  th:{sun:"ควรป้องกันตัวจากแสงแดด",kok:"สารหนูเกินค่ามาตรฐาน",made:"จัดทำโดยอิสระในเชียงราย เพื่อเพื่อนบ้านและผู้มาเยือน",free:"ใช้ฟรี ไม่มีโฆษณา ไม่ต้องสมัครสมาชิก",how:"เกี่ยวกับหน้านี้",pv:"ก่อนหน้า",nx:"ถัดไป",cl:"ปิด",det:["ดูเพิ่มเติม","ย่อ"],hill:(a,b)=>`${a} ถึง ${b} ยามเช้า`,cold:n=>`หนาวที่สุด: ${n}`,sq:"1 ช่องคือ 1 วัน ช่องทึบ = พยากรณ์ถูก",tap:"แตะที่ช่องเพื่อเปิดดู",pts:(a,b,w)=>`${a} จาก ${b} จุดตรวจ ${w}`,top:n=>`สูงสุด: ${n}`,full:"เต็ม",bank:"ขอบตลิ่ง",tr:""}};
-const SECS=["airSec","weekSec","rvSec","fireSec","nbSec","wlSec","hillSec","eqSec","raceSec","scoreSec","uvSec"],HELP=["scaleBox","frSec","aboutBox"];
+const SECS=["airSec","outSec","weekSec","rvSec","fireSec","nbSec","wlSec","hillSec","eqSec","raceSec","scoreSec","uvSec"],HELP=["scaleBox","frSec","aboutBox"];
 $("frSec").nextElementSibling.id="aboutBox";
 const q=(s,r=document)=>r.querySelector(s),qa=(s,r=document)=>[...r.querySelectorAll(s)];
 const tx=(s,r)=>{const e=q(s,r);return e?e.textContent.trim():""},h=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -116,7 +116,7 @@ function scene(pm,when){
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
 // what waits behind "More detail" in each card
-const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
+const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",outSec:"#outD2,#outNote,#outMap,#outList,#capOut",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
 function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(k&&XTRA[k])qa(XTRA[k],$(k)).forEach(e=>e.classList.add("xtra"));
   // second tabs that carry a longer list keep only its first line in view
   const two=s=>{const b=q(s+" button:nth-of-type(2)");return b&&b.getAttribute("aria-pressed")==="true"};
@@ -125,7 +125,10 @@ function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(
   // the "Data:" line waits under More detail, unless something is late
   if(k&&$(k)){const a=$("age-"+k);if(a&&!a.classList.contains("is-late"))a.classList.add("xtra")}
   document.body.classList.toggle("tight",!more);
-  const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k)}
+  const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k);
+  // Best time outside: where the screen has room, the places people run show without a tap: the list and the map, or the list alone. Never at the price of a scroll or of shrinking below nine tenths.
+  if(k==="outSec"&&!more&&innerWidth<760&&!$("outW").hidden){const p=q(".panel",$(k)),ok=()=>document.body.classList.contains("fits")&&!(parseFloat((p.style.transform.match(/scale\(([\d.]+)/)||[0,1])[1])<.9),set=(s,on)=>qa(s,$(k)).forEach(e=>e.classList.toggle("xtra",!on));
+    if(ok()){set("#outMap,#outList,#capOut",1);fit(k);if(!ok()){set("#outMap",0);fit(k);if(!ok()){set("#outList,#capOut",0);fit(k)}}}}}
 // phones: shrink the card a little until nothing scrolls. When it fits, a swipe in any direction closes it
 function fit(k){
   const s=q(".wrap"),b=document.body,p=k&&q(".panel,#fresh,#about",$(k));/* never the heading: shrunk, it slipped under the bar */qa(".wrap .panel,.wrap>details,#fresh,#about").forEach(e=>{e.style.transform=e.style.width=e.style.marginBottom=e.style.transformOrigin=""});b.classList.remove("fits");
@@ -266,11 +269,16 @@ function home(){
   $("say").className="say smk"+(known?alarm:0);
   {const lw=q(".brand .lang");if(lw)$("say").style.setProperty("--lw",lw.offsetWidth+"px")}   // the play button is as wide as the language switch above it
   const adIn=`${forS?`<small>${h(forS)}</small>`:""}${known&&!qa("#alerts .adv").some(e=>!$("alerts").hidden&&e.textContent.trim()===T.adv[advI(pm)].trim())?`<p class="a">${h(T.adv[advI(pm)])}</p>`:""}${alarm&&best?`<p class="s">${h(best)}</p>`:""}`;   // nothing at all when there is nothing to say: an empty coloured box looked broken on the worst days (29 Dec 2026, review)
+  // the way in for people who run, ride or walk (30 Dec 2026): their three pictures are always there; beside them today's cleanest hours with the color of that air,
+  // or the card's name when there is no such line (evening, or the advice card already carries it); whatever else that line said (worst part of the day, the evening
+  // peak) stays as text above it. On the worst days the name is "Cleanest air", not "Best time outside". A mask badge from PM2.5 35.5 up. A tap opens the card.
+  const pill=(()=>{if(!OUT||$("outSec").hidden)return"";const x=OUT.days[0],r=x.rows[0],hrs=!!best&&!alarm&&x.td&&r.k==="clean"&&best.indexOf(T.hlClean)===0,mk=hrs?r.st>=3:known&&advI(pm)>=3,nm=known&&advI(pm)>=4?T.hlClean:T.hOut,tail=hrs?best.split(" · ").slice(1).join(" · "):!alarm?best:"";
+    return (tail?h(up(tail))+"<br>":"")+`<button type="button" class="opill${hrs?" h":""}" data-go="outSec" aria-haspopup="dialog" aria-label="${h((hrs?T.hlClean+" "+OUT.hm(r.s)+", "+T.band[lvl(r.pm)]:nm)+(mk?". "+T.outMask:""))}">${oic()}<span>${h(hrs?T.hlClean+" "+OUT.hm(r.s):nm)}</span>${hrs?`<i class="d" style="--c:var(--q${lvl(r.pm)})"></i>`:""}${mk?omask(T.outMask):""}<i class="ch" aria-hidden="true">›</i></button>`})();
   const fcF=document.activeElement&&document.activeElement.id==="fcB";   // the lines are rebuilt: the keyboard stays on the Play button
   put($("say"),`${fcSpan()?`<button type="button" class="pl" id="fcB" aria-label="${h(T.fcBA)}">${FCI[0]}<em>${h(T.fcB)}</em></button>`:""}<p class="k">${h([measured?tx("#hero .nl1"):tx("#hero .rn"),tx("#hero .nl0").split(" · ")[0]].filter(Boolean).join(measured?", ":". "))}</p>
 <div class="n" style="--qc:${known?`var(--q${l})`:"rgba(255,255,255,.78)"};--qt:${known&&DK(l)?"#fff":"#10202F"}"><div class="dc" id="dial">${DIAL}<b style="--k:${dialK(shown||"–")}">${h(shown||"–")}</b><small>${h(uL())}</small></div><span>${known?`<i>${h(bandS(T,l))}</i>`:""}</span></div>
 <div class="ad${adIn?"":" e"}" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${adIn}</div>
-<p class="s"><span class="w1">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}</span>${alarm&&known?"":"<br>"+h(best)}</p>
+<p class="s"><span class="w1">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}</span>${pill?"<br>"+pill:alarm&&known?"":"<br>"+h(best)}</p>
 <div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${h(T.alB)}</button>`:""}<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>`);
   dialA(Date.now());
   // one row for the weather line on any phone: if it cannot fit, the mountains item goes (the picture shows them), and only then may it wrap
@@ -286,6 +294,7 @@ function home(){
   const mine=(()=>{if(!q("#nbMap path.on"))return null;const a=own($("nbLead")).split(" · ");return [a[0],[a[1],T.nbMineA,tx("#nbLead small")].filter(Boolean).join(" · ")]})();const uvN=qa("#uvb .ub .n").map(e=>+e.textContent),uvP=uvN.indexOf(Math.max(...uvN));const kokN=[qa("#kin .p.o1,#kin .p.o2").length,qa("#kin .p:not(.nl)").length],city=/^(Chiang Rai|เชียงราย)$/;const nbL=own($("nbLead"))||$("nbLead").textContent,overB=wl&&wl.below<0;
   const newT=put($("tiles2"),
    t("airSec",tx("#hStrip"),tx("#trLead .trv"),tx("#trLead .trd"),`<span class="g"><span class="hrs">${hrs}</span><span class="dl3">${wd.slice(0,3).map(e=>`<span>${h(tx(".dn",e))}</span>`).join("")}</span></span>`,1)+
+   (OUT?(()=>{const x=OUT.days[0],r=x.rows[0];const cl=r.k==="clean",dy=(x.td?"":T.tomorrow+" ")+OUT.hm(r.s);return t("outSec",T.hOut,cl?dy:T.outRow[r.k],[cl?T.hlClean:dy,uL()+" "+pmV(r.pm),r.t==null?"":deg(r.t)].filter(Boolean).join(" · "),`<span class="g">${q("#outD1 .ostrip").outerHTML}${q("#outD1 .otk").outerHTML}</span>`,1).replace(/<h3>(<i[^>]*><\/i>)?/,m=>m+oic())})():"")+
    t("weekSec!",tx("#hWeek"),"","",`<span class="g"><span class="wk">${wd.map(e=>`<span>${h(tx(".dn",e))}${q("svg",e).outerHTML}<b>${h(tx(".hi",e))}</b><span>${h(tx(".lo",e))}</span></span>`).join("")}</span></span>`,1)+
    t("rvSec",tx("#hRiver"),sg("rvSec")===T.jKok[1]?w.kok:tx("#rLead"),kokN[1]?w.pts(kokN[0],kokN[1],D.river.round[lang==="th"?"when_th":"when_en"].replace(/^.*\d\s+(?=\D)/,"")):"",pic("kin","0 20 705 375"))+
    t("fireSec",tx("#hFire"),up(sg("fireSec")),"",pic("fmap","190 90 340 300",city))+
@@ -364,7 +373,7 @@ render=function(){base();home();foot();$("hillViz").innerHTML=D.hills?hills(1):"
 const swap=()=>{if(!H.classList.contains("tiles"))return;const k=cur();more=false;view();
   if(k){base();if(window.shareLabels)shareLabels();if(window.ageLines)ageLines();view();q(".wrap").scrollTop=0;$("cl").focus({preventScroll:true})}
   else{opened=0;reset();const t=tile&&q(`[data-go="${tile}"]`,$("home"));if(t)t.focus({preventScroll:true});tile=null}};
-const go=k=>{const was=cur();if(!H.classList.contains("tiles")||!SECS.includes(k)&&!HELP.includes(k)||$(k).hidden)return;if(was)history.replaceState({card:k},"");else{opened=1;tile=k;history.pushState({card:k},"")}openK=k;gc("open-"+({airSec:"air",weekSec:"week",rvSec:"kok-water",fireSec:"fires",nbSec:"neighbourhood",wlSec:"rivers",hillSec:"hills",eqSec:"quakes",raceSec:"season",scoreSec:"score",uvSec:"uv"}[k]||k.toLowerCase()));swap()};
+const go=k=>{const was=cur();if(!H.classList.contains("tiles")||!SECS.includes(k)&&!HELP.includes(k)||$(k).hidden)return;if(was)history.replaceState({card:k},"");else{opened=1;tile=k;history.pushState({card:k},"")}openK=k;gc("open-"+({airSec:"air",weekSec:"week",rvSec:"kok-water",fireSec:"fires",nbSec:"neighbourhood",wlSec:"rivers",hillSec:"hills",eqSec:"quakes",raceSec:"season",scoreSec:"score",uvSec:"uv",outSec:"outside"}[k]||k.toLowerCase()));swap()};
 const close=()=>{if(opened){opened=0;history.back()}else{openK=null;if(location.hash)history.replaceState(null,"",location.pathname+location.search);swap()}};
 document.addEventListener("click",e=>{const x=e.target.closest("[data-go]");if(x)return go(x.dataset.go);
   const g=e.target.closest(".brand [data-lg]");if(g){setLang(g.dataset.lg);return}

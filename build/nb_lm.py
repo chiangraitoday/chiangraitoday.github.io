@@ -20,6 +20,13 @@ LM = {"tb": [("Clock Tower", "หอนาฬิกา", 99.8309632, 19.9071489,
              ("Doi Mae Salong", "ดอยแม่สลอง", 99.6172222, 20.1663889, -5, 0, "e", 1),
              ("Doi Tung", "ดอยตุง", 99.8098294, 20.2883303, -5, 0, "e", 1),
              ("Phu Chi Fa", "ภูชี้ฟ้า", 100.4481966, 19.8506012, 0, 12, "m", 1)]}
+# Places people run, ride and walk (30 Dec 2026), for the "Best time outside" card. Chosen with the owner from the Chiang Rai runners' group and
+# his own knowledge; coordinates from Google Maps place pages (checked 30 Dec 2026). The subdistrict each one sits in is worked out below from
+# the map outlines and must agree with the one typed beside it. Each entry in the file: x, y, English, Thai, subdistrict id.
+# The last number is the subdistrict Google's address gives; the script stops if the outlines say otherwise (Rim Kok Park lies only about 90 m inside its outline).
+RUN = [("Old Airport", "สนามบินเก่า", 99.8282274, 19.8883758, 570102), ("Provincial Stadium", "สนามกีฬากลางจังหวัด", 99.8558682, 19.9133484, 570102),
+       ("Somdet Ya Park", "สวนสมเด็จพระศรีนครินทร์", 99.848418, 19.977765, 570103), ("Rim Kok Park", "สวนริมกก", 99.8536187, 19.9249049, 570114),
+       ("Singha Park", "สิงห์ปาร์ค", 99.7430214, 19.8530809, 570111)]
 ST = {"57t": (99.823467, 19.909217), "73t": (99.883842, 20.427325), "o68": (100.4025, 20.2575)}      # same as nb_make.py
 W, PAD, K = 360, 6, math.cos(math.radians(19.8))
 m = json.load(open('nbmap.json')); a = m['am']
@@ -37,5 +44,21 @@ P = {"am": (s, x0, y1), "tb": (t2, tx0, ty1)}
 def px(k, lo, la): s, x0, y1 = P[k]; return round(PAD + (lo - x0) * K * s, 1), round(PAD + (y1 - la) * s, 1)
 chk = px("tb", *ST["57t"]); assert all(abs(u - v) < 1 for u, v in zip(chk, m['tb']['st']['57t'])), (chk, m['tb']['st']['57t'])
 for k in LM: m[k]['lm'] = [[*px(k, lo, la), en, th, dx, dy, an, d] for en, th, lo, la, dx, dy, an, d in LM[k]]
+def rings(d):
+    out = []
+    for part in re.split(r'(?=M)', d):
+        v = [float(x) for x in re.findall(r'-?\d+\.?\d*', part)]
+        if v: out.append(list(zip(v[0::2], v[1::2])))
+    return out
+def inside(p, r):
+    x, y = p; c = False
+    for i in range(len(r)):
+        (xa, ya), (xb, yb) = r[i], r[i - 1]
+        if (ya > y) != (yb > y) and x < (xb - xa) * (y - ya) / (yb - ya) + xa: c = not c
+    return c
+m['tb']['run'] = []
+for en, th, lo, la, want in RUN:
+    p = px("tb", lo, la); hit = [int(k) for k, d in m['tb']['d'].items() if sum(inside(p, r) for r in rings(d)) % 2]
+    assert hit == [want], (en, p, hit, want); m['tb']['run'].append([*p, en, th, hit[0]])
 json.dump(m, open('nbmap.json', 'w'), separators=(',', ':'), ensure_ascii=False)
-print('nb_lm', {k: len(v['lm']) for k, v in m.items()}, '57t check', chk)
+print('nb_lm', {k: len(v['lm']) for k, v in m.items()}, '57t check', chk, '| run spots', [(r[2], r[4]) for r in m['tb']['run']])
