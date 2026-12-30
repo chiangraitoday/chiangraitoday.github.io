@@ -116,6 +116,9 @@ def main():
             if not ok and os.path.exists(out): os.remove(out)
             print('og: card', name, 'made' if ok else 'not made')
         import hills_post; hills_post.draw(exe, D)   # New Year's hills pictures, 30 and 31 Dec only
+        try:
+            import dawn_post; dawn_post.draw(exe, D)   # weekend dawn outlook for people outdoors, Fridays only (or while data/dawn_test.flag exists); nothing posts it yet
+        except Exception as e: print('og: weekend dawn skipped,', type(e).__name__)
     if os.path.exists(os.path.join(SITE, PG)): os.remove(os.path.join(SITE, PG))      # the copy is never published
 
 
