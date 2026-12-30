@@ -79,7 +79,7 @@ body.v-card .cur :is(#fmap,#eqMap,#nbMapW,#wlPic,#kmap,#rchart,#ychart,#fychart)
 @media(max-width:759px){
  body.v-card .wrap{height:calc(100dvh - max(30px,env(safe-area-inset-top,0px) + 22px))}
  .wrap>section.cur{flex:1 0 auto!important;display:flex!important;flex-direction:column}.wrap>section.cur>.panel{flex:1 0 auto;align-content:flex-start}
- #weekSec.cur .week{display:flex;flex-direction:column;gap:4px}#weekSec.cur .wd{flex:1;display:grid;grid-template-columns:1.3fr 48px 1fr 1fr 1fr;align-items:center;justify-items:start;padding:4px 16px;text-align:left;min-height:52px}#weekSec.cur .wd>*{margin:0}#weekSec.cur .wd .wg{justify-self:center}#weekSec.cur .wd .hi{font-size:19px}
+ #weekSec.cur .week{display:flex;flex-direction:column;gap:4px}#weekSec.cur .wd{flex:1;display:grid;grid-template-columns:1.2fr 44px .9fr .9fr .9fr 58px;align-items:center;justify-items:start;padding:4px 16px;text-align:left;min-height:52px}#weekSec.cur .wd>*{margin:0}#weekSec.cur .wd .wg{justify-self:center}#weekSec.cur .wd .hi{font-size:19px}#weekSec.cur .wd .wa{width:100%;text-align:center;font-size:15px;padding:5px 0;margin:0}#weekSec.cur .wd .wa.na{text-align:center}
  #uvSec.cur .uvb{height:max(150px,calc(100dvh - 330px))}
  body.v-card .cur #wmap{max-width:min(100%,max(270px,calc((100dvh - 362px)*.88)));margin-inline:auto}
 }

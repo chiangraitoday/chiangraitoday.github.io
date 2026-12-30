@@ -116,7 +116,7 @@ function scene(pm,when){
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
 // what waits behind "More detail" in each card
-const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",outSec:"#outD2 .orow,#outList,#capOut,#outNote",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
+const XTRA={airSec:"#sStrip,#trLead .trd,#capStrip,#legend,#capTrend",rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",outSec:"#outD2 .orow~.orow,#outD2 .o1+.o2,#outLead .ost,#outList,#capOut,#outNote",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
 function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(k&&XTRA[k])qa(XTRA[k],$(k)).forEach(e=>e.classList.add("xtra"));
   // second tabs that carry a longer list keep only its first line in view
   const two=s=>{const b=q(s+" button:nth-of-type(2)");return b&&b.getAttribute("aria-pressed")==="true"};
@@ -126,9 +126,10 @@ function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(
   if(k&&$(k)){const a=$("age-"+k);if(a&&!a.classList.contains("is-late"))a.classList.add("xtra")}
   document.body.classList.toggle("tight",!more);
   const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k);
-  // Best time outside opens with today's hours, the map of places and, last, tomorrow's band (30 Dec 2026, the owner). On a phone too short for all three without a scroll,
-  // tomorrow's band waits behind "More detail" first, then the line of names under the map, then the map.
-  if(k==="outSec"){if(!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits"),off=s=>qa(s,$(k)).forEach(e=>e.classList.add("xtra"));if(!ok()){off("#outD2");fit(k);if(!ok()){off("#outLg");fit(k);if(!ok()){off("#outMapW");fit(k)}}}}
+  // Best time outside opens with today's hours, then tomorrow's band and its cleanest hours, and last the places as they are right now, in their own box
+  // (30 Dec 2026 evening, the owner, after the usability walk-through: with the places above "Tomorrow", readers took tonight's numbers for tomorrow's).
+  // On a phone too short for all of it without a scroll, the line of names under the map waits behind "More detail" first, then the whole box of places, then tomorrow's row, then tomorrow's band.
+  if(k==="outSec"){if(!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits"),off=s=>qa(s,$(k)).forEach(e=>e.classList.add("xtra"));if(!ok()){off("#outLg");fit(k);if(!ok()){off("#outW");fit(k);if(!ok()){off("#outD2 .orow");fit(k);if(!ok()){off("#outD2");fit(k)}}}}}
     if(OUT&&OUT.tip)OUT.tip(null)}}
 // phones: shrink the card a little until nothing scrolls. When it fits, a swipe in any direction closes it
 function fit(k){
