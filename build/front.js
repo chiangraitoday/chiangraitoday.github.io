@@ -126,7 +126,7 @@ function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(
   if(k&&$(k)){const a=$("age-"+k);if(a&&!a.classList.contains("is-late"))a.classList.add("xtra")}
   document.body.classList.toggle("tight",!more);
   const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k);
-  // Best time outside opens with today's hours, tomorrow's band and the map of places (30 Dec 2026, the owner). On a phone too short for all three without a scroll,
+  // Best time outside opens with today's hours, the map of places and, last, tomorrow's band (30 Dec 2026, the owner). On a phone too short for all three without a scroll,
   // tomorrow's band waits behind "More detail" first, then the line of names under the map, then the map.
   if(k==="outSec"){if(!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits"),off=s=>qa(s,$(k)).forEach(e=>e.classList.add("xtra"));if(!ok()){off("#outD2");fit(k);if(!ok()){off("#outLg");fit(k);if(!ok()){off("#outMapW");fit(k)}}}}
     if(OUT&&OUT.tip)OUT.tip(null)}}
