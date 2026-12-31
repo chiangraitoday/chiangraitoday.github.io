@@ -53,6 +53,7 @@ except Exception as e:
     old = None
     try:
         s = open('live.html', encoding='utf-8').read(); old = json.JSONDecoder().raw_decode(s[s.index('const D=') + 8:])[0].get('nb')
+        if old and old.get('alt'): old = None      # our own stand-in (nb_alt.py) is never passed on as GISTDA's
     except Exception: pass
     bk = datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=7)
     if old and (bk - datetime.datetime.fromisoformat(old['at'])).total_seconds() < 3 * 3600:

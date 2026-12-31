@@ -259,6 +259,8 @@ if hills:
         sp['fires'] = None if fstale else sum(1 for la, lo, _, _ in seen.values() if math.hypot((la - sp['lat']) * 111.2, (lo - sp['lon']) * 111.2 * math.cos(math.radians(sp['lat']))) <= 20)   # None: not known
 # Air by neighbourhood (nb.json from GISTDA): area estimates, plus the district outlines for the province map.
 nb = json.load(open('nb.json', encoding='utf-8')) if os.path.exists('nb.json') else None
+nb_at = nb and nb.get('at')                              # GISTDA's own time, for the health file: a stand-in must not hide that GISTDA is silent
+if not nb and os.path.exists('nb_alt.json'): nb = json.load(open('nb_alt.json', encoding='utf-8'))   # estimates from the official stations (nb_alt.py), marked "alt"
 if nb and os.path.exists('nbmap.json'): nb['map'] = json.load(open('nbmap.json'))
 ftowns = [towns[i][:2] for i, _ in sorted(used.items(), key=lambda kv: kv[1])]
 cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
@@ -309,7 +311,7 @@ health = {"gen": D['gen'], "src": {
     "station hourly record": {"at": _utc(T), "limit": 300},
     "weather and air forecast": {"at": _utc(fcAt) if fcAt else D['gen'], "limit": 720},
     "river levels": {"at": _utc(max((x.get('at') for x in (wl or {}).get('st', []) if x.get('at')), default=None)), "limit": 360},
-    "air by neighbourhood": {"at": _utc(nb and nb.get('at')), "limit": 240},
+    "air by neighbourhood": {"at": _utc(nb_at), "limit": 240},
     "hill spots": {"at": _utc(hills and hills.get('at')), "limit": 480},
     "airport report": {"at": _utc(ap and ap.get('at')), "limit": 180},
     "satellite photo": {"at": _utc(sat and sat.get('at')), "limit": 2160},
@@ -317,6 +319,7 @@ health = {"gen": D['gen'], "src": {
     "fires": {"at": _utc(min(fat).replace('Z', '+00:00')) if fat else None, "limit": 720}}}   # when NASA last gave us a list (29 Dec 2026): past 12 hours the page says "no fire data" and the outside timer tells the owner; a dead key looks the same   # the newest quake in the feed: the region has several a day, so three silent days means the feed has stalled
 json.dump(health, open('health.json', 'w'), ensure_ascii=False, indent=1)
 D['fresh'] = {k: [health['src'][n]['at'], health['src'][n]['limit']] for k, n in (('st', 'city station'), ('obs', 'station hourly record'), ('fc', 'weather and air forecast'), ('wl', 'river levels'), ('nb', 'air by neighbourhood'), ('hills', 'hill spots'), ('ap', 'airport report'), ('sat', 'satellite photo'), ('eq', 'earthquake list'))}   # the page's own "how fresh" list
+if nb and nb.get('alt'): D['fresh']['nb'][0] = _utc(nb['at'])      # the page shows the stand-in's time; the health file keeps GISTDA's
 D['fresh']['fire'] = [newest_fire.isoformat(timespec='minutes') if newest_fire else None, None]   # fires: no limit, an empty sky is not a fault
 if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 1800: D['fresh']['fire'].append(min(fat))   # a reused list: when NASA was last really asked
 s = json.dumps(D, separators=(',', ':'), ensure_ascii=False).replace('<', '\\u003c')

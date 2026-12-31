@@ -27,4 +27,5 @@ python3 metar_fetch.py
 python3 sat_fetch.py
 python3 eq_fetch.py
 python3 nb_fetch.py
+python3 nb_alt.py   # only when GISTDA gave nothing: estimates from the official stations
 python3 db_fetch.py
