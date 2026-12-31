@@ -65,7 +65,8 @@ body.v-card .cur :is(#fmap,#eqMap,#nbMapW,#wlPic,#kmap,#rchart,#ychart,#fychart)
  #uvSec.cur .uvb{height:240px}.dots{gap:5px}.ti .hv{margin-top:4px}
 }
 .tiles #best .sw{margin-right:5px}
-@media(max-width:759px){body.tight #airSec.cur .panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}body.tight #airSec.cur #trLead{flex:1;margin:0;min-width:0}body.tight #airSec.cur :is(#aqH,#trPane):not([hidden]){flex:1 0 100%}
+#airSec.cur:has(#aqS [data-v=h][aria-pressed=true])>#sStrip{display:none}
+@media(max-width:759px){#airSec.cur .panel{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}#airSec.cur #trLead{flex:1;margin:0;min-width:0}#airSec.cur :is(#aqH,#trPane):not([hidden]){flex:1 0 100%}#airSec.cur:has(#aqS [data-v=d][aria-pressed=true]) #trLead{flex:1 0 100%}#airSec.cur:has(#aqS [data-v=h][aria-pressed=true]) :is(#trLead .trd,#capStrip){display:none}
  #kgLeg{font-size:12.5px;gap:2px 12px!important}#hillSec.cur .rlead{font-size:15px;margin:0 0 4px}#hillSec.cur .panel{padding-bottom:6px}#hillSec.cur .hlt{padding-block:5px}#hillSec.cur .cap{margin-top:6px}#fireSec.cur .panel{padding-block:10px 6px}#scaleBox.cur li,#aboutBox.cur li{font-size:14.5px;line-height:1.45}}
 @media(min-width:760px){#frSec.cur #fresh{columns:2;column-gap:36px}#frSec.cur #fresh li{break-inside:avoid}}
 @media(max-width:759px){.ti .dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.ti .dots i{max-width:none;aspect-ratio:1.15}.uvt{height:66px}}
