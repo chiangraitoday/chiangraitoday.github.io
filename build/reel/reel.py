@@ -115,6 +115,7 @@ STEP = '''([t,tap,x,y])=>{document.getAnimations().forEach(a=>{try{if(a.effect&&
   let d=document.querySelector('.tapdot');if(tap>0){if(!d){d=document.createElement('i');d.className='tapdot';document.body.appendChild(d)}d.style.left=x+'px';d.style.top=y+'px';d.style.opacity=tap}else if(d)d.remove();
   const S=document.querySelector('#say'),c=document.querySelector('#fcH');return [S.classList.contains('fc'),document.querySelector('#say .k').textContent,c&&c.classList.contains('on')?c.innerText.replace(/\\n+/g,' | '):'']}'''
 CSS = ('#say .acts{visibility:hidden!important}'       # the site's buttons mean nothing in a video: hidden for the whole reel, so the cards sit on open sky
+       '#say .spot{display:none!important}'             # the fires and sun mark of the first screen (31 Dec 2026) sits where the headline card is drawn: not in the video
        '.crend{opacity:0}.crend div{font-size:33px!important}.crend p{text-transform:none!important;letter-spacing:0!important;margin:8px 0 0!important;font-size:15px!important}'
        '.crhead{position:fixed;left:18px;right:18px;top:392px;z-index:98;box-sizing:border-box;padding:18px 20px 19px;border-radius:22px;background:rgba(12,24,38,.92);color:#fff;box-shadow:0 14px 40px rgba(8,16,28,.4);pointer-events:none}'
        '.crhead div{font:700 31px/1.18 var(--f-d);letter-spacing:-.01em}.crhead p{margin:0 0 7px;font:600 14px/1 var(--f-b);letter-spacing:.06em;text-transform:uppercase;opacity:.8}'
@@ -187,6 +188,7 @@ async def main():
     import mix
     today = datetime.now(BKK).date().isoformat(); force = os.environ.get('REEL_FORCE') == '1'
     past = [json.loads(l) for l in open(LOG).read().splitlines() if l.strip()] if os.path.exists(LOG) else []
+    if not force and any(q.get('date') == today for q in past): print('reel: already ran today'); return      # the timer may start it more than once a morning (31 Dec 2026): the first run counts
     rec = dict(date=today, at=datetime.now(BKK).isoformat(timespec='minutes'), mode='practice')
     async with async_playwright() as p:
         b, pg = await open_page(p)
