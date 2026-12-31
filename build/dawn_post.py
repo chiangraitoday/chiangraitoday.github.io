@@ -161,14 +161,19 @@ def page(P, L):
 
 
 def shoot(exe, html_, out):
-    f = out[:-4] + '.html'; open(f, 'w', encoding='utf-8').write(html_)
+    f = out[:-4] + '.html'; open(f, 'w', encoding='utf-8').write(html_); ok = False
+    try: os.remove(out)                                                 # an older picture of the same name is never mistaken for this one
+    except OSError: pass
     try:
         r = subprocess.run([exe, '--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1', '--window-size=1080,1350',
                             '--allow-file-access-from-files', '--virtual-time-budget=8000', '--screenshot=' + out, 'file://' + os.path.abspath(f)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
-        return r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000
+        ok = r.returncode == 0 and os.path.exists(out) and os.path.getsize(out) > 20000; return ok
     except subprocess.TimeoutExpired:
         return False
     finally:
+        if not ok:
+            try: os.remove(out)                                         # a picture that failed its check is not left for a post to pick up (31 Dec 2026, review)
+            except OSError: pass
         try: os.remove(f)                                                   # the page the picture is drawn from is never published
         except OSError: pass
 

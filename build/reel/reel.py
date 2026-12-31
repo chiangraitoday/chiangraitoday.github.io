@@ -190,37 +190,42 @@ async def main():
     past = [json.loads(l) for l in open(LOG).read().splitlines() if l.strip()] if os.path.exists(LOG) else []
     if not force and any(q.get('date') == today for q in past): print('reel: already ran today'); return      # the timer may start it more than once a morning (31 Dec 2026): the first run counts
     rec = dict(date=today, at=datetime.now(BKK).isoformat(timespec='minutes'), mode='practice')
-    async with async_playwright() as p:
-        b, pg = await open_page(p)
-        try:
-            info = await pg.evaluate(READ); hrs = info['hours']
-            age = (datetime.now(timezone.utc) - datetime.fromisoformat(info['gen'])).total_seconds() / 3600
-            ok = info['btn'] and all(x['pm'] is not None and x['code'] is not None for x in hrs) and age < 3
-            rec.update(page_age_h=round(age, 1), rainy=any(wet(x) for x in hrs if x['code'] is not None), peak=max((x['pm'] or 0) for x in hrs))
-            if not ok: rec.update(skipped='the page is old, or has no full 24 hours to play'); kinds, kind = [], None
-            else: kinds = stories(hrs, [q for q in past if q.get('date') != today]); kind = choose(kinds, past, today); rec.update(kinds=kinds)
-            if ok and force and not kind: kind = kinds[0] if kinds else 'forced'
-            if kind:
-                rec.update(chosen=None if kind == 'forced' else kind, forced=force or None, sent={})
-                for lang in ('en', 'th'):                                   # one reel in each language; the Thai one opens the Thai page afresh
-                    if lang != 'en': await b.close(); b, pg = await open_page(p, lang); info = await pg.evaluate(READ)
-                    tmp = tempfile.mkdtemp(); v, a, out = (os.path.join(tmp, n) for n in ('video.mp4', 'sound.wav', 'reel.mp4'))
-                    states, total, caps = await film(pg, info, v, words(HEAD, kind, hrs, lang), HEAD[lang]['sub'], HEAD[lang]['end'])
-                    used = mix.mix(states, total, a)
-                    subprocess.run([mix.ffmpeg(), '-y', '-loglevel', 'error', '-i', v, '-i', a, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
-                    post = words(POST_WORDS, kind, hrs, lang)
-                    text = (f"Reel practice, {today}, {'English' if lang == 'en' else 'Thai'}. NOT posted anywhere.\nStory: {kind}" + (f" (also: {', '.join(k for k in kinds if k != kind)})" if len(kinds) > 1 else '') +
-                            f"\nHeadline: {words(HEAD, kind, hrs, lang)}\nOn screen: {'; '.join(caps) or 'no captions'}\nDraft words for the post: {post}")
-                    rec['sent'][lang] = send(out, text); rec[lang] = dict(headline=words(HEAD, kind, hrs, lang), seconds=round(total, 1), captions=caps, sounds=sorted(used), words=post)
-                    print('reel:', lang, kind, round(total, 1), 's,', os.path.getsize(out) // 1024, 'KB, captions', caps)
-                    if os.environ.get('REEL_KEEP'): os.replace(out, os.environ['REEL_KEEP'].replace('.mp4', f'-{lang}.mp4'))
-            else: print('reel: no story today', kinds, rec.get('skipped', ''))
-        finally:
-            await b.close()
+    err = None
+    try:
+        async with async_playwright() as p:
+            b, pg = await open_page(p)
+            try:
+                info = await pg.evaluate(READ); hrs = info['hours']
+                age = (datetime.now(timezone.utc) - datetime.fromisoformat(info['gen'])).total_seconds() / 3600
+                ok = info['btn'] and all(x['pm'] is not None and x['code'] is not None for x in hrs) and age < 3
+                rec.update(page_age_h=round(age, 1), rainy=any(wet(x) for x in hrs if x['code'] is not None), peak=max((x['pm'] or 0) for x in hrs))
+                if not ok: rec.update(skipped='the page is old, or has no full 24 hours to play'); kinds, kind = [], None
+                else: kinds = stories(hrs, [q for q in past if q.get('date') != today]); kind = choose(kinds, past, today); rec.update(kinds=kinds)
+                if ok and force and not kind: kind = kinds[0] if kinds else 'forced'
+                if kind:
+                    rec.update(chosen=None if kind == 'forced' else kind, forced=force or None, sent={})
+                    for lang in ('en', 'th'):                                   # one reel in each language; the Thai one opens the Thai page afresh
+                        if lang != 'en': await b.close(); b, pg = await open_page(p, lang); info = await pg.evaluate(READ)
+                        tmp = tempfile.mkdtemp(); v, a, out = (os.path.join(tmp, n) for n in ('video.mp4', 'sound.wav', 'reel.mp4'))
+                        states, total, caps = await film(pg, info, v, words(HEAD, kind, hrs, lang), HEAD[lang]['sub'], HEAD[lang]['end'])
+                        used = mix.mix(states, total, a)
+                        subprocess.run([mix.ffmpeg(), '-y', '-loglevel', 'error', '-i', v, '-i', a, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest', out], check=True)
+                        post = words(POST_WORDS, kind, hrs, lang)
+                        text = (f"Reel practice, {today}, {'English' if lang == 'en' else 'Thai'}. NOT posted anywhere.\nStory: {kind}" + (f" (also: {', '.join(k for k in kinds if k != kind)})" if len(kinds) > 1 else '') +
+                                f"\nHeadline: {words(HEAD, kind, hrs, lang)}\nOn screen: {'; '.join(caps) or 'no captions'}\nDraft words for the post: {post}")
+                        rec['sent'][lang] = send(out, text); rec[lang] = dict(headline=words(HEAD, kind, hrs, lang), seconds=round(total, 1), captions=caps, sounds=sorted(used), words=post)
+                        print('reel:', lang, kind, round(total, 1), 's,', os.path.getsize(out) // 1024, 'KB, captions', caps)
+                        if os.environ.get('REEL_KEEP'): os.replace(out, os.environ['REEL_KEEP'].replace('.mp4', f'-{lang}.mp4'))
+                else: print('reel: no story today', kinds, rec.get('skipped', ''))
+            finally:
+                await b.close()
+    except Exception as e:                                            # a run that fails still writes its line (31 Dec 2026, review): without it every timer slot until 10:00 started the reel again
+        err = e; rec['error'] = (type(e).__name__ + ' ' + str(e))[:160]
     rec = {k: v for k, v in rec.items() if v is not None}
     if os.environ.get('REEL_DRY') != '1' or os.environ.get('REEL_LOG') == '1':
         os.makedirs(os.path.dirname(LOG), exist_ok=True); open(LOG, 'a').write(json.dumps(rec, ensure_ascii=False) + '\n')
     print('reel log:', json.dumps(rec, ensure_ascii=False)[:600])
+    if err: raise err
 
 
 if __name__ == '__main__':

@@ -62,6 +62,7 @@ def payload(D, now, r, lv, test=False):
 
 
 def call(p):
+    if p is None: print('smoke post: nothing to send'); return False   # outside the posting hours there is no payload
     hook = os.environ.get('MAKE_SMOKE_HOOK', '').strip()
     if os.environ.get('ALERT_DRY') == '1': print('smoke post (dry):', json.dumps(p, ensure_ascii=False)); return True
     if not hook: return False

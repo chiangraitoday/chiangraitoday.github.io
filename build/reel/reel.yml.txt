@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main            # the newest commit when the run starts, not when it was asked for: a run that waited in the queue must see the line the run before it wrote (31 Dec 2026, review)
       - name: Python packages
         run: python3 -m venv .venv && .venv/bin/pip install -q numpy scipy playwright imageio-ffmpeg
       - name: Story rules still right
@@ -39,5 +41,6 @@ jobs:
           if [ -n "$(git status --porcelain data/reel_log.jsonl)" ]; then
             git config user.name "Chiang Rai Today"
             git config user.email "chiangraitoday@users.noreply.github.com"
-            git add data/reel_log.jsonl && git commit -q -m "reel log $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Log not saved this time."
+            git add data/reel_log.jsonl && git commit -q -m "reel log $(TZ=Asia/Bangkok date '+%F %H:%M')"
+            for i in 1 2 3; do git pull --rebase -q && git push -q && break || { echo "Log not saved, try $i."; sleep 7; }; done
           fi
