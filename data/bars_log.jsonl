@@ -1,1 +1,2 @@
 {"t":"2027-01-01T00:20+07:00","rule":"bar-air","lv":1,"value":56,"what":"measured PM2.5 56 at 23:00","kind":"bar-on","key":"air"}
+{"t":"2027-01-01T03:30+07:00","rule":"bar-air","lv":1,"value":65,"what":"measured PM2.5 65 at 01:00","since":"2027-01-01T00:20+07:00","kind":"bar-off","key":"air"}
