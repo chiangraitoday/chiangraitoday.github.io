@@ -935,8 +935,8 @@ h1{font:600 28px/1.25 "Anuphan","IBM Plex Sans Thai",system-ui,sans-serif;margin
 .live{border-left:4px solid var(--accent)}.live p{margin:4px 0}.k{font-size:13px;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px}
 ul{margin:0;padding-left:20px}li{margin:3px 0}table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}th,td{text-align:left;padding:5px 8px 5px 0;border-bottom:1px solid var(--rule)}th{font-weight:600;color:var(--ink3);font-size:13px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 5px 0 4px;vertical-align:baseline}
-.btn{display:inline-block;background:var(--accent);color:var(--surface);padding:10px 16px;border-radius:999px;text-decoration:none;font-weight:600;margin:4px 8px 4px 0}.btn.alt{background:var(--surface);color:var(--accent);border:1px solid var(--rule)}
-details summary{cursor:pointer;font-weight:600}.foot{font-size:13px;color:var(--ink3);margin-top:22px}
+.btn{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;background:var(--ink);color:var(--surface);padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;line-height:1.2;margin:4px 8px 4px 0}.btn.alt{background:none;color:var(--ink2);border:1px solid var(--rule)}
+details summary{cursor:pointer;font-weight:600;padding:10px 0;margin:-10px 0}.foot{font-size:13px;color:var(--ink3);margin-top:22px}
 .viz{display:block;width:100%;max-width:600px;height:auto;margin:8px 0 4px;overflow:visible}.viz text{font:12px "IBM Plex Sans Thai","Anuphan",system-ui,sans-serif}
 .viz .ax{fill:var(--ink3);font-size:11px}.viz .lb{fill:var(--ink2)}.viz .b{font-weight:600;fill:var(--ink)}.viz .m{fill:var(--ink3)}.viz .gr{stroke:var(--rule);stroke-width:1}
 .viz rect:hover,.viz circle:hover{opacity:.75}.cap{font-size:13px;color:var(--ink3);margin:6px 0 0}
