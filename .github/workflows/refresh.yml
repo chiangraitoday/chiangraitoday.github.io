@@ -20,6 +20,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  actions: write      # only to start the morning reel (the step at the end of the gate job)
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -59,6 +60,17 @@ jobs:
             git config user.name "Chiang Rai Today"
             git config user.email "chiangraitoday@users.noreply.github.com"
             for f in data/alert.json data/kok_alert.json data/alerts_log.jsonl data/line_stats.json; do [ -e "$f" ] && git add "$f"; done; git commit -q -m "alert state $(TZ=Asia/Bangkok date '+%F %H:%M')" && git pull --rebase -q && git push -q || echo "Alert state not saved this time."
+          fi
+      # The morning reel is started from here (31 Dec 2026): GitHub's own timer ran it four hours late. Between 06:40 and 09:59 in
+      # Chiang Rai, while today has no line in data/reel_log.jsonl, each timer slot asks for it. build/reel/reel.py stops a second run itself.
+      - name: Start the morning reel if it has not run today (never fails the run)
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$((10#$(TZ=Asia/Bangkok date +%H%M))); d=$(TZ=Asia/Bangkok date +%F)
+          if [ "$t" -ge 640 ] && [ "$t" -le 959 ] && ! grep -q "\"date\": \"$d\"" data/reel_log.jsonl 2>/dev/null; then
+            gh workflow run reel.yml --ref main && echo "reel asked for" || echo "reel not started"
           fi
   refresh:
     needs: gate
