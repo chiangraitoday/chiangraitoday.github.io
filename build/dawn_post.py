@@ -147,7 +147,8 @@ def page(P, L):
     sc = ''
     if rec:
         sc = (f"A forecast, so it can be off: our last {rec['n']} dawn forecasts made a day ahead missed by about {round(rec['aqi'])} US AQI points on average, and {rec['us']} had the right colour." if en
-              else f"เป็นค่าพยากรณ์ จึงคลาดเคลื่อนได้: {rec['n']} ครั้งล่าสุดที่เราพยากรณ์ฝุ่นเช้าตรู่ล่วงหน้าหนึ่งวัน คลาดเคลื่อนเฉลี่ยประมาณ {round(rec['pm'])} มคก./ลบ.ม. และถูกระดับสี {rec['th']} ครั้ง")
+              else f"เป็นค่าพยากรณ์ จึงคลาดเคลื่อนได้: {rec['n']} ครั้งล่าสุดที่เราพยากรณ์ฝุ่นเช้าตรู่ล่วงหน้าหนึ่งวัน คลาดเคลื่อนเฉลี่ยประมาณ {round(rec['pm'])} มคก./ลบ.ม.")       # the count of right colour levels is left off the Thai picture (1 Jan 2027, the owner): on Thailand's narrower bands it read as 6 of 15
+
     if rec and len(P['days']) > 1:      # the record is for forecasts made a day ahead; the second day is two days ahead (30 Dec 2026, page review)
         d2 = P['days'][1]['d'].weekday()
         sc += (' The forecast for %s is less sure, because it is made two days ahead.' % ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][d2] if en
