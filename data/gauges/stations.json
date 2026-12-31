@@ -1024,5 +1024,14 @@
 "lon": 99.6141,
 "km": 41.1,
 "from": "SW"
+},
+"501550": {
+"name": "บ้านหนองบัวคำ",
+"amphoe": "Phaya Mengrai District",
+"agency": "DWR",
+"lat": 19.8915,
+"lon": 100.1742,
+"km": 36.0,
+"from": "E"
 }
 }
