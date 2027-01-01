@@ -128,3 +128,4 @@
 {"t":"2027-01-01T11:08+07:00","rule":"line-air","kind":"down","pm":34,"aqi":97,"at":"2027-01-01T10:00","to":2,"from":3,"status":"held","detail":"one reading"}
 {"t":"2027-01-01T13:18+07:00","rule":"line-air","kind":"down","pm":27,"aqi":84,"at":"2027-01-01T12:00","to":2,"from":3,"status":"sent","ch":{"tg":"sent","line":"sent","push":"sent 4"}}
 {"t":"2027-01-01T14:08+07:00","rule":"line-air","kind":"silent","pm":14,"aqi":60,"at":"2027-01-01T13:00","to":0,"from":2,"status":"silent"}
+{"t":"2027-01-01T15:18+07:00","rule":"line-air","kind":"silent","pm":31,"aqi":92,"at":"2027-01-01T14:00","to":2,"from":0,"status":"silent"}
