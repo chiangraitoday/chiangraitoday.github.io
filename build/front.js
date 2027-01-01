@@ -328,7 +328,7 @@ function home(){
    (RT?(()=>{const lo=lang==="th"?"th-TH":"en-US",mn=m=>new Date(2026,m,1).toLocaleDateString(lo,{month:"long"}),m=+today.slice(5,7)-1,x=RT.mm[m],row=(n,a)=>`<span class="rl">${h(n)}</span><span class="str">${Array.from({length:135},(_,i)=>`<i style="--c:${a[i]==null?"var(--soft)":`var(--q${lvl(a[i])})`}"></i>`).join("")}</span>`,pc=(RT.now+.5)/1.35;
     return t("raceSec",tx("#raceSec h2"),T.rtTop(mn(RT.top)),tx("#raceSec .rlead").split(/(?<=[.]) | (?=ฤดูก่อน)/)[0]+(m<4&&x!=null?" "+T.rtTyp(mn(m),x%1?Math.floor(x)+T.rtTo+Math.ceil(x):x):""),`<span class="g rt2">${row(T.rcTyp,RT.typ)}${row(RT.y,RT.cp)}<span class="mon">${[31,28,31,30,15].map((n,i)=>`<span style="flex:${n}">${new Date(2026,i,1).toLocaleDateString(lo,{month:"short"})}</span>`).join("")}</span><span class="rnw"><b style="left:${pc.toFixed(2)}%"></b><em style="${pc<50?`left:${pc.toFixed(2)}%`:`right:${(100-pc).toFixed(2)}%`}">${h(T.rtNow)}</em></span></span>`,1)})():
     yr?t("raceSec",tx("#raceSec h2"),tx("#raceSec .rlead").split(/[.] | (?=ฤดูก่อน)/)[0],"",`<span class="g"><span class="str">${(a=>Array.from({length:135},(_,i)=>a[i]))(yr.slice(Math.max(0,Math.round((Date.parse(today.slice(0,4)+"-01-01")-Date.parse(D.year.d0))/864e5)))).map(v=>`<i style="--c:${v==null?"var(--soft)":`var(--q${lvl(v)})`}"></i>`).join("")}</span><span class="mon">${[31,28,31,30,15].map((n,m)=>`<span style="flex:${n}">${new Date(2026,m,1).toLocaleDateString(lang==="th"?"th-TH":"en-US",{month:"short"})}</span>`).join("")}</span></span>`,1):"")+
-   t("scoreSec",tx("#scoreSec h2"),qa("#scoreSec *").map(e=>own(e)).find(s=>/^\d+ (of|ใน|จาก) \d+/.test(s))||"",tx("#sScore").split(/[?] | (?=ผลจริง)/)[0]+(lang==="en"?"?":""),`<span class="g"><span class="dots">${live14().map(y=>`<i class="${y?"":"n"}"></i>`).join("")}</span></span>`).replace("ti\"","ti hf\""));
+   t("scoreSec",tx("#scoreSec h2"),qa("#scoreSec *").map(e=>own(e)).find(s=>/^\d+ (of|ใน|จาก) \d+/.test(s))||"",(s=>/[?] Last /.test(s)?s:s.split(/[?] | (?=ผลจริง)/)[0]+(lang==="en"?"?":""))(tx("#sScore")),`<span class="g"><span class="dots">${live14().map(y=>`<i class="${y?"":"n"}"></i>`).join("")}</span></span>`).replace("ti\"","ti hf\""));
   const at=x=>SECS.indexOf((x.match(/data-go="(\w+)"/)||[])[1]),newT=put($("tiles2"),(tl.match(/<button type="button" aria-haspopup="dialog" class="ti[^]*?<\/button>/g)||[]).sort((a,b)=>at(a)-at(b)).join(""));
   if(mine&&newT)zoomMine();
   tileAges();
@@ -363,7 +363,7 @@ function zoomMine(){
 $("nTown").innerHTML=town(c=>c,1);
 let opened=history.state&&history.state.card&&!location.hash?1:0,tile=null,more=false;
 // one entry per live day: was the forecast colour right?
-const live14=()=>{return ((D.score||{}).liveDays||[]).map(d=>lvl(d[0])===lvl(d[2]))};
+const live14=()=>{return ((D.score||{}).liveDays||[]).slice(-30).map(d=>lvl(d[0])===lvl(d[2]))};
 // closing a card puts every card back on its first tab, so the tiles always show the main picture
 const TABS="#aqS,#rvS,#fSeg,#nbV,#wlS,#eqSeg,#syS,#outSg";
 // remember which of the two maps holds the latest pin; the tile and the card open on that one

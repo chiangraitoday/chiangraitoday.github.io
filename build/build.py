@@ -266,7 +266,8 @@ if nb and os.path.exists('nbmap.json'): nb['map'] = json.load(open('nbmap.json')
 ftowns = [towns[i][:2] for i, _ in sorted(used.items(), key=lambda kv: kv[1])]
 cities = [[*px(99.83, 19.91), 'Chiang Rai', 'เชียงราย', 1], [*px(98.99, 18.79), 'Chiang Mai', 'เชียงใหม่', 0], [*px(99.60, 21.29), 'Kengtung', 'เชียงตุง', 0], [*px(101.40, 20.95), 'Luang Namtha', 'หลวงน้ำทา', 0], [*px(99.90, 19.17), 'Phayao', 'พะเยา', 0], [*px(100.78, 18.78), 'Nan', 'น่าน', 0]]
 mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
-D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
+import code_id
+D = {"gen": now.isoformat(timespec='seconds'), "code": code_id.code_id(), "fcAt": fcAt,
      "mdl": {"t": mt, "v": [Mh[t] for t in mt], "md": {k: round(v, 3) for k, v in sorted(Md.items())[-45:]}},
      "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index'),
             "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa'),   # blh to t850: spike log only

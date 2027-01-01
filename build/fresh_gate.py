@@ -6,11 +6,15 @@ Builds when:
   2. Air4Thai already has a newer reading for the city station (57t) than the live page shows, in either feed, and the
      page is at least 15 minutes old (so a build that is still being published is not started twice):
        - the 24-hour feed (getAQI_JSON, the page's headline number; posts about 20 minutes after the hour), or
-       - the hourly record (history API; at night often posts 50 to 60 minutes after the hour).
+       - the hourly record (history API; at night often posts 50 to 60 minutes after the hour), or
+  3. the live page was made from other code than the code here (code_id.py), and the page is at least 15 minutes old. GitHub keeps
+     only one waiting run, so a timer run can take the place of a push that is still waiting; the push's code then goes out with
+     the next slot instead of with the 45-minute rule (added 1 Jan 2027, after it happened that morning).
 Rule 2 puts a new reading on the page soon after Air4Thai posts it, instead of whenever the 45-minute clock runs out.
 If the live page cannot be read, it builds. If Air4Thai cannot be reached, only rule 1 applies. Never fails the job.
 Added 16 Dec 2026; the 24-hour feed added 17 Dec, after the first night showed the hourly feed alone posts too late."""
 import json, os, ssl, sys, urllib.request
+import code_id
 import a4ssl   # the one door to Air4Thai (see a4ssl.py)
 from datetime import datetime, timedelta, timezone
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -27,7 +31,7 @@ def live_page():
     until = (D.get('aq') or {}).get('obsUntil')                     # newest measured hour on the page, Bangkok time
     st = (D.get('st') or {}).get('time')                            # time of the 24-hour reading on the page
     f = lambda t: datetime.fromisoformat(t[:16]).replace(tzinfo=BKK) if t else None
-    return gen, f(until), f(st)
+    return gen, f(until), f(st), D.get('code')
 
 
 def ctx():
@@ -57,13 +61,18 @@ def station_newest():
 
 def decide():
     try:
-        gen, shown, shown_day = live_page()
+        gen, shown, shown_day, code = live_page()
     except Exception as e:
         return 'yes', f"could not read the live page ({type(e).__name__}); building"
     age = (datetime.now(timezone.utc) - gen).total_seconds() / 60
     if age >= OLD:
         return 'yes', f"live page is {age:.0f} min old"
     notes = [f"live page is {age:.0f} min old"]
+    here = code_id.code_id()
+    if code and here and code != here:                              # a page without the mark, or no git: the other rules decide
+        if age >= MIN_NEW:
+            return 'yes', f"the page was made from other code ({code}, here {here}); page {age:.0f} min old"
+        notes.append(f"newer code here, waiting until the page is {MIN_NEW} min old")
     for name, fetch, have in (("24-hour", day_newest, shown_day), ("hourly", station_newest, shown)):
         try:
             newest = fetch()
