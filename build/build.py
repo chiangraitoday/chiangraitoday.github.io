@@ -2,6 +2,7 @@
 Forecast method (tested 11 Dec 2026 on 64 days, see GUIDE.md): start from what the city station measured over
 its last 24 hours, then add half of the change the global model expects. Past hours show station readings."""
 import json, csv, datetime, os, re, math, statistics
+import heat
 from shapely.geometry import shape, Point
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 now = datetime.datetime.now(datetime.timezone.utc)
@@ -268,7 +269,8 @@ mt = [t for t in a['hourly']['time'] if t >= t_from and t in Mh]
 D = {"gen": now.isoformat(timespec='seconds'), "fcAt": fcAt,
      "mdl": {"t": mt, "v": [Mh[t] for t in mt], "md": {k: round(v, 3) for k, v in sorted(Md.items())[-45:]}},
      "wx": {"time": h['time'], "temp": h['temperature_2m'], "pp": h['precipitation_probability'], "code": h['weather_code'], "ws": h['wind_speed_10m'], "wd": h['wind_direction_10m'], "uv": h.get('uv_index'),
-            "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa')},   # spike log only
+            "blh": h.get('boundary_layer_height'), "cc": h.get('cloud_cover'), "t850": h.get('temperature_850hPa'),   # blh to t850: spike log only
+            "hi": h.get('heat_index') or heat.row(h['temperature_2m'], h.get('relative_humidity_2m'))},   # heat index by the hour (heat.py): the Heat lane of "Best time outside"
      "aq": {"time": times, "pm": pm, "obsUntil": T, "obsPrev": bool(T and (datetime.datetime.fromisoformat(T) - datetime.timedelta(hours=1)).strftime('%Y-%m-%dT%H:%M') in Oh), "adj": adj},
      "day": {"time": d['time'], "tmax": d['temperature_2m_max'], "tmin": d['temperature_2m_min'], "pp": d['precipitation_probability_max'], "rs": d.get('precipitation_sum'), "code": d['weather_code'], "uv": d['uv_index_max'], "rise": d['sunrise'], "set": d['sunset']},
      "fire": {"pts": pts, "by": by, "n": nfire, "towns": ftowns, **({"stale": fstale} if fstale else {})}, "st": (json.load(open('st.json')) if os.path.exists('st.json') else None),

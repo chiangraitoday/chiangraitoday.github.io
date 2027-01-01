@@ -77,6 +77,14 @@ def past_weekends(meas, before, n=10):
     return out
 
 
+def easier(D, AQ, k):
+    """The outdoors card's hours for that day when they are not simply the cleanest (heat.py window): (PM2.5, start hour) or None."""
+    import heat; n = [None] * len(D['wx']['time'])
+    H = {t: heat.hard(u, h) for t, u, h in zip(D['wx']['time'], D['wx'].get('uv') or n, D['wx'].get('hi') or n)}
+    w = heat.window([AQ.get(key(k, h)) for h in range(24)], [H.get(key(k, h), 0) for h in range(24)], 6, 17, step)
+    return (w[1], w[0]) if w and w[2] else None
+
+
 def plan(D, now):
     AQ = {t: v for t, v in zip(D['aq']['time'], D['aq']['pm']) if v is not None}
     TP = dict(zip(D['wx']['time'], D['wx']['temp']))
@@ -86,7 +94,7 @@ def plan(D, now):
         k = d.isoformat(); f = dawn(AQ, k)
         if f is None: return None                                           # no forecast that far yet: no picture
         w = [(mean([AQ[key(k, s + i)] for i in range(3)]), s) for s in range(6, 18) if all(key(k, s + i) in AQ for i in range(3))]
-        days.append(dict(d=d, f=f, t=TP.get(key(k, 6)), strip=[AQ.get(key(k, h)) for h in range(24)], best=min(w) if len(w) == 12 else None))
+        days.append(dict(d=d, f=f, t=TP.get(key(k, 6)), strip=[AQ.get(key(k, h)) for h in range(24)], best=min(w) if len(w) == 12 else None, mv=easier(D, AQ, k)))
     meas = measured(); rec = record(meas); past = past_weekends(meas, now.date())
     worse = max(x['f'] for x in days); smoky = next((x for x in days if step(x['f']) >= 3), None)
     k = sum(o > worse for o in past)
@@ -139,9 +147,9 @@ def page(P, L):
     sm, gd = P['smoky'], P['good']; summ = ''
     if sm:
         # the day's cleanest hours are named only when they are a real way out: later than dawn and at least 5 µg/m³ under it
-        b = sm['best']; way = b is not None and b[1] >= 8 and sm['f'] - b[0] >= 5; h = '%02d:00–%02d:00' % (b[1], b[1] + 3) if way else ''
-        summ = (f"{['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][sm['d'].weekday()]} dawn looks smoky." + (f' Cleanest hours: {h}.' if way else '') if en
-                else f"เช้าตรู่วัน{WD['th'][sm['d'].weekday()]}คาดว่าฝุ่นจะเยอะ" + (f' อากาศดีที่สุดช่วง {h} น.' if way else ''))
+        mv = sm.get('mv'); b = mv or sm['best']; way = b is not None and b[1] >= 8 and sm['f'] - b[0] >= 5; h = '%02d:00–%02d:00' % (b[1], b[1] + 3) if way else ''
+        summ = (f"{['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][sm['d'].weekday()]} dawn looks smoky." + (f' {"Cleaner hours, less sun" if mv else "Cleanest hours"}: {h}.' if way else '') if en
+                else f"เช้าตรู่วัน{WD['th'][sm['d'].weekday()]}คาดว่าฝุ่นจะเยอะ" + (f' {"อากาศดีกว่าและแดดอ่อนลงช่วง" if mv else "อากาศดีที่สุดช่วง"} {h} น.' if way else ''))
     elif gd:
         summ = (f'Cleaner than {gd[0]} of the last {gd[1]} weekend dawns.' if en else f'เช้าตรู่สุดสัปดาห์นี้ ฝุ่นน้อยกว่าช่วงเดียวกันของสุดสัปดาห์ก่อน ๆ ({gd[0]} จาก {gd[1]} ครั้ง)')
     sc = ''

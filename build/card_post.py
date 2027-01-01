@@ -12,6 +12,7 @@ python3 card_post.py OUTDIR [YYYY-MM-DDTHH]   draws all four now for looking at,
 import json, math, os, re, sys
 from datetime import date, datetime, timedelta
 import dawn_post as dp
+import heat
 from dawn_post import US, TH, WD, WDS, MO, BKK, HERE, SITE, lv_th, key, mean
 WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 RUN = '<svg viewBox="0 0 24 24"><circle cx="15.5" cy="4" r="1.9" fill="#FFE9A8" stroke="none"/><path d="M13.6 7.8 11 13.2l3.6 2.4-1 5.2"/><path d="M11 13.2 8.2 16.4l-4 .4"/><path d="M13.2 8.6 9.6 9.2 8 11.8"/><path d="M13.4 8.8l3 2.2 2.8-1.4"/></svg>'
@@ -76,7 +77,7 @@ def words():
 class Data:
     def __init__(s, D, now):
         s.AQ = {t: v for t, v in zip(D['aq']['time'], D['aq']['pm']) if v is not None}
-        s.WXT = set(D['wx']['time']); s.day = D['day']; s.now = now; s.today = now.date(); s.hr = now.hour
+        s.WXT = set(D['wx']['time']); n = [None] * len(D['wx']['time']); s.HRD = {t: heat.hard(u, h) for t, u, h in zip(D['wx']['time'], D['wx'].get('uv') or n, D['wx'].get('hi') or n)}; s.day = D['day']; s.now = now; s.today = now.date(); s.hr = now.hour
         s.unc = bool(((D['aq'].get('adj') or {}).get('unc')))
         obs = D['aq'].get('obsUntil') or ''; nk = key(s.today.isoformat(), s.hr); age = None
         try: age = (datetime.fromisoformat(nk) - datetime.fromisoformat(obs)).total_seconds() / 3600
@@ -103,12 +104,7 @@ class Data:
         """The first row of the "Best time outside" card for that day (tpl.html mk): (start hour, PM2.5, advice step) or None after 15:00."""
         td = d == s.today; h0 = s.hr + 1 if td else 0; k = d.isoformat()
         if h0 > 15: return None
-        r = None
-        for a in range(max(6, h0), 18):
-            v = [s.AQ.get(key(k, a + i)) if a + i < 24 else None for i in range(3)]
-            if any(x is None for x in v): continue
-            m = mean(v)
-            if r is None or m < r[1] - 0.05: r = (a, m)
+        r = heat.window([s.AQ.get(key(k, h)) for h in range(24)], [s.HRD.get(key(k, h), 0) for h in range(24)], max(6, h0), 17, step)      # off strong sun and danger heat, as on the card
         if r is None: return None
         st = step(r[1])
         if td and s.nowpm is not None and step(s.nowpm) >= 2 and st < 2: st = 2
