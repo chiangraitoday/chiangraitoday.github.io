@@ -10,7 +10,7 @@ Every run adds one line to data/reel_log.jsonl, also on quiet days, so the two w
 A story, agreed with the owner on 29 Dec 2026 (US AQI levels, the next 24 hours):
   smoke     the air reaches red (Unhealthy) or worse
   storm     a thunderstorm in an hour the picture draws rain
-  clearing  the air is orange or worse and later falls two levels
+  clearing  the air is orange or worse now, no hour ahead is a worse level than now, and it later falls two levels
   rain      rain is drawn, and the three mornings before this one all logged a dry forecast
 One reel a day at most, and never the same kind two days running (the next kind that applies is used, or none).
 
@@ -36,7 +36,7 @@ def stories(hrs, past):
     L = [lvl(x['pm']) for x in hrs]; out = []
     if max(L) >= 3: out.append('smoke')
     if any(wet(x) and x['code'] >= 95 for x in hrs[1:]): out.append('storm')
-    if any(L[i] >= 2 and L[i] - min(L[i:]) >= 2 for i in range(len(L))): out.append('clearing')
+    if L[0] >= 2 and max(L) <= L[0] and L[0] - min(L) >= 2: out.append('clearing')   # only once the peak is behind us (1 Jan 2027: it said 'lifting' at dawn with the worst hour still to come)
     last3 = past[-3:]
     if any(wet(x) for x in hrs[1:]) and not wet(hrs[0]) and len(last3) == 3 and not any(p.get('rainy') for p in last3): out.append('rain')
     return [k for k in KINDS if k in out]
@@ -94,6 +94,8 @@ def selftest():
     assert stories([h(70)] * 6 + [h(30)] * 19, dry3) == ['smoke', 'clearing']                   # red, then two levels down
     assert stories([h(40)] * 6 + [h(5)] * 19, dry3) == ['clearing']
     assert stories([h(40)] * 6 + [h(20)] * 19, dry3) == []                                      # one level down is not a story
+    assert stories([h(30)] * 6 + [h(70)] * 6 + [h(5)] * 13, dry3) == ['smoke']                  # the worst hour is still ahead: not 'lifting'
+    assert stories([h(40)] * 3 + [h(70)] * 3 + [h(5)] * 19, dry3) == ['smoke']
     assert choose(['smoke'], [dict(date='2026-01-04', chosen='smoke')], '2026-01-05') is None    # not the same kind two days running
     assert choose(['smoke', 'clearing'], [dict(date='2026-01-04', chosen='smoke')], '2026-01-05') == 'clearing'
     assert choose(['smoke'], [dict(date='2026-01-03', chosen='smoke')], '2026-01-05') == 'smoke'
@@ -103,7 +105,7 @@ def selftest():
     assert words(HEAD, 'smoke', day, 'en') == 'Smoke ahead · peaks around 19:00' and words(HEAD, 'smoke', day, 'th') == 'ฝุ่นควันกำลังมา · สูงสุดราว 19:00 น.'
     assert words(HEAD, 'storm', day, 'en') == 'Thunderstorm around 02:00 tomorrow' and words(HEAD, 'storm', day, 'th') == 'พายุฝนฟ้าคะนอง พรุ่งนี้ราว 02:00 น.'
     assert words(HEAD, 'clearing', day, 'en') == 'The smoke is lifting' and '{' not in words(POST_WORDS, 'rain', day, 'th') + words(POST_WORDS, 'forced', day, 'en')
-    print('reel selftest: all 19 checks right')
+    print('reel selftest: all 21 checks right')
 
 
 STUB = '''(()=>{let q=new Map(),id=0;window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i);
