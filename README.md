@@ -80,7 +80,7 @@ A free community page for Chiang Rai: air quality, weather, fires and river wate
 
 ## Share picture and feedback link
 
-`assets/share.png` is the picture shown when the link is shared. Put a feedback form address in `site.json` under `feedback` to show a feedback link. Leave it empty to hide the link.
+`assets/share.png` is the picture shown when the link is shared. Since 1 Jan 2027 it is the dawn scene of `build/outdoor_bg.svg` (the owner). When it changes, change `?v=` in `build/site.py`, `guides.py` and `og_make.py` too, so chat apps fetch it again. Put a feedback form address in `site.json` under `feedback` to show a feedback link. Leave it empty to hide the link.
 
 ## Home screen
 
