@@ -117,7 +117,7 @@ function scene(pm,when){
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
 // what waits behind "More detail" in each card
-const XTRA={rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",uvSec:"#sUv,#uvline,#uvb,#capUv",outSec:"#outD2 .orow~.orow,#outD2 .o1+.o2,#outLead .ost,#outList,#capOut,#outNote",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
+const XTRA={rvSec:"#kgRead,#kgHead,#kgSub,#kgRounds,#kgNote,#kgTab,.in,.panel>svg",fireSec:"#sFire,#satCap,.windline~details,#fMore",nbSec:"#sNb,#nbWhy,#nbMore,#nbSt,#capNb",wlSec:"#sWl,#wlMore,#wlCap,#cSec,#wmHead,#wmRead",eqSec:"#sEq,#eqSat,#capEq,#eqList~details",raceSec:"#sRace,#rcDay,#rcMore,#capRace,#yNotes,#capYear,#fyMore,#capFy",scoreSec:"#sScore,.scw,details,.cap",hillSec:"#sHill",uvSec:"#sUv,#uvline,#uvb,#capUv",outSec:"#outLead .ost,#outLg,#capOut,#outNote",frSec:"#freshNote,#fresh small:not(.lt)",aboutBox:"#about .mo",scaleBox:"#scaleNote li:nth-child(2),#scaleNote li:nth-child(n+4)"};   // the three help cards since 27 Dec 2026: they open without a scroll, so a swipe closes them
 function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(k&&XTRA[k])qa(XTRA[k],$(k)).forEach(e=>e.classList.add("xtra"));
   // second tabs that carry a longer list keep only its first line in view
   const two=s=>{const b=q(s+" button:nth-of-type(2)");return b&&b.getAttribute("aria-pressed")==="true"};
@@ -127,12 +127,12 @@ function tighten(k){qa(".wrap .xtra").forEach(e=>e.classList.remove("xtra"));if(
   if(k&&$(k)&&k!=="airSec"){const a=$("age-"+k);if(a&&!a.classList.contains("is-late"))a.classList.add("xtra")}
   document.body.classList.toggle("tight",!more);
   const n=$("nextCard");n.hidden=!(k&&XTRA[k]);n.textContent=W[lang].det[more?1:0];fit(k);
-  // Best time outside opens with today's hours, then tomorrow's band and its cleanest hours, and last the places as they are right now, in their own box
-  // (30 Dec 2026 evening, the owner, after the usability walk-through: with the places above "Tomorrow", readers took tonight's numbers for tomorrow's).
-  // On a phone too short for all of it without a scroll, the line of names under the map waits behind "More detail" first, then the whole box of places, then tomorrow's row, then the line under the colour key, then the key, then tomorrow's band. The key goes late since 1 Jan 2027: three lanes without it were guesswork to all three outside readers.
+  // Best time outside has two tabs (1 Jan 2027, the owner): when (today, tomorrow, the colour key) and where (the map and its places). On a phone too short for all of it without a
+  // scroll, tomorrow's training lines wait behind "More detail" first, then tomorrow's second row, the line under the title, the line under the key, tomorrow's first row, the key, and last tomorrow itself.
+  // The key goes late: three rows without it were guesswork to all three outside readers. Under "where" the list of places gives way to a line of names.
   // Sun and your skin on a short phone: the note waits behind "More detail" first, then the motorbike row, then the colour key, then the minutes' explanation, then the row for putting it on again
   if(k==="uvSec"&&!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits");for(const s of ["#uvNote","#uvRows>div:last-child","#uvDay .uk","#uvMin span","#uvRows>div:nth-child(2)"]){if(ok())break;qa(s,$(k)).forEach(e=>e.classList.add("xtra"));fit(k)}}
-  if(k==="outSec"){if(!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits"),off=s=>qa(s,$(k)).forEach(e=>e.classList.add("xtra"));for(const e of ["#outLg","#outW","#outD2 .orow","#outKey small","#outKey","#outD2"]){if(ok())break;off(e);fit(k)}}
+  if(k==="outSec"){if(!more&&innerWidth<760){const ok=()=>document.body.classList.contains("fits"),off=s=>qa(s,$(k)).forEach(e=>e.classList.add("xtra"));if(!$("outW").hidden){if(!ok()){off("#outList");$("outLg").classList.remove("xtra");fit(k)}}else for(const e of ["#outD2 .o1+.o2","#outD2 .orow~.orow","#sOut","#outKey small","#outD2 .orow","#outKey","#outD2"]){if(ok())break;off(e);fit(k)}}
     if(OUT&&OUT.tip)OUT.tip(null)}}
 // The spot on the first screen (31 Dec 2026, the owner): one place for news from the cards below, and a tap opens that card. Nothing most days. At most two marks, almost no words.
 // Fires: in smoke season (1 Jan to 15 May), every fire on the map: 150 one flame, 500 two, 1,500 three (the steps of the record check of 30 Dec 2026); under 150 nothing.
@@ -360,7 +360,7 @@ let opened=history.state&&history.state.card&&!location.hash?1:0,tile=null,more=
 // one entry per live day: was the forecast colour right?
 const live14=()=>{return ((D.score||{}).liveDays||[]).map(d=>lvl(d[0])===lvl(d[2]))};
 // closing a card puts every card back on its first tab, so the tiles always show the main picture
-const TABS="#aqS,#rvS,#fSeg,#nbV,#wlS,#eqSeg,#syS";
+const TABS="#aqS,#rvS,#fSeg,#nbV,#wlS,#eqSeg,#syS,#outSg";
 // remember which of the two maps holds the latest pin; the tile and the card open on that one
 let nbHome=0;try{nbHome=+localStorage.getItem("cr-nbv")||0}catch(e){}
 const nbTab=()=>nbPick[nbHome]!=null?nbHome:nbPick[0]!=null?0:nbPick[1]!=null?1:0;
