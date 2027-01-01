@@ -1,4 +1,4 @@
-"""A stand-in for GISTDA's area estimates while GISTDA does not answer (1 Jan 2027). Writes nb_alt.json, or removes it. Runs after nb_fetch.py.
+"""A stand-in for GISTDA's area estimates while GISTDA does not answer, or answers with numbers over four hours old (1 Jan 2027). Writes nb_alt.json, or removes it. Runs after nb_fetch.py.
 nb.json stays GISTDA's alone: nothing here is ever logged as GISTDA's, so the stand-in can never learn from itself.
 
 How: each area is worked out from the official Air4Thai stations (city 57t, Mae Sai 73t, Chiang Khong o68, Phayao 70t). The weights are learnt on

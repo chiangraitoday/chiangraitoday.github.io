@@ -35,7 +35,10 @@ def rows(data, key, names):
     return out
 try:
     t = get("https://pm25.gistda.or.th/rest/getPm25byTambon?ap_idn=5701"); a = get("https://pm25.gistda.or.th/rest/getPm25byAmphoe?pv_idn=57")
-    at = t[0]['dt'][:16]; datetime.datetime.fromisoformat(at)
+    at = t[0]['dt'][:16]
+    # An answer that stands still is no answer (1 Jan 2027: after an outage GISTDA came back with the numbers of 23:00 the night before, so the page hid the card and
+    # the stand-in, nb_alt.py, stayed away because there was an nb.json). Four hours, as the health file's limit.
+    if datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None) + datetime.timedelta(hours=7) - datetime.datetime.fromisoformat(at) > datetime.timedelta(hours=4): raise ValueError('old: ' + at)
     tb, am = rows(t, 'tb', TB), rows(a, 'ap', AM)
     # The 6-hour average, from each area's own hourly history: 34 more small calls. If any one fails, every area keeps the 24-hour average, so the card never mixes the two.
     def six(r, path):
@@ -60,4 +63,4 @@ except Exception as e:
         old.pop('map', None); json.dump(old, open('nb.json', 'w'), ensure_ascii=False); print('nb kept from the last page:', type(e).__name__)
     else:
         if os.path.exists('nb.json'): os.remove('nb.json')
-        print('nb skipped:', type(e).__name__)
+        print('nb skipped:', type(e).__name__, str(e)[:40])
