@@ -342,6 +342,7 @@ en:{title:"Chiang Rai Today",docT:"Chiang Rai air quality today: PM2.5, AQI, wea
  addHome:"Keep it one tap away. iPhone: Share, then Add to Home Screen. Android: browser menu, then Add to Home screen.",
  hRace:"This smoke season vs past ones",sRace:"One row per season, Jan to mid-May. One sliver per day.",
  hRaceOff:"Smoke seasons compared",
+ rtTop:m=>`${m} is usually the worst`,rtTyp:(m,n)=>`A typical ${m} has ${n}.`,rtTo:" to ",rtNow:"Today",
  rcLead:(a,lo,hi,done,off)=>{const d=a===1?"day":"days";return off?`Last season: ${a} ${d} over the limit. Earlier ones: ${lo} to ${hi}.`:done?`This season: ${a} ${d} over the limit. Past ones: ${lo} to ${hi}.`:`${a} ${d} over the limit so far. Past seasons ended with ${lo} to ${hi}.`},
  rcNow:(d,v,t)=>`${d}: ${v}. Typical for that week in past seasons: ${t}.`,rcTyp:"Typical",rcSoon:"still to come",rcNot:"not yet",rcAria:"Daily PM2.5 level, every day of every smoke season",
  rcRead:(d,a,t,lo,hi)=>`<b>${d}</b> · this season ${a} · typical ${t} · past seasons ${lo} to ${hi}`,
@@ -434,8 +435,9 @@ th:{title:"เชียงรายวันนี้",docT:"ฝุ่น PM2.5 
  addHome:"เก็บหน้านี้ไว้บนหน้าจอหลัก iPhone: แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” Android: เปิดเมนูเบราว์เซอร์ แล้วเลือก “เพิ่มลงในหน้าจอหลัก”",
  hRace:"ฤดูหมอกควันปีนี้ เทียบกับปีก่อน ๆ",sRace:"หนึ่งแถวต่อหนึ่งฤดู ม.ค. ถึงกลาง พ.ค. หนึ่งแถบต่อหนึ่งวัน",
  hRaceOff:"เทียบฤดูหมอกควัน",
+ rtTop:m=>`${m}มักเป็นเดือนที่ค่าฝุ่นสูงที่สุด`,rtTyp:(m,n)=>`ปกติเดือน${m}มี ${n} วัน`,rtTo:" ถึง ",rtNow:"วันนี้",
  rcLead:(a,lo,hi,done,off)=>off?`ฤดูที่แล้วเกินมาตรฐาน ${a} วัน ฤดูก่อน ๆ ${lo} ถึง ${hi} วัน`:done?`ฤดูนี้เกินมาตรฐาน ${a} วัน ฤดูก่อน ๆ ${lo} ถึง ${hi} วัน`:`ฤดูนี้เกินมาตรฐานแล้ว ${a} วัน ฤดูก่อน ๆ จบที่ ${lo} ถึง ${hi} วัน`,
- rcNow:(d,v,t)=>`${d}: ${v} ค่าทั่วไปของสัปดาห์เดียวกันในฤดูก่อน ๆ: ${t}`,rcTyp:"ทั่วไป",rcSoon:"ยังมาไม่ถึง",rcNot:"ยังไม่ถึง",rcAria:"ระดับ PM2.5 รายวัน ทุกวันของทุกฤดูหมอกควัน",
+ rcNow:(d,v,t)=>`${d}: ${v} ค่าทั่วไปของสัปดาห์เดียวกันในฤดูก่อน ๆ: ${t}`,rcTyp:"ปีปกติ",rcSoon:"ยังมาไม่ถึง",rcNot:"ยังไม่ถึง",rcAria:"ระดับ PM2.5 รายวัน ทุกวันของทุกฤดูหมอกควัน",
  rcRead:(d,a,t,lo,hi)=>`<b>${d}</b> · ฤดูนี้ ${a} · ทั่วไป ${t} · ฤดูก่อน ๆ ${lo} ถึง ${hi}`,
  rcDayS:"ยอดรวมของแต่ละฤดู",rcColA:"จำนวนวันที่เกินค่ามาตรฐานในแต่ละฤดู",rcKey:["เกินค่ามาตรฐาน (37.6 ถึง 75)","เกิน 75 (สองเท่าของค่ามาตรฐาน)"],rcColK:d=>`ยอดของฤดูนั้น ณ วันที่ ${d}`,
  rcMoreS:"เปรียบเทียบเพิ่มเติม และสิ่งที่กราฟนี้บอกไม่ได้",rcC:"ถึงวันเดียวกัน",rcCd:"ตลอดฤดู",rcR:["PM2.5 เฉลี่ย","จุดความร้อนที่พบ","ฝน (มม.)"],rcMiss:n=>`ฤดูนี้มี ${n} วันที่ไม่มีค่าวัดจากสถานี`,rcMissF:n=>`ฤดูนี้มี ${n} วันที่ไม่มีข้อมูลจุดความร้อน ยอดรวมจึงต่ำกว่าความจริง`,
@@ -722,7 +724,7 @@ function homeTip(){const T=L[lang],w=$("homeTip"),ua=navigator.userAgent,ios=/iP
 {const ua=navigator.userAgent,q=location.search;if(/^https?:$/.test(location.protocol)&&!/[?&](og|card)=/.test(q)&&/iPhone|iPod|Android.*Mobile/.test(ua)&&!/FBAN|FBAV|FB_IAB|Instagram|Line\/|; wv\)/.test(ua)&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)
   try{const d=new Date(Date.now()+252e5).toISOString().slice(0,10);let v=JSON.parse(localStorage.getItem("cr-days")||"null")||{n:0};if(v.d!==d){v={d,n:v.n+1};localStorage.setItem("cr-days",JSON.stringify(v))}hOn=v.n>=2&&localStorage.getItem("cr-home")!=="done"}catch(e){}}
 // Seasons card: two tabs, smoke seasons and the past year. Seasons first; the choice is not remembered.
-let syV="s",rcOk=false,yOk=false,fyOk=false,SHARE=null,SIGS={},SUN=null,FIREALL=null;
+let syV="s",rcOk=false,yOk=false,fyOk=false,SHARE=null,SIGS={},SUN=null,FIREALL=null,RT=null;   // RT: the smoke season so far beside a typical one, for the season tile (1 Jan 2027)
 function syApply(){const T=L[lang],sg=$("syS"),ok={s:rcOk,y:yOk,f:fyOk},av=["s","y","f"].filter(k=>ok[k]),v=ok[syV]?syV:av[0];$("raceSec").hidden=!av.length;sg.hidden=av.length<2;sg.classList.toggle("s3",av.length>2);[...sg.children].forEach((b,i)=>{b.textContent=T.sySeg[i];b.hidden=!ok[b.dataset.v];b.setAttribute("aria-pressed",b.dataset.v===v)});["rcPane","hRace","sRace"].forEach(k=>$(k).hidden=v!=="s");["yPane","hYear","sYear"].forEach(k=>$(k).hidden=v!=="y");["fyPane","hFy","sFy"].forEach(k=>$(k).hidden=v!=="f");
   sg.onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.v===syV)return;syV=b.dataset.v;gc("tab-season-"+({y:"year",s:"seasons",f:"fires"}[syV]));syApply();if(window.shareLabels)shareLabels()}}
 let nbView=0,nbPick=[null,null],nbHov=null,nbShow=null;try{const p=JSON.parse(localStorage.getItem("cr-nb")||"null");if(Array.isArray(p)&&p.length===2)nbPick=p}catch(e){}
@@ -1040,12 +1042,14 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
   // One column per day, as in common weather apps: day, icon, high, low, rain chance. Today highlighted; 50% rain or more in blue.
   $("week").innerHTML=D.day.time.map((d,i)=>[d,i]).filter(([d])=>d>=today).slice(0,7).map(([d,i])=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kind(D.day.code[i]),sky=k==="rain"&&p<50?T.wMaybe:T.sky[k],dn=d===today?T.today:wd(d,{weekday:"short"});
     return `<div class="wd${d===today?" on":""}" role="group" aria-label="${dn} ${wd(d,{day:"numeric",month:"short"})}: ${sky}, ${tD(lo)}° to ${tD(hi)}°, ${T.wRain(p)}${(a=>a&&a.pm!=null?", "+uL()+" "+pmV(a.pm):"")(part(d,6,19))}"><div class="dn">${dn}</div><div class="wg">${gC(k)}</div><div class="hi num">${tD(hi)}°</div><div class="lo num">${tD(lo)}°</div><div class="pp num${p>=50?" wet":""}">${p}%</div>${(()=>{const a=part(d,6,19),v=a&&a.pm;return v==null?`<div class="wa na">–</div>`:`<div class="wa num" style="background:var(--q${lvl(v)});color:${DK(lvl(v))?"#fff":"#10202F"}">${pmV(v)}</div>`})()}</div>`}).join("");
-  {const S=D.race,Y=D.year;let ok=false;
+  {const S=D.race,Y=D.year;let ok=false;RT=null;
    if(S&&Y&&S.past[S.y-1]){const P=S.past,LS=P[S.y-1],N=LS.pm.length,off=Math.round((Date.UTC(S.y,0,1)-new Date(Y.d0+"T00:00:00Z"))/864e5),k=Math.min(N,Y.pm.length-off);
     if(off>=0&&k>=0){ok=true;const offS=today>S.y+"-06-30";const th=lang==="th",loc=th?"th-TH":"en-GB",ph=matchMedia("(max-width:560px)").matches,fs=ph?22:13,nf=v=>v.toLocaleString(th?"th-TH":"en-US"),done=k>=N,yl=y=>th?y+543:y,f=v=>v.toFixed(1),W=705;
      const cnt=(a,lim,n)=>{let c=0;for(let i=0;i<n;i++)if(a[i]!=null&&a[i]>lim)c++;return c},cp=Y.pm.slice(off,off+k),ys=Object.keys(P).map(Number).sort((a,b)=>a-b),A=cnt(cp,STD(),k),tot=ys.map(y=>cnt(P[y].pm,STD(),N));
      const med=a=>{a.sort((p,q)=>p-q);const h=a.length>>1;return a.length?(a.length%2?a[h]:(a[h-1]+a[h])/2):null},typ=[],lo=[],hi=[];
      for(let i=0;i<N;i++){const w=[],d=[];ys.forEach(y=>{for(let j=Math.max(0,i-3);j<=Math.min(N-1,i+3);j++){const v=P[y].pm[j];if(v!=null){w.push(v);if(j===i)d.push(v)}}});typ.push(med(w));lo.push(d.length?Math.min(...d):null);hi.push(d.length?Math.max(...d):null)}
+     // the tile: how many days over the standard each month usually has (the middle of the past seasons), and which month usually has the most
+     if(!done&&!offS){const mm=[0,31,59,90,120].map((a,i)=>med(ys.map(y=>{let c=0;for(let j=a;j<a+[31,28,31,30,15][i];j++)if(P[y].pm[j]!=null&&P[y].pm[j]>STD())c++;return c})));RT={y:yl(S.y),typ,cp,now:Math.min(N-1,Math.round((Date.parse(today)-Date.UTC(S.y,0,1))/864e5)),mm,top:mm.indexOf(Math.max(...mm))}}
      const dt=i=>new Date(Date.UTC(S.y,0,1+i)),fd=i=>dt(i).toLocaleDateString(loc,{day:"numeric",month:"short",timeZone:"UTC"}),rnd=v=>v==null?"–":pmV(v);
      const L=ph?96:62,R=W-2,cw=(R-L)/N,rh=ph?40:22,gp=ph?7:4,top=fs+8,rows=ys.map(y=>[yl(y),P[y].pm,0]).concat([[T.rcTyp,typ,1],[yl(S.y),cp,2]]);
      let m="",yy=top;for(let i=0;i<N;i++){const d=dt(i);if(d.getUTCDate()===1)m+=`<text x="${f(L+i*cw+2)}" y="${fs}" style="font-size:${fs}px">${d.toLocaleDateString(loc,{month:"short",timeZone:"UTC"})}</text>`}
