@@ -244,3 +244,4 @@ html[lang=th] #outSec.cur #hOut{font-size:min(17px,4.3vw);line-height:1.35}
 /* a level inside a line of the first screen or of a tile: a pill in its colour (1 Jan 2027, the owner) */
 .pn.lv{display:inline-block;padding:0 7px;margin:0 2px;border-radius:7px;font:600 13px/20px var(--f-m);vertical-align:1px;white-space:nowrap;box-shadow:0 0 0 1px rgba(16,32,47,.18)}.ti small .pn.lv{font-size:12px;line-height:17px;padding:0 6px}
 .say.smk2 .ad .pn.lv{box-shadow:0 0 0 1.5px currentColor}   /* on the solid card the pill has the card's own colour */
+#top2:not(.nite) .opill{background:rgba(255,255,255,.94);box-shadow:0 1px 4px rgba(16,32,47,.16)}   /* by day the hills and clouds no longer show behind the words (1 Jan 2027, the owner); at night the sky is plain and it stays as it was */
