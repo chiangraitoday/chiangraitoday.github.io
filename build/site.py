@@ -153,8 +153,8 @@ try:                                     # /next/: the next version of the first
     except Exception as x: print('next page: fires left out:', type(x).__name__, x)
     _sp.update(base='/space/base.jpg', night='/space/night.jpg', prov=json.load(open('../assets/space/prov.json')), ground=json.load(open('../assets/space/ground.json')))
     _n = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', doc).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
-    _n = _n.replace('</head>', '<style>' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
-    _i = _n.rindex('</body>'); _n = _n[:_i] + '<script>window.SPACE=' + json.dumps(_sp).replace('<', '\\u003c') + ';\n' + open('next.js', encoding='utf-8').read() + '</script>' + _n[_i:]
+    _n = _n.replace('</head>', '<style id="spCss">' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
+    _i = _n.rindex('</body>'); _n = _n[:_i] + '<script>addEventListener("error",function(e){if(window.spOK||window.spBack||e.target!==window)return;window.spBack=1;/* next.js failed: back to the front page as it is */var g=function(i){return document.getElementById(i)},h=g("home"),b=g("barsHere"),t=g("tiles2"),x=g("spx"),l=g("spl"),c=g("spCss");if(c)c.remove();if(b&&x&&x.contains(b))h.prepend(b);if(t&&l&&l.contains(t))l.after(t);if(x)x.remove();if(l)l.remove();if(!location.hash)scrollTo(0,0)})</script><script>window.SPACE=' + json.dumps(_sp).replace('<', '\\u003c') + ';\n' + open('next.js', encoding='utf-8').read() + '</script>' + _n[_i:]
     open('../_site/next/index.html', 'w', encoding='utf-8').write(_n); print('next page', len(_n), 'bytes')
 except Exception as x:
     print('next page skipped:', type(x).__name__, x)
