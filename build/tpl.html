@@ -525,6 +525,7 @@ D.wx.time.forEach((t,i)=>{WX[t]={t:D.wx.temp[i],p:D.wx.pp[i],c:D.wx.code[i],u:D.
 const bk=new Date(Date.now()+7*36e5),nowKey=bk.toISOString().slice(0,13)+":00",today=nowKey.slice(0,10),hour=+nowKey.slice(11,13);
 const addDays=(d,n)=>new Date(Date.parse(d+"T00:00:00Z")+n*864e5).toISOString().slice(0,10);
 const kind=c=>c===0||c===1?"sun":c===2?"partly":c===3?"cloud":c===45||c===48?"fog":c>=95?"storm":c>=51?"rain":"cloud";
+const kindD=(c,p)=>{const k=kind(c);return k==="rain"&&(p||0)<20?"partly":k};   // the picture of a day: no rain cloud where the page says "no rain" (under 20%)
 const G={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
  partly:'<circle cx="8" cy="8" r="3.2"/><path d="M8 1.8v1.6M1.8 8h1.6M3.6 3.6l1.1 1.1M12.4 3.6l-1.1 1.1"/><path d="M8.5 19.5h9a3.5 3.5 0 0 0 .4-7 4.8 4.8 0 0 0-9.2 1.2 3 3 0 0 0-.2 5.8z"/>',
  cloud:'<path d="M6.5 18.5h11a4 4 0 0 0 .5-8 5.5 5.5 0 0 0-10.6 1.4 3.4 3.4 0 0 0-.9 6.6z"/>',
@@ -1063,7 +1064,7 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
   const mn=Math.min(...D.day.tmin),mx=Math.max(...D.day.tmax),sp=Math.max(1,mx-mn);
   const tNow=(()=>{const ap=D.ap;if(ap&&ap.temp!=null&&Date.now()-Date.parse(ap.at)<3*36e5)return ap.temp;const h=new Date(Date.now()+7*36e5).toISOString().slice(0,13)+":00",j=D.wx.time.indexOf(h);return j>=0?D.wx.temp[j]:null})();
   // One column per day, as in common weather apps: day, icon, high, low, rain chance. Today highlighted; 50% rain or more in blue.
-  $("week").innerHTML=D.day.time.map((d,i)=>[d,i]).filter(([d])=>d>=today).slice(0,7).map(([d,i])=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kind(D.day.code[i]),sky=k==="rain"&&p<50?T.wMaybe:T.sky[k],dn=d===today?T.today:wd(d,{weekday:"short"});
+  $("week").innerHTML=D.day.time.map((d,i)=>[d,i]).filter(([d])=>d>=today).slice(0,7).map(([d,i])=>{const lo=D.day.tmin[i],hi=D.day.tmax[i],p=D.day.pp[i]||0,k=kindD(D.day.code[i],p),sky=k==="rain"&&p<50?T.wMaybe:T.sky[k],dn=d===today?T.today:wd(d,{weekday:"short"});
     return `<div class="wd${d===today?" on":""}" role="group" aria-label="${dn} ${wd(d,{day:"numeric",month:"short"})}: ${sky}, ${tD(lo)}° to ${tD(hi)}°, ${T.wRain(p)}${(a=>a&&a.pm!=null?", "+uL()+" "+pmV(a.pm):"")(part(d,6,19))}"><div class="dn">${dn}</div><div class="wg">${gC(k)}</div><div class="hi num">${tD(hi)}°</div><div class="lo num">${tD(lo)}°</div><div class="pp num${p>=50?" wet":""}">${p}%</div>${(()=>{const a=part(d,6,19),v=a&&a.pm;return v==null?`<div class="wa na">–</div>`:`<div class="wa num" style="background:var(--q${lvl(v)});color:${DK(lvl(v))?"#fff":"#10202F"}">${pmV(v)}</div>`})()}</div>`}).join("");
   {const S=D.race,Y=D.year;let ok=false;RT=null;
    if(S&&Y&&S.past[S.y-1]){const P=S.past,LS=P[S.y-1],N=LS.pm.length,off=Math.round((Date.UTC(S.y,0,1)-new Date(Y.d0+"T00:00:00Z"))/864e5),k=Math.min(N,Y.pm.length-off);
@@ -1284,7 +1285,7 @@ render();shareLabels();ageLines();setInterval(ageLines,6e4);
   wdE=fmt("en-GB",{weekday:"short"}),wdT=fmt("th-TH",{weekday:"short"}),wdEL=fmt("en-GB",{weekday:"long"}),wdTL=fmt("th-TH",{weekday:"long"}),
   dp=d=>{const p=part(d,6,19);return p?p.pm:null},
   evp=d=>{let m=null,n=0;for(let h=17;h<23;h++){const k=d+"T"+pad(h)+":00";if(k in AQ){n++;if(m==null||AQ[k]>m)m=AQ[k]}}return n>=5?m:null},
-  wx=d=>{const i=D.day.time.indexOf(d);return i<0?null:{hi:Math.round(D.day.tmax[i]),lo:Math.round(D.day.tmin[i]),p:Math.round(D.day.pp[i]||0),k:kind(D.day.code[i])}},
+  wx=d=>{const i=D.day.time.indexOf(d);return i<0?null:{hi:Math.round(D.day.tmax[i]),lo:Math.round(D.day.tmin[i]),p:Math.round(D.day.pp[i]||0),k:kindD(D.day.code[i],D.day.pp[i])}},
   SV=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`,
   DROP='<path d="M12 3.5c3 4 5.5 7 5.5 10a5.5 5.5 0 0 1-11 0c0-3 2.5-6 5.5-10z"/>',
   chip=(v,k)=>v==null?`<div class="cc-chip none">${SV(IC[k])}<b>–</b></div>`:`<div class="cc-chip" style="background:var(--b${lvl(v)})">${SV(IC[k])}<b>${Math.round(v)}</b></div>`,
