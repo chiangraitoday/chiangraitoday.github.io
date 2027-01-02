@@ -152,11 +152,22 @@ try:                                     # /next/: the next version of the first
         if _age < 12 * 3600 and _pass: _sp['fires'] = {'p': sorted(_pass), 'f': _f, 't': [_tw[i][:2] for i in _used]}
     except Exception as x: print('next page: fires left out:', type(x).__name__, x)
     _sp.update(base='/space/base.jpg', night='/space/night.jpg', foot='/space/foot.jpg', prov=json.load(open('../assets/space/prov.json')), ground=json.load(open('../assets/space/ground.json')))
-    _n = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', doc).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
-    _n = _n.replace('</head>', '<style id="spCss">' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
-    _n = re.sub(r'<html\b', '<html data-theme="dark"', _n, count=1); _n = re.sub(r'(<meta name="theme-color"[^>]*content=")[^"]*', r'\g<1>#0B1B26', _n)
-    _i = _n.rindex('</body>'); _n = _n[:_i] + '<script>addEventListener("error",function(e){if(window.spOK||window.spBack||e.target!==window)return;window.spBack=1;/* next.js failed: back to the front page as it is */var g=function(i){return document.getElementById(i)},h=g("home"),b=g("barsHere"),t=g("tiles2"),x=g("spx"),l=g("spl"),c=g("spCss");if(c)c.remove();document.documentElement.removeAttribute("data-theme");if(b&&x&&x.contains(b))h.prepend(b);if(t&&l&&l.contains(t))l.after(t);if(x)x.remove();if(l)l.remove();if(!location.hash)scrollTo(0,0)})</script><script>window.SPACE=' + json.dumps(_sp).replace('<', '\\u003c') + ';\n' + open('next.js', encoding='utf-8').read() + '</script>' + _n[_i:]
-    open('../_site/next/index.html', 'w', encoding='utf-8').write(_n); print('next page', len(_n), 'bytes')
+    def _skin(t):                        # one page in the new look. The pictures for shares, the cards and the morning reel (?og= ?card= ?film=) keep the look they were drawn for
+        t = t.replace('</head>', '<style id="spCss">' + open('next.css', encoding='utf-8').read() + '</style><script>if(/[?&](og|card|film)=/.test(location.search)){window.spOff=1;document.getElementById("spCss").remove();document.documentElement.removeAttribute("data-theme")}</script></head>', 1)
+        t = re.sub(r'<html\b', '<html data-theme="dark"', t, count=1); t = re.sub(r'(<meta name="theme-color"[^>]*content=")[^"]*', r'\g<1>#0B1B26', t)
+        k = t.rindex('</body>'); return t[:k] + '<script>addEventListener("error",function(e){if(window.spOK||window.spOff||window.spBack||e.target!==window)return;window.spBack=1;/* next.js failed: back to the front page as it is */var g=function(i){return document.getElementById(i)},h=g("home"),b=g("barsHere"),t=g("tiles2"),x=g("spx"),l=g("spl"),c=g("spCss");if(c)c.remove();document.documentElement.removeAttribute("data-theme");if(b&&x&&x.contains(b))h.prepend(b);if(t&&l&&l.contains(t))l.after(t);if(x)x.remove();if(l)l.remove();if(!location.hash)scrollTo(0,0)})</script><script>window.SPACE=' + json.dumps(_sp).replace('<', '\\u003c') + ';\nif(!window.spOff){\n' + open('next.js', encoding='utf-8').read() + '\n}</script>' + t[k:]
+    _hide = lambda t: re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', t).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
+    if cfg.get('front') == 'next':       # the switch (site.json): "front": "next" puts the new look on / and /th/; take the word out and the page is as it was. The page before the switch stays at /classic/.
+        _a, _b = _skin(doc), _skin(front('th'))          # both are made before either is written
+        os.makedirs('../_site/classic', exist_ok=True); open('../_site/classic/index.html', 'w', encoding='utf-8').write(_hide(doc))
+        open('../_site/index.html', 'w', encoding='utf-8').write(_a); open('../_site/th/index.html', 'w', encoding='utf-8').write(_b)
+        open('../_site/next/index.html', 'w', encoding='utf-8').write('<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Chiang Rai Today</title><meta name="robots" content="noindex"><link rel="canonical" href="' + cfg['url'] + '"><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><script>location.replace("/"+location.search+location.hash)</script></head><body><p><a href="/">Chiang Rai Today</a></p></body></html>\n')
+        if home:
+            for _w in ('manifest', 'manifest-test'):
+                _m = json.load(open(f'../_site/{_w}.webmanifest')); _m.update(background_color='#0B1B26', theme_color='#0B1B26'); json.dump(_m, open(f'../_site/{_w}.webmanifest', 'w'), ensure_ascii=False)
+        print('front page: the new look,', len(_a), 'bytes; the page before at /classic/')
+    else:
+        _n = _skin(_hide(doc)); open('../_site/next/index.html', 'w', encoding='utf-8').write(_n); print('next page', len(_n), 'bytes')
 except Exception as x:
     print('next page skipped:', type(x).__name__, x)
 print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no', '| home screen:', 'yes' if home else 'no')

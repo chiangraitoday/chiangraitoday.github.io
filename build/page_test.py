@@ -25,6 +25,9 @@ LOOK = '''<script>@FONTSaddEventListener("load",function(){setTimeout(function()
 try{var t=function(s){var e=q(s);return e?e.textContent.trim():""};
 if(t(".verdict").length<3)r.push("headline empty");if(!/^[0-9–]+$/.test(t(".disc .v")))r.push("circle has no number");
 if(!q("#strip svg"))r.push("air chart missing");if(q("#scene")&&!q("#sTown path"))__e.push("front picture not drawn");if(q("#say")&&!q("#dial .hd"))__e.push("air clock not drawn");var w1=q("#say .w1");if(w1&&w1.offsetWidth>w1.parentElement.clientWidth+1)__e.push("front weather line wider than one row");if(!q("#fmap svg"))r.push("fire map missing");if(t("#weekSec").length<40)r.push("week missing");
+if(window.SPACE&&!window.spOff){/* the new first screen (3 Jan 2027). If its script fails the page goes back to the one before by itself, so these only ever stop a push */
+if(!window.spOK||window.spBack||!q("#spx"))__e.push("new first screen did not start");else{if(t(".sp-hl h2").length<3)__e.push("new first screen: no headline");if(document.querySelectorAll(".sp-sc i").length!==24)__e.push("new first screen: hours missing");
+if(!/[0-9]/.test(t(".sp-h button")))__e.push("new first screen: no number");if(document.querySelectorAll("#spl .sp-t .ti").length<8)__e.push("new first screen: tiles missing")}}
 /*EXTRA*/var b=q(".alb");if(b){b.click();if(!q("#alSheet .alx"))r.push("alerts sheet has no close button");else{q("#alSheet .alx").click();if(q("#alSheet"))r.push("alerts sheet does not close")}}
 }catch(x){r.push("test stopped: "+x.message)}
 var done=function(){var p=document.createElement("pre");p.id="pagetest";p.textContent=JSON.stringify({bad:r,err:__e.slice(0,3),font:FONT()});document.body.appendChild(p)};/*AFTER*/done()},1500)})</script>'''
