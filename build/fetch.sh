@@ -25,6 +25,7 @@ done
 python3 hills_fetch.py
 python3 metar_fetch.py
 python3 sat_fetch.py
+P=../.venv/bin/python; [ -x $P ] || P=python3; $P -c "import numpy, PIL" 2>/dev/null || $P -m pip install -q pillow numpy >/dev/null 2>&1; $P space_fetch.py || true   # pictures from space for /next/ (2 Jan 2027); never stops the build
 python3 eq_fetch.py
 python3 nb_fetch.py
 python3 nb_alt.py   # only when GISTDA gave nothing: estimates from the official stations

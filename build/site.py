@@ -119,4 +119,19 @@ try:                                     # the story page /year/ and /th/year/ (
     import year; year.main()
 except Exception as x:
     print('year story skipped:', type(x).__name__, x)
+try:                                     # /next/: the next version of the first screen, not linked anywhere and not for search engines (2 Jan 2027). Same page, one more style and one more script (next.css, next.js). Never stops the build.
+    import shutil
+    os.makedirs('../_site/next', exist_ok=True); os.makedirs('../_site/space', exist_ok=True)
+    for f in ('base.jpg', 'night.jpg'): shutil.copy('../assets/space/' + f, '../_site/space/' + f)
+    _sp = {'day': None, 'm': [], 'photo': None}
+    if os.path.exists('space/space.json'):
+        for f in os.listdir('space'): shutil.copy('space/' + f, '../_site/space/' + f)
+        _sp = json.load(open('space/space.json'))
+    _sp.update(base='/space/base.jpg', night='/space/night.jpg', prov=json.load(open('../assets/space/prov.json')))
+    _n = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', doc).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
+    _n = _n.replace('</head>', '<style>' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
+    _i = _n.rindex('</body>'); _n = _n[:_i] + '<script>window.SPACE=' + json.dumps(_sp).replace('<', '\\u003c') + ';\n' + open('next.js', encoding='utf-8').read() + '</script>' + _n[_i:]
+    open('../_site/next/index.html', 'w', encoding='utf-8').write(_n); print('next page', len(_n), 'bytes')
+except Exception as x:
+    print('next page skipped:', type(x).__name__, x)
 print('site', len(doc), 'bytes', '| indexed by search engines:', bool(cfg.get('index')), '| visit counter:', code or 'off', '| feedback link:', 'on' if fb else 'off', '| share picture:', 'yes' if img else 'no', '| home screen:', 'yes' if home else 'no')
