@@ -3,7 +3,7 @@
 {const S=window.SPACE||{m:[],photo:null,base:"",night:"",prov:""},esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),Q=s=>document.querySelector(s),QA=s=>[...document.querySelectorAll(s)],own1=s=>{const e=Q(s);return e?e.textContent.trim():""};
 const N={en:{
   any:"Go out when you like. The air stays about the same.",anySmk:"Smoky all day. Wear an N95 outside.",before:t=>`Go out before ${t}.`,shut:"Then shut the windows.",bestB:t=>`The best time to go out is before ${t}.`,
-  after:t=>`Less smoke from ${t}.`,wait:t=>`Keep the windows shut until ${t}.`,tonight:"Keep the windows shut tonight.",tmw:"The better hours are tomorrow.",tmB:t=>`Tomorrow, go out before ${t}.`,tmA:t=>`Tomorrow, go out from ${t}.`,
+  after:t=>`Less smoke from ${t}.`,wait:t=>`Keep the windows shut until ${t}.`,tonight:"Shut the windows tonight.",tmw:"Tomorrow is better.",tmB:t=>`Tomorrow, go out before ${t}.`,tmA:t=>`Tomorrow, go out from ${t}.`,
   less:t=>`Less smoke before ${t}. Wear an N95 outside.`,stay:"Stay in today. There is no good hour.",stayT:"Stay in tomorrow. There is no good hour.",stayN:"Stay in for now.",sub4:"Windows shut, purifier on. If you must go out, wear an N95.",none:"No forecast right now.",
   now:"Now",past:"Earlier today",fc:"Forecast",hour:"Hour of the day",
   v:["Exercise","Windows","Mask"],ex:["Go ahead","Most people can","Easy only","Indoors","Indoors"],wi:["Open","Shut"],ma:["Not needed","Not needed","If sensitive","N95","N95"],
@@ -32,7 +32,7 @@ spx.innerHTML=`<div class="sp-in"><div class="sp-hd"></div><div id="spBars"></di
 <div class="sp-map" role="group"><div class="sp-im"><img class="b on" alt=""><img class="ni" alt=""><img class="ph" alt="">${frames.map((f,i)=>`<img class="mi" data-i="${i}" alt="">`).join("")}<div class="sp-hz"></div>
 <svg viewBox="0 0 864 1032" preserveAspectRatio="none" aria-hidden="true"><path d="M-9 -9H873V1041H-9Z${S.prov}" fill="#0B1B26" fill-opacity=".58" fill-rule="evenodd"/><path d="${S.prov}" fill="none" stroke="#06151e" stroke-opacity=".55" stroke-width="8"/><path d="${S.prov}" fill="none" stroke="#FFF6D8" stroke-width="3" stroke-linejoin="round"/></svg>
 <div class="sp-f"></div><span class="nb" style="left:16%;top:13.5%"></span><span class="nb" style="left:92%;top:25%"></span><div class="sp-p"></div></div><p class="sp-c"></p></div>
-<div class="sp-dk"><div class="sp-dy"></div><div class="sp-h"><b class="num"></b><span></span><button type="button" data-go="airSec" aria-haspopup="dialog"></button></div><div class="sp-sc" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="23"></div><div class="sp-ax num">${["06","09","12","15","18","21","24"].map(x=>`<span>${x}</span>`).join("")}</div><p class="sp-src"></p><div class="sp-v"></div><p class="sp-ad"></p></div></div>`;
+<div class="sp-dk"><div class="sp-dy"></div><div class="sp-h"><b class="num"></b><span></span><button type="button" data-go="airSec" aria-haspopup="dialog"></button></div><div class="sp-sc" role="slider" tabindex="0" aria-valuemin="6" aria-valuemax="23"></div><div class="sp-ax num">${["06","09","12","15","18","21","24"].map(x=>`<span>${x}</span>`).join("")}</div><div class="sp-v"></div><p class="sp-src"></p><p class="sp-ad"></p></div></div>`;
 {const e=Q("#end"),f=document.createElement("div");f.className="sp-nt";f.setAttribute("aria-hidden","true");f.innerHTML=`<img alt="" loading="lazy" src="${S.night}"><svg viewBox="0 0 864 1032" preserveAspectRatio="none"><path d="${S.prov}" fill="none" stroke="#FFF6D8" stroke-opacity=".75" stroke-width="2.500" stroke-linejoin="round"/></svg>`;e.prepend(f)}   // the foot: the same valley at night, in place of the drawn hills (2 Jan 2027, the owner: the old foot felt out of place)
 const X=s=>spx.querySelector(s),lowEl=document.createElement("section");lowEl.id="spl";spx.after(lowEl);
 lowEl.innerHTML=`<div class="sp-ac"><button type="button" class="ln"></button><button type="button" class="sh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div><h3></h3><div class="sp-r"></div><details class="sp-all"><summary></summary><div class="sp-r sp-m"></div></details><p class="sp-yr"></p><p class="sp-yr" lang="en">Himawari-9 (JMA) · NASA GIBS, HLS, VIIRS · geoBoundaries · © OpenStreetMap contributors</p>`;
@@ -66,14 +66,14 @@ const nowV=()=>{const m=own1("#hero .rn")===L[lang].rightNow,v=m?AQ[OBS]:AQ[nowK
 const r5=v=>{const n=pmV(v),c=5*Math.round(n/5),E=scale==="us"?[50,100,150,200,300]:[15,25,37.5,75],b=x=>E.filter(e=>x>e).length;return b(c)===b(n)?c:n};   // the live page's rounding: to the nearest 5, never across a color line
 function head(){
   const n=N[lang],T=L[lang],v=nowV();if(!PLAN)return v.pm==null?[n.none,""]:[T.verdict[lvl(v.pm)]||T.band[lvl(v.pm)],n.none];   // no hours to choose from: how the air is now, and that there is no forecast
-  const al=!$("alerts").hidden&&!!Q("#alerts .adv"),g=PLAN.rows.find(r=>r.k!=="b"),b=PLAN.rows.find(r=>r.k==="b"),t=h=>pad(h)+":00",tm=g.d!==today,sb=b?`${T.plB} ${b.t}, ${uL()} ${b.n}`:"",sg=`${g.t}, ${uL()} ${g.n}`;
+  const al=!$("alerts").hidden&&!!Q("#alerts .adv"),g=PLAN.rows.find(r=>r.k!=="b"),b=PLAN.rows.find(r=>r.k==="b"),t=h=>pad(h)+":00",tm=g.d!==today,sb=b?`${T.plB} ${b.t}|${uL()} ${b.n}|${b.l}`:"",sg=`${g.t}|${uL()} ${g.n}|${g.l}`;
   if(g.a>=4)return[PLAN.td&&!tm?n.stay:PLAN.td?n.tonight+" "+n.stayT:n.stayT,al?sg:n.sub4];
   if(PLAN.must)return[n.stayN+(!tm&&g.s>hour?" "+n.after(t(g.s)):""),al?sg:n.sub4];
   if(g.k==="f")return[g.a>=3?n.anySmk:n.any,sg];
   const shut=b&&b.sub;   // the live frame says "shut windows" only from the level the advice does
   if(PLAN.td&&tm)return[(shut?n.tonight+" ":"")+n.tmw,sg];
   if(g.a>=3)return[b.s>g.s?n.less(t(b.s)):n.after(t(g.s)),sb];
-  if(b.s>g.s)return[PLAN.td?(shut||g.s>hour?n.before(t(b.s)):n.bestB(t(b.s)))+(shut?" "+n.shut:""):n.tmB(t(b.s))+(shut?" "+n.shut:""),sb];
+  if(b.s>g.s)return[PLAN.td?(shut||g.s>hour?n.before(t(b.s)):n.bestB(t(b.s)))+(shut?" "+n.shut:""):n.tmB(t(b.s)),sb];
   return[PLAN.td?(shut?n.wait(t(g.s)):n.after(t(g.s))):n.tmA(t(g.s)),sg]}
 function show(h,only){/* only: the pictures of an hour gone by, on arrival; the hour, the number and the advice stay on now (2 Jan 2027, review) */if(!only)hr=h;const n=N[lang],T=L[lang],d=dOf(),isNow=!day&&h===Math.max(6,hour)&&hour>=6,nv=nowV(),fc=day>0||h>hour||hour<6,/* measured only up to the station's newest hour, whatever the clock says */est=isNow?!nv.m:d+"T"+pad(h)+":00">OBS,v=isNow?nv.pm:pmAt(h),l=v==null?0:lvl(v),a=v==null?null:advI(v),el=sunEl(d,h+.5),nt=el<0;
   let c="",k="b",fi=-1;
@@ -98,7 +98,7 @@ const tile1=(k,dot)=>{const e=Q(`#tiles2 [data-go="${k}"]`);if(!e||$(k).hidden)r
 function draw(){
   const n=N[lang],T=L[lang],H1=head();if(day&&PLAN&&PLAN.td&&!H1[0].startsWith(n.tmw))H1[0]=T.today+": "+H1[0];const inside=document.activeElement&&spx.contains(document.activeElement)?document.activeElement.className:"";
   spx.classList.toggle("th",lang==="th");spx.classList.toggle("sp-old",old);spx.classList.toggle("sp-al",!$("alerts").hidden||!$("stale").hidden);X(".sp-hd").innerHTML=`<h1>${esc(own1(".brand h1"))}</h1><div class="lang" role="group" aria-label="Language"><button type="button" data-sl="th" aria-pressed="${lang==="th"}">ไทย</button><button type="button" data-sl="en" aria-pressed="${lang==="en"}">EN</button></div>`;
-  if(X(".sp-hl h2").textContent!==H1[0])X(".sp-hl h2").textContent=H1[0];if(X(".sp-hl p").textContent!==H1[1])X(".sp-hl p").textContent=H1[1];
+  if(X(".sp-hl h2").textContent!==H1[0])X(".sp-hl h2").textContent=H1[0];{const P=H1[1].split("|"),e=X(".sp-hl p"),s=P.length>2?`${esc(P[0])} <b class="cv" style="background:var(--q${+P[2]});color:${DK(+P[2])?"#fff":"#10202F"}">${esc(P[1])}</b>`:esc(H1[1]);if(e._h!==s+scale){e._h=s+scale;e.innerHTML=s}}   // the forecast number in the color of its level, as in the pill (2 Jan 2027, the owner)
   const nb=spx.querySelectorAll(".nb");nb[0].textContent=n.MM;nb[1].textContent=n.LA;X(".sp-map").setAttribute("aria-label",n.map);X(".sp-sc").setAttribute("aria-label",n.hour);
   const hp=x=>(D.hills&&D.hills.spots||[]).find(s=>s.en===x),P=[[99.83,19.91,n.city,"",$("nbSec").hidden?"airSec":"nbSec"]],add=(x,l)=>{const s=hp(x);if(s&&!$("hillSec").hidden)P.push([s.lon,s.lat,s[lang],l,"hillSec",s])};
   if(season==="cool"){add("Phu Chi Fa","l");add("Doi Tung","");add("Doi Mae Salong","")}else for(const[a,b,en,th,l]of[[99.88,20.43,"Mae Sai","แม่สาย",""],[100.40,20.26,"Chiang Khong","เชียงของ","l"]])P.push([a,b,lang==="th"?th:en,l,"nbSec",null,(D.nb&&D.nb.am||[]).find(x=>x.en===en)||null]);
