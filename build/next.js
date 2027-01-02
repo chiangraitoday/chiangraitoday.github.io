@@ -117,7 +117,8 @@ spx.addEventListener("click",e=>{let hit=e.target.closest(".sp-f i,.pin");if(e.d
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden&&!document.body.classList.contains("v-card")){const b=spx.querySelector(".pin.sel");closePop();if(b)b.focus()}});
 // The cards whose answer is a place stand on the real ground (2 Jan 2027, the owner: "stunning, let's get everything done"). Each card keeps its own map, taps and words; the picture is laid
 // under it in the map's own units (ground_make.py), the flat country colours are taken away, and the sheet is dark so that the picture and the words read as one.
-const GD=S.ground||null,PLACE={rvSec:1,fireSec:1,wlSec:1,hillSec:1,nbSec:1,outSec:1,eqSec:1},svgNS="http://www.w3.org/2000/svg",H0=document.documentElement,THEME=H0.dataset.theme;
+const GD=S.ground||null,PLACE={rvSec:1,fireSec:1,wlSec:1,hillSec:1,nbSec:1,outSec:1,eqSec:1},svgNS="http://www.w3.org/2000/svg",H0=document.documentElement;H0.dataset.theme="dark";   // one night-blue page for everyone, whatever the phone is set to (2 Jan 2027, the owner)
+const THEME="dark";
 const gUrl=k=>GD.u&&GD.u[k]||"/space/g_"+k+".jpg";
 function lay(sv,k){   // the picture under one map: a little wider and a good deal taller than the map, faded at the top and the foot, so the words above and below sit on it
   if(!GD||!sv||!GD.box[k]||sv.classList.contains("sat"))return;if(!sv.querySelector(".gnd")){
