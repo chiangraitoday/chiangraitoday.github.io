@@ -760,9 +760,9 @@ function render(){const T=L[lang];document.documentElement.lang=lang;document.ti
   const genD=new Date(gen+252e5).toISOString().slice(0,10),lastDay=D.aq.time[D.aq.time.length-1].slice(0,10);
   // From 18:00 the top turns to tomorrow, but not while tonight is still a worse color than the day was: measured since 17:00, or forecast for an hour still to come (to 22). Never later than 21:00 (24 Dec 2026).
   // Autumn 2026: 33 of 75 evenings on the US scale still had a worse hour ahead at 18:00, and 57 of 75 peaks came before 21:00.
-  const tonight=(()=>{if(hour<18||hour>=21)return false;const d=part(today,6,19);if(!d)return false;const L=lvl(d.pm);
-    if(OBS&&OBS.slice(0,10)===today&&+OBS.slice(11,13)>=17&&lvl(AQ[OBS])>L)return true;
-    for(let h=hour;h<=22;h++){const v=AQ[today+"T"+pad(h)+":00"];if(v!=null&&lvl(v)>L)return true}return false})();
+  const tonight=(()=>{if(hour<18||hour>=21)return false;const d=part(today,6,19);if(!d)return false;const worse=v=>advI(v)>advI(d.pm)||aqi(v)-aqi(d.pm)>=20;   // by the health advice, which is one for both scales, not by the color: at 37.3 the US page said "shut the windows tonight" while the Thai page had moved on to tomorrow (2 Jan 2027)
+    if(OBS&&OBS.slice(0,10)===today&&+OBS.slice(11,13)>=17&&worse(AQ[OBS]))return true;
+    for(let h=hour;h<=22;h++){const v=AQ[today+"T"+pad(h)+":00"];if(v!=null&&worse(v))return true}return false})();
   let focus=hour<18||tonight?today:addDays(today,1);if((!has&&age>6)||focus>lastDay)focus=lastDay;
   const fl=focus===today?T.today:focus===addDays(today,1)?T.tomorrow:"";
   const day=part(focus,6,19),di=D.day.time.indexOf(focus),nk=has?nowKey:D.aq.time[D.aq.time.length-1];
