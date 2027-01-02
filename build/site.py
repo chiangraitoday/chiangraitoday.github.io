@@ -127,6 +127,29 @@ try:                                     # /next/: the next version of the first
     if os.path.exists('space/space.json'):
         for f in os.listdir('space'): shutil.copy('space/' + f, '../_site/space/' + f)
         _sp = json.load(open('space/space.json'))
+    try:                                 # every fire of the last two days inside the picture, with its time, place and size: the page shows those of the 24 hours before the hour on screen (2 Jan 2027, the owner)
+        import csv, math, datetime as _dt
+        _now = _dt.datetime.now(_dt.timezone.utc); _age = max((_now - _dt.datetime.fromisoformat(open(f'fat_{S}.txt').read().strip().replace('Z', '+00:00'))).total_seconds() for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'))
+        _m = lambda la: math.log(math.tan(math.pi / 4 + math.radians(la) / 2)); _hi, _lo = _m(21.328039415477452), _m(18.991839736004355)
+        try:
+            from shapely.geometry import shape, Point; _geo = {k: shape(v) for k, v in json.load(open('geo.json')).items()}
+        except Exception: _geo = {}
+        _tw = json.load(open('towns.json', encoding='utf-8')); _seen, _pass = {}, set()
+        for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
+            for r in csv.DictReader(open(f'f_{S}.csv')):
+                if r.get('confidence') == 'l': continue
+                t = (_dt.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M') + _dt.timedelta(hours=7)).strftime('%Y-%m-%dT%H:%M'); _pass.add(t)
+                la, lo, p = float(r['latitude']), float(r['longitude']), float(r['frp'] or 0); x = (lo - 99.35) / 1.4 * 100; y = ((_hi - _m(la)) / (_hi - _lo) * 3840 - 1080) / 2580 * 100
+                if not (0 < x < 100 and 0 < y < 100): continue
+                k = (round(la / .01), round(lo / .01), t[:13])           # the same fire in one pass counts once
+                if k not in _seen or p > _seen[k][0]: _seen[k] = (p, x, y, la, lo, t)
+        _f, _used = [], {}
+        for p, x, y, la, lo, t in sorted(_seen.values(), reverse=True)[:1500]:
+            b = min(((math.hypot((la - a) * 111.2, (lo - o) * 111.2 * math.cos(math.radians(a))), i, la - a, (lo - o) * math.cos(math.radians(a))) for i, (_, _, a, o) in enumerate(_tw)))
+            c = next((k for k, g in _geo.items() if g.contains(Point(lo, la))), '') if _geo else ''
+            _f.append([round(x, 1), round(y, 1), 0 if p < 5 else 1 if p < 20 else 2, _used.setdefault(b[1], len(_used)), round(b[0]) if b[0] < 10 else int(round(b[0] / 5) * 5), int(round(((math.degrees(math.atan2(b[3], b[2])) + 360) % 360) / 45)) % 8, c, t])
+        if _age < 12 * 3600 and _pass: _sp['fires'] = {'p': sorted(_pass), 'f': _f, 't': [_tw[i][:2] for i in _used]}
+    except Exception as x: print('next page: fires left out:', type(x).__name__, x)
     _sp.update(base='/space/base.jpg', night='/space/night.jpg', prov=json.load(open('../assets/space/prov.json')))
     _n = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', doc).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
     _n = _n.replace('</head>', '<style>' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
