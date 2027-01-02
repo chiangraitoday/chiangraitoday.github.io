@@ -42,7 +42,7 @@ SMOKY = ('{D.gen=new Date(Date.now()-12e5).toISOString();D.fcAt=D.gen;const k=ne
 # (headless Chrome in this mode draws only one animation frame, so for this look alone the page's frame clock is driven by a timer)
 TICK = '<script>requestAnimationFrame=function(f){return setTimeout(function(){f(performance.now())},16)};cancelAnimationFrame=clearTimeout</script>'
 # the Play button: starts (the air clock becomes the slider, words say forecast), stops on a second tap, and the lines come back exactly
-PLAY = ('', 'var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(!q("#dial[role=slider]")||!q("#say").classList.contains("fc"))__e.push("Play did not start");'
+PLAY = ('window.__film=1;', 'if(!q("#fcB"))__e.push("film view: no Play button");var fb=q("#fcB");if(fb){var k0=q("#say").textContent;fb.click();if(!q("#dial[role=slider]")||!q("#say").classList.contains("fc"))__e.push("Play did not start");'
         'else{PLAYING=1;setTimeout(function(){try{if(q("#say").textContent===k0)__e.push("Play started but the words did not change");q("#fcB").click();'
         'setTimeout(function(){try{if(q("#dial[role=slider]")||q("#say").classList.contains("fc"))__e.push("Play did not stop");else if(q("#say").textContent!==k0)__e.push("after Play the front screen is not as it was")}catch(x){__e.push("Play test: "+x.message)}done()},1800)'
         '}catch(x){__e.push("Play test: "+x.message);done()}},900)}}')

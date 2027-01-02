@@ -128,7 +128,7 @@ async def open_page(p, lang='en'):
     b = await p.chromium.launch(channel='chrome', args=['--no-sandbox'])           # the Chrome already on the machine; nothing is downloaded
     pg = await b.new_page(viewport={'width': W, 'height': H}, device_scale_factor=SC)
     await pg.add_init_script(STUB); await pg.add_init_script("try{localStorage.setItem('skipgc','t');localStorage.setItem('cr-scale','%s')}catch(e){}" % ('th' if lang == 'th' else 'us'))   # English in US AQI, Thai in PM2.5 and Thailand's colours
-    await pg.goto(URL + '#' + lang, wait_until='load'); await pg.wait_for_timeout(3000)
+    await pg.goto(URL + '?film=1#' + lang, wait_until='load'); await pg.wait_for_timeout(3000)
     return b, pg
 
 
