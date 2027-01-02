@@ -151,7 +151,7 @@ try:                                     # /next/: the next version of the first
             _f.append([round(x, 1), round(y, 1), 0 if p < 5 else 1 if p < 20 else 2, _used.setdefault(b[1], len(_used)), round(b[0]) if b[0] < 10 else int(round(b[0] / 5) * 5), int(round(((math.degrees(math.atan2(b[3], b[2])) + 360) % 360) / 45)) % 8, c, t])
         if _age < 12 * 3600 and _pass: _sp['fires'] = {'p': sorted(_pass), 'f': _f, 't': [_tw[i][:2] for i in _used]}
     except Exception as x: print('next page: fires left out:', type(x).__name__, x)
-    _sp.update(base='/space/base.jpg', night='/space/night.jpg', prov=json.load(open('../assets/space/prov.json')), ground=json.load(open('../assets/space/ground.json')))
+    _sp.update(base='/space/base.jpg', night='/space/night.jpg', foot='/space/foot.jpg', prov=json.load(open('../assets/space/prov.json')), ground=json.load(open('../assets/space/ground.json')))
     _n = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>', '', doc).replace('<meta name="viewport"', '<meta name="robots" content="noindex"><meta name="viewport"', 1)
     _n = _n.replace('</head>', '<style id="spCss">' + open('next.css', encoding='utf-8').read() + '</style></head>', 1)
     _n = re.sub(r'<html\b', '<html data-theme="dark"', _n, count=1); _n = re.sub(r'(<meta name="theme-color"[^>]*content=")[^"]*', r'\g<1>#0B1B26', _n)
