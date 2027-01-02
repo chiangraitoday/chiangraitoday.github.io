@@ -60,7 +60,7 @@ function show(h){hr=h;const n=N[lang],T=L[lang],d=dOf(),isNow=!day&&h===Math.max
   let c="",k="b",fi=-1;
   if(nt){k="ni";c=n.cN}
   else if(season==="smoke"&&S.photo){k="ph";c=n.cP(wd(S.photo.day,{day:"numeric",month:"long"}))}
-  else if(!day&&!fc&&frames.length&&S.day===today){fi=frames.reduce((b,f,i)=>Math.abs(f.h-h)<Math.abs(frames[b].h-h)?i:b,0);if(Math.abs(frames[fi].h-h)<=1.01){k="mi";c=n.cM(frames[fi].t)}else fi=-1}
+  else if(!day&&!fc&&frames.length&&S.day===today){fi=frames.reduce((b,f,i)=>Math.abs(f.h-h)<Math.abs(frames[b].h-h)?i:b,0);/* NASA has a picture one to two hours later: until then the newest one stays, up to three hours old, with its time under it */if(Math.abs(frames[fi].h-h)<=(h>frames[frames.length-1].h?3.01:1.01)){k="mi";c=n.cM(frames[fi].t)}else fi=-1}
   if(!c)c=n.cG;if(season==="smoke"&&X(".sp-f").children.length)c+=" "+n.cF;
   src(X(".ni"),nt&&S.night);src(X(".ph"),k==="ph"&&(S.photo.u||"/space/"+S.photo.f));if(fi>=0)src(X(`.mi[data-i="${fi}"]`),frames[fi].u);
   X(".b").classList.toggle("dim",k==="mi"&&el<25);X(".ni").classList.toggle("on",k==="ni");X(".ph").classList.toggle("on",k==="ph");spx.querySelectorAll(".mi").forEach((e,i)=>e.classList.toggle("on",i===fi));
