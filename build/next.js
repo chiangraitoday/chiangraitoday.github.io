@@ -43,7 +43,7 @@ const src=(e,u)=>{if(e&&!e.getAttribute("src")&&u)e.src=u};src(X(".b"),S.base);
 // Fires (2 Jan 2027, the owner): the ones satellites had seen by the hour on screen, counted back 24 hours from the newest pass before it, so yesterday's fires stay until today's pass is in. Hours still to come keep the current ones.
 const FR=S.fires||{p:[],f:[],t:[]},nowT=()=>new Date(Date.now()+252e5).toISOString().slice(0,16),back24=t=>new Date(Date.parse(t+":00Z")-864e5).toISOString().slice(0,16);
 X(".sp-f").innerHTML=FR.f.map((p,i)=>`<i data-i="${i}"${p[2]?` class="b${p[2]+1}"`:""} style="left:${p[0]}%;top:${p[1]}%"></i>`).join("");
-const firesAt=h=>{const n=nowT(),lim=day||h==null||h>=hour?n:today+"T"+pad(h)+":59",T=FR.p.filter(t=>t<=lim).pop();return T?{T,a:back24(T)}:null};
+const firesAt=h=>{const n=nowT(),lim=day||h==null||h>=hour?n:today+"T"+pad(h)+":59",T=FR.p.filter(t=>t<=lim).pop();return T&&Date.parse(n+":00Z")-Date.parse(T+":00Z")<30*36e5?{T,a:back24(T)}:null};
 const pop=document.createElement("div");pop.className="sp-pop";pop.hidden=true;pop.setAttribute("role","status");X(".sp-map").append(pop);let popK=null;
 const closePop=()=>{pop.hidden=true;popK=null;spx.querySelectorAll(".sel").forEach(e=>e.classList.remove("sel"))};
 function openPop(el){   // what is known about the thing tapped, beside it; the full card is one more tap

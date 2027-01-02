@@ -168,11 +168,19 @@ try:
     if fat and (now - datetime.datetime.fromisoformat(min(fat).replace('Z', '+00:00'))).total_seconds() > 12 * 3600: fstale = min(fat)
 except Exception as e:
     print('fire list age not read:', type(e).__name__)
+# The 24 hours run back from the newest satellite pass we have, not from the clock (2 Jan 2027, the owner's yes): the big pass is at about 13:44, and its
+# fires used to drop out a day later while the new pass was still on its way from NASA (41 fires at 13:29, 7 at 15:15, with nothing put out).
+# Never more than 30 hours old, so that a few days without any fire, or a silent satellite, cannot keep old ones on the page.
+def fire_cut(now, rows):
+    new = max((t for t in rows if t <= now), default=None)
+    return max(new - datetime.timedelta(hours=24), now - datetime.timedelta(hours=30)) if new else now - datetime.timedelta(hours=24)
+_ft = lambda r: datetime.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc)
+fcut = fire_cut(now, [_ft(r) for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT') for r in csv.DictReader(open(f'f_{S}.csv'))])
 for S in ('VIIRS_NOAA20_NRT', 'VIIRS_NOAA21_NRT'):
     for r in csv.DictReader(open(f'f_{S}.csv')):
         t = datetime.datetime.strptime(r['acq_date'] + r['acq_time'].zfill(4), '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc)
         if newest_fire is None or t > newest_fire: newest_fire = t
-        if (now - t).total_seconds() > 86400 or r.get('confidence') == 'l': continue
+        if t <= fcut or r.get('confidence') == 'l': continue
         lat, lon = float(r['latitude']), float(r['longitude'])
         key = (round(lat / 0.01), round(lon / 0.01))            # about 1 km cells: one fire seen twice counts once
         frp = float(r['frp'] or 0)
