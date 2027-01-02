@@ -7,7 +7,7 @@ const N={en:{
   less:t=>`Less smoke before ${t}. Wear an N95 outside.`,stay:"Stay in today. There is no good hour.",stayT:"Stay in tomorrow. There is no good hour.",stayN:"Stay in for now.",sub4:"Windows shut, purifier on. If you must go out, wear an N95.",none:"No forecast right now.",
   now:"Now",past:"Earlier today",fc:"Forecast",hour:"Hour of the day",
   v:["Exercise","Windows","Mask"],ex:["Go ahead","Most people can","Easy only","Indoors","Indoors"],wi:["Open","Shut"],ma:["Not needed","Not needed","If sensitive","N95","N95"],
-  cM:t=>`Chiang Rai from space, today ${t}. White is mist and cloud, brightened.`,cP:d=>`Chiang Rai from space, ${d}. Dull gray is smoke, bright white is cloud.`,cF:"Orange: fires seen in the last 24 hours.",cG:"The ground from space, on clear days.",cN:"City lights from space, 2016. Haze drawn from our numbers.",
+  cM:t=>`Chiang Rai from space, today ${t}. White: mist and cloud (brightened).`,cP:d=>`Chiang Rai from space, ${d}. Gray: smoke. White: cloud.`,cF:"Orange: fires seen in the last 24 hours.",cG:"The ground from space, on clear days.",cN:"City lights from space, 2016. Haze: drawn from our numbers.",
   sea:"This season",ok:s=>`Right level on ${s}`,all:"Everything else",allS:"Rivers, earthquakes, sun and past smoke seasons",line:"Free alerts on LINE",lineS:"No sign-up",share:"Share",yr:"This page follows the seasons: cool, smoke and rain. It changes with the air, not on a fixed date.",
   MM:"MYANMAR",LA:"LAOS",city:"Chiang Rai",map:"Map of Chiang Rai from space"},
 th:{
@@ -16,7 +16,7 @@ th:{
   less:t=>`ก่อน ${t}\u00a0น. ฝุ่นน้อยกว่า ออกนอกบ้านให้ใส่หน้ากาก N95`,stay:"วันนี้ควรอยู่ในบ้าน ฝุ่นมากทุกช่วงเวลา",stayT:"พรุ่งนี้ควรอยู่ในบ้าน ฝุ่นมากทุกช่วงเวลา",stayN:"ตอนนี้ควรอยู่ในบ้านก่อน",sub4:"ปิดหน้าต่าง เปิดเครื่องฟอกอากาศ ถ้าจำเป็นต้องออกไป ให้ใส่หน้ากาก N95",none:"ตอนนี้ยังไม่มีข้อมูลพยากรณ์",
   now:"ตอนนี้",past:"ช่วงที่ผ่านมาของวันนี้",fc:"พยากรณ์",hour:"ชั่วโมงของวัน",
   v:["ออกกำลังกาย","หน้าต่าง","หน้ากาก"],ex:["ทำได้","คนทั่วไปทำได้","เบา ๆ เท่านั้น","ในบ้าน","ในบ้าน"],wi:["เปิดได้","ปิด"],ma:["ไม่จำเป็น","ไม่จำเป็น","กลุ่มเสี่ยงควรใส่","N95","N95"],
-  cM:t=>`เชียงรายจากอวกาศ วันนี้ ${t}\u00a0น. สีขาวคือหมอกและเมฆ ซึ่งปรับให้สว่างขึ้น`,cP:d=>`เชียงรายจากอวกาศ ${d} สีเทาหม่นคือควัน สีขาวสว่างคือเมฆ`,cF:"สีส้มแสดงจุดที่ตรวจพบไฟในช่วง 24 ชั่วโมงที่ผ่านมา",cG:"ภาพพื้นดินจากอวกาศ ในวันที่ฟ้าเปิด",cN:"แสงไฟในเมืองจากอวกาศ ปี 2559 ส่วนหมอกควันเป็นภาพจำลองจากข้อมูลของเรา",
+  cM:t=>`เชียงรายจากอวกาศ วันนี้ ${t}\u00a0น. สีขาว: หมอกและเมฆ (ปรับให้สว่างขึ้น)`,cP:d=>`เชียงรายจากอวกาศ ${d} สีเทา: ควัน สีขาว: เมฆ`,cF:"สีส้ม: จุดที่ตรวจพบไฟใน 24 ชั่วโมงที่ผ่านมา",cG:"ภาพพื้นดินจากอวกาศ ในวันที่ฟ้าเปิด",cN:"แสงไฟในเมืองจากอวกาศ ปี 2559 โดยจำลองหมอกควันจากข้อมูลของเรา",
   sea:"ฤดูนี้",ok:s=>`ระดับฝุ่นตรงกับค่าจริง ${s}`,all:"หัวข้ออื่น ๆ",allS:"แม่น้ำ แผ่นดินไหว แสงแดด และข้อมูลฝุ่นในปีก่อน ๆ",line:"แจ้งเตือนฟรีทาง LINE",lineS:"ไม่ต้องสมัคร",share:"แชร์",yr:"หน้านี้ปรับตามสภาพอากาศจริงในแต่ละช่วง ทั้งหน้าหนาว ช่วงหมอกควัน และหน้าฝน ไม่ได้กำหนดวันเปลี่ยนไว้ตายตัว",
   MM:"เมียนมา",LA:"ลาว",city:"เชียงราย",map:"แผนที่เชียงรายจากอวกาศ"}};
 // Which season the page is in: smoke from the day the measured 3-day average passes 37.5 until it is back under 25 (tried on 2024 to 2026: two to four clean changes a season). Days without a measurement are skipped.
@@ -40,7 +40,7 @@ lowEl.querySelector(".sp-all").append(Q("#tiles2"));X("#spBars").append(Q("#bars
 lowEl.addEventListener("click",e=>{if(e.target.closest(".ln"))$("alBtn")&&$("alBtn").click();else if(e.target.closest(".sh"))$("shareBtn")&&$("shareBtn").click()});
 // pictures load in the order they are needed: the ground first, then the hour on screen, then the rest
 const src=(e,u)=>{if(e&&!e.getAttribute("src")&&u)e.src=u};src(X(".b"),S.base);
-{const pts=D.fire&&!D.fire.stale&&D.fire.pts||[];X(".sp-f").innerHTML=pts.map(p=>pos(97.5+p[0]/705*4.5,21.5-p[1]/500*3)).filter(p=>p[0]>0&&p[0]<100&&p[1]>0&&p[1]<100).slice(0,600).map(p=>`<i style="left:${p[0].toFixed(1)}%;top:${p[1].toFixed(1)}%"></i>`).join("")}
+{const pts=D.fire&&!D.fire.stale&&D.fire.pts||[];X(".sp-f").innerHTML=pts.map(p=>[...pos(97.5+p[0]/705*4.5,21.5-p[1]/500*3),p[2]]).filter(p=>p[0]>0&&p[0]<100&&p[1]>0&&p[1]<100).slice(0,600).map(p=>`<i${p[2]>3?` class="${p[2]>4?"b3":"b2"}"`:""} style="left:${p[0].toFixed(1)}%;top:${p[1].toFixed(1)}%"></i>`).join("")}
 const dOf=()=>addDays(today,day),pmAt=h=>{const v=AQ[dOf()+"T"+pad(h)+":00"];return Number.isFinite(v)?v:null};
 // the number for this hour is the one the live page shows in its circle: the station's newest full hour, or the forecast when that is too old
 const nowV=()=>{const s=own1("#hero .disc .v"),m=own1("#hero .rn")===L[lang].rightNow;return{s:/^\d/.test(s)?s:null,pm:(m?AQ[OBS]:AQ[nowKey])??AQ[OBS]??null,m}};
@@ -61,7 +61,8 @@ function show(h){hr=h;const n=N[lang],T=L[lang],d=dOf(),isNow=!day&&h===Math.max
   if(nt){k="ni";c=n.cN}
   else if(season==="smoke"&&S.photo){k="ph";c=n.cP(wd(S.photo.day,{day:"numeric",month:"long"}))}
   else if(!day&&!fc&&frames.length&&S.day===today){fi=frames.reduce((b,f,i)=>Math.abs(f.h-h)<Math.abs(frames[b].h-h)?i:b,0);/* NASA has a picture one to two hours later: until then the newest one stays, up to three hours old, with its time under it */if(Math.abs(frames[fi].h-h)<=(h>frames[frames.length-1].h?3.01:1.01)){k="mi";c=n.cM(frames[fi].t)}else fi=-1}
-  if(!c)c=n.cG;if(season==="smoke"&&X(".sp-f").children.length)c+=" "+n.cF;
+  if(!c)c=n.cG;{const fo=!fc&&X(".sp-f").children.length>0;X(".sp-f").classList.toggle("on",fo);if(fo)c+=" "+n.cF}   // the fires of the last 24 hours, in every season (the owner, 2 Jan 2027); never on hours still to come: nobody can forecast a fire
+  
   src(X(".ni"),nt&&S.night);src(X(".ph"),k==="ph"&&(S.photo.u||"/space/"+S.photo.f));if(fi>=0)src(X(`.mi[data-i="${fi}"]`),frames[fi].u);
   X(".b").classList.toggle("dim",k==="mi"&&el<25);X(".ni").classList.toggle("on",k==="ni");X(".ph").classList.toggle("on",k==="ph");spx.querySelectorAll(".mi").forEach((e,i)=>e.classList.toggle("on",i===fi));
   X(".sp-hz").style.opacity=nt&&v!=null?Math.min(.85,Math.max(0,(v-18)/(v>80?170:48))).toFixed(2):0;X(".sp-c").textContent=c;
