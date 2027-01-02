@@ -61,7 +61,7 @@ const relL=c=>{const f=i=>{const v=parseInt(c.slice(i,i+2),16)/255;return v<=.03
 const SKYC=[[560,392,1],[700,378,1.1],[470,404,.8],[640,372,1],[760,398,.9],[330,380,1.1],[900,330,1.3],[180,392,1],[1040,360,1.1],[60,372,.9],[1150,318,1],[250,402,.8],[840,300,.9],[980,318,.9]];   // left of x 790 the clouds stay low, under the words
 function sceneOnce(){   // stars, rain streaks: placed once, from a fixed seed, so the picture does not jump from minute to minute
   let sd=11;const r=()=>(sd=sd*16807%2147483647)/2147483647;
-  $("sStars").innerHTML=Array.from({length:300},()=>[r()*1200,r()*410,[.8,1,1.3,1.7][Math.floor(r()*4)],.4+r()*.6]).filter(([x,y])=>!(x<790&&y<345)).map(([x,y,k,o])=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${k}" fill="#fff" opacity="${o.toFixed(2)}"/>`).join("");
+  $("sStars").innerHTML=Array.from({length:300},()=>[r()*1200,r()*410,[.8,1,1.3,1.7][Math.floor(r()*4)],.4+r()*.6]).filter(([x,y])=>!(x<790&&(y<345||!FILM))).map(([x,y,k,o])=>`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${k}" fill="#fff" opacity="${o.toFixed(2)}"/>`).join("");
   // rain: each streak is drawn four times along its own path, 138 apart, and the sheet slides 138 and starts again, so the loop has no seam
   $("sRain").innerHTML=Array.from({length:110},()=>{const x=r()*1290,y=350+r()*138,o=(.3+r()*.5).toFixed(2);return [-1,0,1,2].map(k=>`<line x1="${(x-42*k).toFixed(0)}" y1="${(y+138*k).toFixed(0)}" x2="${(x-42*k-7).toFixed(0)}" y2="${(y+138*k+23).toFixed(0)}" stroke="#DDEBF5" stroke-width="1.600" stroke-linecap="round" opacity="${o}"/>`).join("")}).join("");
   // smoke: soft bands, each drawn four times 1200 apart so the layer wraps round without a gap or a jump as it drifts, on wide screens too (no blur filter: a gradient is cheap on a phone).
@@ -79,7 +79,7 @@ function scene(pm,when){
   // sm is the smoke coming in over the first twenty micrograms. The picture follows the PM2.5 value, not a scale's name, so both scales show the same smoke.
   const s1=cl((pm-55.4)/70),s2=cl((pm-125.4)/100),s3=cl((pm-225.4)/75),sm=cl((pm-55.4)/20);
   const low0=mix(mix(mix("#E9F5F6","#D8BE98",t),"#CDB592",s2*.6),"#C4AB8A",s3*.6);let top=mix("#62B4E4","#B99B78",Math.min(1,t*1.15)),low=low0;   // the sky stays light enough by day to carry dark words; the weight comes from the smoke below
-  top=mix(top,thun?"#4E5B67":"#8794A0",g);low=mix(low,"#C3CCD2",g);top=mix(top,"#B9C3C9",fg*.55);low=mix(low,"#DCE3E6",fg*.5);
+  top=mix(top,FILM?(thun?"#4E5B67":"#8794A0"):thun?"#94A1AC":"#A6B4BF",g);/* lighter since 2 Jan 2027: with the darker grey the words turned white and a rainy morning looked like night */low=mix(low,"#C3CCD2",g);top=mix(top,"#B9C3C9",fg*.55);low=mix(low,"#DCE3E6",fg*.5);
   top=mix(top,"#5B6FA3",tw*.5);low=mix(low,"#F5A76C",tw*.9);top=mix(top,"#0A1730",dk);low=mix(low,t>.5?"#3B3440":"#22395C",dk);
   const s=$("top2").style,fin=c=>mix(mix(c,"#6B7780",g*.3),"#0D1B2E",dk*.72),night=dk>.6;s.setProperty("--s1",top);s.setProperty("--s2",low);
   // the words: dark on a sky that carries them; otherwise light, with just enough shade behind them to read well
@@ -116,6 +116,7 @@ function scene(pm,when){
    qa("#sSmokeG stop").forEach(e=>e.setAttribute("stop-color",smb));qa("#sSmokeVG stop").forEach(e=>e.setAttribute("stop-color",smv));
    at("sSmokeA","opacity",(sm*(.72+.14*s1+.1*s2)*wk).toFixed(2));at("sSmokeB","opacity",((s2*.75+s3*.15)*wk).toFixed(2));at("sSmokeV","opacity",((s2*.3+s3*.55)*wk).toFixed(2));
    $("sSmokeA").classList.toggle("on",sm>0);$("sSmokeB").classList.toggle("on",s2>0)}
+  scene.x={dk,t,low};   // for the weather picture (wpic)
   at("sRain","opacity",pic==="storm"?.95:pic==="rain"?.7:0);$("sRain").classList.toggle("on",wet);$("sRain").classList.toggle("st",pic==="storm");
 }
 const pic=(id,vb,keep,all)=>{let s=$(id);if(s&&s.tagName.toLowerCase()!=="svg")s=q("svg",s);if(!s)return"";const c=s.cloneNode(true);c.removeAttribute("id");qa("text,title,.fsel",c).forEach(e=>{if(!(keep&&e.tagName==="text"&&keep.test(e.textContent.trim())))e.remove()});qa("[tabindex]",c).forEach(e=>e.removeAttribute("tabindex"));if(vb)c.setAttribute("viewBox",vb);c.setAttribute("preserveAspectRatio",all?"xMidYMid meet":"xMidYMid slice");qa(".p.o1,.p.o2",c).forEach(e=>e.setAttribute("r","22"));c.setAttribute("aria-hidden","true");return `<span class="m${all?" all":""}">${c.outerHTML}</span>`};
@@ -279,8 +280,32 @@ const FILM=/[?&]film=1/.test(location.search)||window.__film===1;if(FILM)documen
 // news (fires, strong sun) to its own card.
 function plan(T,sp){
   const b=r=>{const go=r.k==="b"||$("outSec").hidden?"airSec":"outSec",lb=r.k==="b"?T.plB:r.k==="f"?T.plF:PLAN.must||r.a>=3?T.plL:T.plG;
-    return `<button type="button" data-go="${go}" aria-haspopup="dialog"><span class="pt"><small>${h(lb)}${r.sub?" · "+h(r.sub):""}${go==="outSec"?oic()+(r.a>=3?omask(T.outMask):""):""}</small><strong class="num">${h(r.t)}</strong></span><b class="pn num" style="background:var(--q${r.l});color:${DK(r.l)?"#fff":"#10202F"}">${h(r.n)}</b><i class="ch" aria-hidden="true">›</i></button>`};
+    return `<button type="button" data-go="${go}" aria-haspopup="dialog"><span class="pt"><small><span class="tw">${h(lb)}${r.sub?" · "+h(r.sub):""}</span>${go==="outSec"?oic()+(r.a>=3?omask(T.outMask):""):""}</small><strong class="num">${h(r.t)}</strong></span><b class="pn num" style="background:var(--q${r.l});color:${DK(r.l)?"#fff":"#10202F"}">${h(r.n)}</b><i class="ch" aria-hidden="true">›</i></button>`};
   return `<div class="plan"><h2>${h(PLAN.ttl)}</h2>${PLAN.rows.map(b).join("")}${sp?`<div class="pspot">${sp}</div>`:""}</div>`}
+// The calm background (2 Jan 2027, the owner): plain sky behind the words, low soft hills at the foot, and the weather as a small picture beside the circle (wpic). The film view keeps the old hills.
+if(!FILM){const H={0:"M0 640V528C140 500 250 512 380 500S560 474 680 492S900 512 1200 496V640Z",1:"M0 640V552C160 540 300 560 440 536S700 524 800 546S1000 560 1200 540V640Z",2:"M0 640V582C180 566 340 586 520 570S760 566 900 584S1100 580 1200 570V640Z",3:"M0 640V612C200 600 380 618 600 604S900 606 1200 612V640Z"};
+  qa("#scene [data-l]").forEach(e=>{const d=H[e.dataset.l];if(!d)return e.remove();e.setAttribute("d",d);e.removeAttribute("transform");e.style.opacity={0:.55,1:.8}[e.dataset.l]||1});
+  const c=q("#sRainC rect");c.setAttribute("y",505);c.setAttribute("height",135)}
+// The weather picture: the sky and the mountain view. Only what the airport reported in the last 3 hours, as in scene(): cloud, rain, thunder, fog, and how far one can see (10 km and more: a clear
+// mountain; 5 to 10: pale, with haze; under 5: an outline). With no fresh report there is the sun or the moon and no mountain. Smoke from the red level up dulls the sun and browns the haze.
+function wpic(pm){
+  const now=Date.now(),{dk,t,low}=scene.x,age=D.ap&&D.ap.at?(now-Date.parse(D.ap.at))/36e5:99,ap=age<3&&age>-1?D.ap:null,p=ap&&ap.pic||"",cov=ap&&ap.cov!=null?ap.cov:0,smk=pm>55.4,nt=dk>.6,
+    m=!ap||ap.vis==null?-1:ap.vis>=10000?0:ap.vis>=5000?1:2,wet=p==="rain"||p==="storm",thun=p==="storm"||p==="thunder",full=wet||thun||cov>=4,dim=m===2||p==="fog"||smk,N=(a,b)=>mix(a,b,dk*.85),o=[];
+  if(!full){
+    if(nt){const ph=(((now/1000-947182440)/86400)%29.530588+29.530588)%29.530588/29.530588,k=Math.cos(2*Math.PI*ph),wax=ph<.5,up=sunAt(now-ph*24.84*36e5).el>-2,R=17,x=36,y=32;
+      o.push([[12,12],[62,10],[92,20],[58,46],[14,56]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="${1.2+i%2*.5}" fill="#fff" opacity="${dim?.3:.85}"/>`).join(""));
+      if(up)o.push(`<path d="M${x} ${y-R}A${R} ${R} 0 0 ${wax?1:0} ${x} ${y+R}A${(Math.abs(k)*R).toFixed(1)} ${R} 0 0 ${(k>0)!==wax?1:0} ${x} ${y-R}z" fill="#F4EFC8" opacity="${dim?.5:1}"/>`)}
+    else{const c=smk?mix("#F0A24E","#D2502C",Math.min(1,(pm-55)/120)):sunAt(now).el<8?"#F9A94B":"#FFC02E";
+      if(!dim&&cov<3)o.push(`<g stroke="${c}" stroke-width="3.2" stroke-linecap="round">${[...Array(8)].map((_,i)=>{const a=i*Math.PI/4,X=Math.cos(a),Y=Math.sin(a);return `<path d="M${(36+X*21).toFixed(1)} ${(31+Y*21).toFixed(1)}L${(36+X*27).toFixed(1)} ${(31+Y*27).toFixed(1)}"/>`}).join("")}</g>`);
+      o.push(`<circle cx="36" cy="31" r="15" fill="${c}" opacity="${dim&&!smk?.7:1}"/>`)}}
+  if(m>=0){const F=[0,.5,.8][m],b=smk?["#A58F6C","#8E7957"]:nt?["#54709A","#3C5780"]:["#4F7F86","#33616B"],f=c=>mix(c,low,F);
+    o.push(`<path d="M2 100L34 62l12 13 24-35 40 60z" fill="${f(b[0])}"/><path d="M70 40l40 60H74l6-26-14-10z" fill="${f(b[1])}"/>`)}
+  const cl=(x,y,z,c)=>`<path transform="translate(${x} ${y}) scale(${z})" fill="${c}" d="M14 44a14 14 0 0 1 1-28 20 20 0 0 1 38-4 16 16 0 0 1 9 32z"/>`,wc=N(smk?"#E9DDC8":"#FFFFFF","#9FB0C8");
+  if(full)o.push(cl(8,1,1.22,thun?N("#5E6E7E","#7C8CA3"):wet||cov>=4?N("#F1F4F6","#A9B7CB"):wc));else if(cov>=1)o.push(cl(...[[0,0,0],[2,34,.5],[8,26,.72],[6,18,.95]][Math.min(3,cov)],wc));
+  if(thun)o.push('<path d="M58 50L45 72h11l-5 19 21-27H60l8-14z" fill="#FFC02E"/>');
+  if(wet)o.push(`<g stroke="${N("#2F78B7","#8FC1EA")}" stroke-width="3.6" stroke-linecap="round">${(thun?[0,1,4]:[0,1,2,3]).map(i=>`<path d="M${26+i*14} ${63+i%2*5}l-5 13"/>`).join("")}</g>`);
+  if(m>0&&!wet||p==="fog"||p==="mist"){const hz=smk?N("#8B7355","#C9B592"):N("#FFFFFF","#A9B9D2");o.push(`<g stroke="${hz}" stroke-width="5" stroke-linecap="round" opacity="${smk?.5:.85}"><path d="M6 76h62M30 88h76M12 100h70"/>${m===2||p==="fog"?'<path d="M22 64h72"/>':""}</g>`)}
+  return `<div class="wp" aria-hidden="true"><svg viewBox="0 0 112 106">${o.join("")}</svg></div>`}
 function home(){
   if(FCP)return;   // the forecast is playing: the minute tick must not redraw under it
   const T=L[lang],w=W[lang],shown=tx("#hero .disc .v"),measured=tx("#hero .rn")===T.rightNow,known=/^\d/.test(shown),pm=(measured?AQ[OBS]:AQ[nowKey])??AQ[OBS]??20,l=lvl(pm),dot=k=>SIGS[k]?`<i style="--c:var(${SIGS[k][0]})"></i>`:"",sg=k=>SIGS[k]?SIGS[k][1]:"";
@@ -306,13 +331,15 @@ function home(){
   const sseg=`<span class="sseg" role="group" aria-label="Air quality scale"><button type="button" data-s="th" aria-pressed="${scale!=="us"}">PM2.5</button><button type="button" data-s="us" aria-pressed="${scale==="us"}">US AQI</button></span>`;   // beside the circle, next to the number it changes (2 Jan 2027)
   const fcF=document.activeElement&&document.activeElement.id==="fcB";   // the lines are rebuilt: the keyboard stays on the Play button
   put($("say"),`${fr}${FILM&&fcSpan()?`<button type="button" class="pl" id="fcB" aria-label="${h(T.fcBA)}">${FCI[0]}<em>${h(T.fcB)}</em></button>`:""}<p class="k">${h([measured?tx("#hero .nl1"):tx("#hero .rn"),tx("#hero .nl0").split(" · ")[0]].filter(Boolean).join(measured?", ":". "))}</p>
-<div class="n" style="--qc:${known?`var(--q${l})`:"rgba(255,255,255,.78)"};--qt:${known&&DK(l)?"#fff":"#10202F"}"><div class="dc" id="dial">${DIAL}<b style="--k:${dialK(shown||"–")}">${h(shown||"–")}</b><small>${h(uL())}</small></div><span>${known?`<i>${h(bandS(T,l))}</i>`:""}${FILM?"":sseg}</span></div>
+<div class="n" style="--qc:${known?`var(--q${l})`:"rgba(255,255,255,.78)"};--qt:${known&&DK(l)?"#fff":"#10202F"}"><div class="dc" id="dial">${DIAL}<b style="--k:${dialK(shown||"–")}">${h(shown||"–")}</b><small>${h(uL())}</small></div><span>${known?`<i>${h(bandS(T,l))}</i>`:""}${FILM?"":sseg}</span>${FILM?"":wpic(pm)}</div>
 <div class="ad${adIn?"":" e"}" style="--qc:var(--q${l});--qt:${DK(l)?"#fff":"#10202F"}">${adIn}</div>
 <p class="s"><span class="w1">${h([ap.find(x=>/\d°/.test(x)),ap[0]&&!/\d°/.test(ap[0])?ap[0]:""].filter(Boolean).join(" · "))}</span><span class="useg" role="group" aria-label="${h(T.unitA)}">${["c","f"].map(u=>`<button type="button" data-u="${u}" aria-pressed="${unit===u}">°${u.toUpperCase()}</button>`).join("")}</span>${fr?"":pill?"<br>"+pill:alarm&&known?"":"<br>"+rich(best)}</p>
 <div class="acts">${$("alBtn")?`<button type="button" class="go" id="go">${FILM?h(T.alB):`${h(T.plGo)}<em>${h(T.plGs)}</em>`}</button>`:""}${FILM?sseg:""}${$("shareBtn")?`<button type="button" class="sh" id="sh2" aria-label="${h($("shareBtn").textContent)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>`:""}</div>`);
   dialA(Date.now());
+  // the weather picture takes the room the words beside the circle leave: full height when the level's name is short, else beside the switch only; under 44 px it is left out (the line below says it in words)
+  {const w=q("#say .wp");if(w){w.style.display="none";const n=w.parentElement,i=q("#say .n i"),g=q("#say .n .sseg"),room=Math.min(n.clientWidth,420)-$("dial").offsetWidth-28,a=room-Math.max(i?i.offsetWidth:0,g.offsetWidth),b=Math.min(62,room-g.offsetWidth),big=a>=66,z=Math.min(92,big?a:b);w.style.display=z<44?"none":"";w.style.width=z+"px";w.classList.toggle("lo",!big);if(!big&&i){const H=w.parentElement.getBoundingClientRect().bottom-i.getBoundingClientRect().bottom-3,y=Math.min(z,H*112/106);w.style.width=y+"px";if(y<44)w.style.display="none"}}}
   // one row for the weather line on any phone: if it cannot fit, the mountains item goes (the picture shows them), and only then may it wrap
-  {const w=$("say").querySelector(".w1"),u=w&&w.nextElementSibling,room=()=>w.parentElement.clientWidth-(u&&u.classList.contains("useg")?u.offsetWidth+8:0);   // the °C/°F switch sits at the end of this line (31 Dec 2026, the owner: on the first screen, as before)
+  {const w=$("say").querySelector(".w1"),u=w&&w.nextElementSibling,room=()=>w.parentElement.clientWidth-(u&&u.classList.contains("useg")?u.offsetWidth+12:0);   // the °C/°F switch sits at the end of this line (31 Dec 2026, the owner: on the first screen, as before)
    if(w&&w.offsetWidth>room()){const t=w.textContent.split(" · ");if(t.length>2){t.pop();w.textContent=t.join(" · ")}if(w.offsetWidth>room())w.style.whiteSpace="normal"}}
   if(!home.f&&document.fonts&&document.fonts.ready){home.f=1;document.fonts.ready.then(()=>{$("say")._h=null;home()})}   // measured again once the web fonts are in, so a wide stand-in font does not cost the mountains item
   put($("day3"),`<span class="dy">${eye.map(h).map(x=>`<span>${x}</span>`).join("<i> · </i>")}</span><div>`+qa("#parts .pn").map((e,i)=>{const c=e.parentElement,m=c.outerHTML.match(/var\((--q\d)\)/);return `<p>${h(own(e)||e.textContent)} ${h(tx(".num",e))}<b style="--c:var(${m?m[1]:"--q1"})">${h((c.querySelector(".pd").textContent.match(/~|ราว/)?"~":"")+tx(".pd .num",c))}</b></p>`}).join("")+"</div>");if(fcF&&$("fcB")&&document.activeElement!==$("fcB"))$("fcB").focus();
